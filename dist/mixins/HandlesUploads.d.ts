@@ -1,6 +1,6 @@
 declare namespace _default {
     function data(): {
-        isWorking: boolean;
+        isWorkingOnFileUploads: boolean;
         fileUploadsCount: number;
     };
     namespace methods {
@@ -12,6 +12,7 @@ declare namespace _default {
          * Handle file upload starting
          */
         function handleFileUploadStarted(): void;
+        function cancelWorkingOnFileUploads(): void;
     }
 }
 export default _default;

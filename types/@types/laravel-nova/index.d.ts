@@ -87,12 +87,13 @@ declare module 'laravel-nova' {
   }
   export namespace HandlesUploads {
     function data(): {
-      isWorking: boolean;
+      isWorkingOnFileUploads: boolean;
       fileUploadsCount: number;
     };
     namespace methods {
       function handleFileUploadFinished(): void;
       function handleFileUploadStarted(): void;
+      function cancelWorkingOnFileUploads(): void;
     }
   }
   export namespace Localization {
