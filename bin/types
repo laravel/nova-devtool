@@ -1,0 +1,44 @@
+#!/usr/bin/env php
+<?php
+
+$workingPath = getcwd();
+
+require __DIR__.'/../vendor/autoload.php';
+
+$files = new Illuminate\Filesystem\Filesystem();
+
+$run = function (string $command, string $cwd) {
+    tap(
+        Symfony\Component\Process\Process::fromShellCommandline($command, $cwd),
+        function ($process) {
+            $process->setTty(Symfony\Component\Process\Process::isTtySupported());
+            $process->setTimeout(3600);
+            $process->mustRun(function ($type, $buffer) {
+                fwrite($type === Symfony\Component\Process\Process::ERR ? STDERR : STDOUT, $buffer);
+            });
+        }
+    );
+};
+
+if (! $files->isFile("{$workingPath}/vendor/laravel/nova/webpack.mix.js")) {
+    $files->copy("{$workingPath}/vendor/laravel/nova/webpack.mix.js.dist", "{$workingPath}/vendor/laravel/nova/webpack.mix.js");
+}
+
+// Build Laravel Nova, which generates `resources/types` for its UI components.
+Illuminate\Support\Collection::make([
+    'npm ci',
+    'npm run prod',
+])->each(fn ($command) => $run($command, "{$workingPath}/vendor/laravel/nova"));
+
+// Generate `dist` types from Laravel Nova's JavaScript sources.
+$run('npx -p typescript tsc', $workingPath);
+
+$files->ensureDirectoryExists("{$workingPath}/types/@types/laravel-nova-ui");
+
+Illuminate\Support\Collection::make([
+    ...$files->glob("{$workingPath}/vendor/laravel/nova/resources/types/components/*"),
+])->flatten()
+->filter(fn ($file) => is_file($file))
+->each(function ($file) use ($files, $workingPath) {
+    $files->copy($file, "{$workingPath}/types/@types/laravel-nova-ui".Illuminate\Support\Str::after($file, "{$workingPath}/vendor/laravel/nova/resources/types/components"));
+});

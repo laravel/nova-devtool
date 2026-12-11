@@ -77,44 +77,13 @@ transform([
 "
 ], fn ($changes) => $files->replaceInFile(array_keys($changes), array_values($changes), "{$workingPath}/stubs/NovaServiceProvider.stub"));
 
-if (! $files->isFile("{$workingPath}/vendor/laravel/nova/webpack.mix.js")) {
-    $files->copy("{$workingPath}/vendor/laravel/nova/webpack.mix.js.dist", "{$workingPath}/vendor/laravel/nova/webpack.mix.js");
-}
-
-Illuminate\Support\Collection::make([
-    'npm ci',
-    'npm run prod',
-])->each(function ($command) use ($workingPath) {
-    tap(
-        Symfony\Component\Process\Process::fromShellCommandline($command, "{$workingPath}/vendor/laravel/nova"),
-        function ($process) {
-            $process->setTty(true);
-            $process->setTimeout(3600);
-            $process->mustRun();
-        }
-    );
-});
-
-Illuminate\Support\Collection::make([
-    'npm ci',
-    'npx -p typescript tsc',
-])->each(function ($command) use ($workingPath) {
-    tap(
-        Symfony\Component\Process\Process::fromShellCommandline($command, $workingPath),
-        function ($process) {
-            $process->setTty(true);
-            $process->setTimeout(3600);
-            $process->mustRun();
-        }
-    );
-});
-
-$files->ensureDirectoryExists("{$workingPath}/types/@types/laravel-nova-ui");
-
-Illuminate\Support\Collection::make([
-    ...$files->glob("{$workingPath}/vendor/laravel/nova/resources/types/components/*"),
-])->flatten()
-->filter(fn ($file) => is_file($file))
-->each(function ($file) use ($files, $workingPath) {
-    $files->copy($file, "{$workingPath}/types/@types/laravel-nova-ui".Illuminate\Support\Str::after($file, "{$workingPath}/vendor/laravel/nova/resources/types/components"));
-});
+tap(
+    Symfony\Component\Process\Process::fromShellCommandline('npm ci', $workingPath),
+    function ($process) {
+        $process->setTty(Symfony\Component\Process\Process::isTtySupported());
+        $process->setTimeout(3600);
+        $process->mustRun(function ($type, $buffer) {
+            fwrite($type === Symfony\Component\Process\Process::ERR ? STDERR : STDOUT, $buffer);
+        });
+    }
+);

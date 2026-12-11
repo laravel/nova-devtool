@@ -57,7 +57,11 @@
             "@clear",
             "@prepare"
         ],
-        "sync": "php bin/sync",
+        "sync": [
+            "php bin/sync",
+            "@types"
+        ],
+        "types": "php bin/types",
         "clear": "@php vendor/bin/testbench package:purge-skeleton --ansi",
         "prepare": "@php vendor/bin/testbench package:discover --ansi",
         "build": "@php vendor/bin/testbench workbench:build --ansi",

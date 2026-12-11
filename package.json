@@ -3,6 +3,9 @@
   "description": "Laravel Nova DevTool",
   "main": "nova.mix.js",
   "types": "types/index.d.ts",
+  "scripts": {
+    "types": "php bin/types"
+  },
   "devDependencies": {
     "@babel/preset-typescript": "^7.24.7",
     "@inertiajs/vue3": "^2.3.29",
