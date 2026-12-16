@@ -4,7 +4,10 @@
   "description": "Compile Laravel Nova components using Vite",
   "private": true,
   "type": "module",
-  "exports": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./unique": "./unique.cjs"
+  },
   "peerDependencies": {
     "@inertiajs/core": "^2.3.29",
     "@inertiajs/vue3": "^2.3.29",
