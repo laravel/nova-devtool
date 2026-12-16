@@ -68,6 +68,10 @@ class DevToolCommand extends Command implements PromptsForMissingInput
      */
     protected function installNoveDevtoolNpmDependencies(): void
     {
+        if ($this->installsAssetBundlerPackage()) {
+            return;
+        }
+
         $this->executeCommand([
             'npm set progress=false',
             'npm install --save-dev "vendor/laravel/nova-devtool"',
@@ -77,6 +81,29 @@ class DevToolCommand extends Command implements PromptsForMissingInput
     /**
      * Install `tsconfig.json` configuration.
      */
+    /**
+     * Determine if `laravel-nova-devtool` is installed from the `vite` or `mix` package.
+     *
+     * Installing the root package would replace it, removing the asset bundler.
+     */
+    protected function installsAssetBundlerPackage(): bool
+    {
+        $packageJson = package_path('package.json');
+
+        if (! is_file($packageJson)) {
+            return false;
+        }
+
+        $package = json_decode((string) file_get_contents($packageJson), true);
+
+        $constraint = $package['devDependencies']['laravel-nova-devtool']
+            ?? $package['dependencies']['laravel-nova-devtool']
+            ?? null;
+
+        return is_string($constraint)
+            && preg_match('#nova-devtool/(vite|mix)/?$#', $constraint) === 1;
+    }
+
     protected function installTypeScriptConfiguration(Filesystem $filesystem, PackageManifest $manifest, bool $confirmation = true): int
     {
         (new GeneratesFile(

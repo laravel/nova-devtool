@@ -8,10 +8,10 @@ You can install the Nova tool via Composer:
 composer require --dev laravel/nova-devtool
 ```
 
-Once installed, you can run the following to add the NPM package (`laravel-nova-devtool`), shipped with the Composer package, to NPM's `package.json`:
+Once installed, add the NPM package (`laravel-nova-devtool`) shipped with the Composer package to NPM's `package.json`, using the package for the bundler that compiles your component (see [Compiling Assets](#compiling-assets)):
 
 ```shell
-npm install --save-dev "vendor/laravel/nova-devtool"
+npm install --save-dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/vite"
 ```
 
 ### Compiling Assets
@@ -20,19 +20,19 @@ Nova Devtool supports compiling component assets using either [Vite](https://vit
 
 Nova Devtool's NPM packages are installed from the Composer `vendor` directory: NPM links them, so they're always up to date with the installed Nova Devtool. The bundler and its tooling are installed alongside, in the component's own `node_modules`.
 
-The `laravel-nova-devtool` package itself also resolves to the bundler's entry: `import` (e.g. from `vite.config.mjs`) loads the Vite plugin, while `require()` (e.g. from `webpack.mix.js`) loads the Laravel Mix extension. It doesn't install the bundler though, so prefer the `vite` or `mix` packages below.
+Install the `vite` or `mix` package as `laravel-nova-devtool`, so the component imports the Vite plugin, or requires the Laravel Mix extension, from `laravel-nova-devtool` whichever bundler it uses. A component only ever installs one of them, which replaces the root `laravel-nova-devtool` package if it was installed before. The root package also resolves to the bundler's entry (`import` loads the Vite plugin, `require()` loads the Laravel Mix extension), but doesn't install the bundler.
 
 #### Vite
 
 ```shell
-npm install --save-dev "vendor/laravel/nova-devtool/vite"
+npm install --save-dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/vite"
 ```
 
 ```js
 // vite.config.mjs
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import nova from 'laravel-nova-devtool-vite'
+import nova from 'laravel-nova-devtool'
 
 export default defineConfig({
   plugins: [
@@ -49,15 +49,17 @@ Then register the compiled assets from the component's service provider using `N
 #### Laravel Mix
 
 ```shell
-npm install --save-dev "vendor/laravel/nova-devtool/mix"
+npm install --save-dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/mix"
 ```
 
 ```js
 // webpack.mix.js
 let mix = require('laravel-mix')
 
-mix.extend('nova', new require('laravel-nova-devtool-mix'))
+mix.extend('nova', new require('laravel-nova-devtool'))
 ```
+
+Components using the `unique` PostCSS plugin can require it from `laravel-nova-devtool/unique` with either package.
 
 ## Usage
 
@@ -112,21 +114,13 @@ php vendor/bin/testbench nova:devtool disable-vue-devtool
 
 ## Upgrading to 2.x
 
-Nova Devtool 2.x no longer installs Laravel Mix. Components compiled using Laravel Mix should install it using the `mix` package, and require the Mix extension from it in `webpack.mix.js`. Remove the `laravel-nova-devtool` package installed for 1.x first, if present:
+Nova Devtool 2.x no longer installs Laravel Mix from its root package. Components compiled using Laravel Mix should install the `mix` package as `laravel-nova-devtool` instead, which installs Laravel Mix and everything it needs:
 
 ```shell
-npm remove laravel-nova-devtool
-npm install --save-dev "vendor/laravel/nova-devtool/mix"
+npm install --save-dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/mix"
 ```
 
-Components using the `unique` PostCSS plugin can require it from the same package, `laravel-nova-devtool-mix/unique` (or `laravel-nova-devtool-vite/unique` with Vite), instead of `laravel-nova-devtool/unique`.
-
-```diff
-let mix = require('laravel-mix')
-
--mix.extend('nova', new require('laravel-nova-devtool'))
-+mix.extend('nova', new require('laravel-nova-devtool-mix'))
-```
+`webpack.mix.js` keeps requiring the Mix extension (and the `unique` PostCSS plugin, if used) from `laravel-nova-devtool`, so it doesn't need to change.
 
 You may then remove `laravel-mix`, `vue-loader`, `webpack` and `@vue/compiler-sfc` from the component's own `package.json`, if present.
 
@@ -140,7 +134,7 @@ Nova Devtool ships the Laravel Mix extension in its `mix` package (see [Compilin
 let mix = require('laravel-mix')
 
 -require('./nova.mix')
-+mix.extend('nova', new require('laravel-nova-devtool-mix'))
++mix.extend('nova', new require('laravel-nova-devtool'))
 
 mix
   .setPublicPath('dist')
