@@ -2,7 +2,7 @@
  * Vite plugin for building Laravel Nova components.
  *
  * This is the Vite counterpart of the `NovaExtension` Laravel Mix extension
- * (`laravel-nova-devtool`), and requires Vite 8.
+ * (`laravel-nova-devtool/mix`), and requires Vite 8.
  *
  *   // vite.config.js
  *   import { defineConfig } from 'vite'
