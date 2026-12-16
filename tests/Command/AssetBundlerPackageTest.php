@@ -2,11 +2,13 @@
 
 namespace Tests\Command;
 
+use Illuminate\Filesystem\Filesystem;
+use Illuminate\Foundation\PackageManifest;
 use InvalidArgumentException;
+use Laravel\Nova\DevTool\Console\Actions\InstallNovaDevtoolPackage;
 use Laravel\Nova\DevTool\Console\DevToolCommand;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use ReflectionMethod;
 
 use function Orchestra\Sidekick\join_paths;
 
@@ -20,7 +22,7 @@ class AssetBundlerPackageTest extends CommandTestCase
             file_put_contents(join_paths(static::stubWorkingPath(), 'package.json'), json_encode($package));
         }
 
-        $this->assertSame($expected, $this->invokeCommandMethod('installedAssetBundler'));
+        $this->assertSame($expected, $this->action()->installedAssetBundler());
     }
 
     public static function packageJsonDataProvider(): iterable
@@ -41,7 +43,7 @@ class AssetBundlerPackageTest extends CommandTestCase
             file_put_contents(join_paths(static::stubWorkingPath(), $config), '');
         }
 
-        $this->assertSame($expected, $this->invokeCommandMethod('detectAssetBundler'));
+        $this->assertSame($expected, $this->action()->detectAssetBundler());
     }
 
     public static function configFileDataProvider(): iterable
@@ -62,9 +64,12 @@ class AssetBundlerPackageTest extends CommandTestCase
         $this->artisan('nova:devtool', ['action' => 'setup', '--vite' => true, '--mix' => true])->run();
     }
 
-    protected function invokeCommandMethod(string $method): mixed
+    protected function action(): InstallNovaDevtoolPackage
     {
-        return (new ReflectionMethod(DevToolCommand::class, $method))
-            ->invoke($this->app->make(DevToolCommand::class));
+        return new InstallNovaDevtoolPackage(
+            $this->app->make(DevToolCommand::class),
+            new Filesystem,
+            $this->app->make(PackageManifest::class),
+        );
     }
 }

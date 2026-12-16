@@ -1,6 +1,6 @@
 <?php
 
-namespace Laravel\Nova\DevTool\Console\Concerns;
+namespace Laravel\Nova\DevTool\Console\Actions;
 
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
@@ -9,10 +9,7 @@ use function Laravel\Prompts\confirm;
 use function Orchestra\Sidekick\Filesystem\join_paths;
 use function Orchestra\Testbench\package_path;
 
-/**
- * Migrate a component compiled using Laravel Mix to Vite.
- */
-trait MigratesToVite
+class MigrateToVite extends Action
 {
     /**
      * The NPM packages installed by Nova Devtool's `mix` package, or only used by Laravel Mix.
@@ -55,23 +52,23 @@ trait MigratesToVite
     /**
      * Migrate the component from Laravel Mix to Vite.
      */
-    protected function migrateToVite(Filesystem $filesystem): int
+    public function handle(): int
     {
         $mixConfig = package_path('webpack.mix.js');
 
-        if (! $filesystem->isFile($mixConfig)) {
+        if (! $this->filesystem->isFile($mixConfig)) {
             $this->components->error('Unable to find `webpack.mix.js`: the component is not compiled using Laravel Mix.');
 
             return self::FAILURE;
         }
 
-        if (! is_null($viteConfig = $this->existingViteConfig($filesystem))) {
+        if (! is_null($viteConfig = static::existingViteConfig($this->filesystem))) {
             $this->components->error(sprintf('The component is already compiled using Vite (`%s`).', $viteConfig));
 
             return self::FAILURE;
         }
 
-        $config = $filesystem->get($mixConfig);
+        $config = $this->filesystem->get($mixConfig);
 
         $scripts = $this->laravelMixAssets($config, static::$laravelMixScriptMethods);
         $styles = $this->laravelMixAssets($config, static::$laravelMixStyleMethods);
@@ -92,15 +89,15 @@ trait MigratesToVite
             $blockers[] = sprintf('`webpack.mix.js` compiles to `%s`, only `dist` is supported.', $publicPath);
         }
 
-        foreach ($this->filesMatching($filesystem, 'resources', '/\brequire\s*\(/', ['js', 'ts', 'vue']) as $file) {
+        foreach ($this->filesMatching('resources', '/\brequire\s*\(/', ['js', 'ts', 'vue']) as $file) {
             $blockers[] = sprintf('`%s` uses `require()`, which Vite doesn\'t support: replace it with `import`.', $file);
         }
 
-        foreach ($this->filesMatching($filesystem, 'resources', '/process\.env\.MIX_/', ['js', 'ts', 'vue']) as $file) {
+        foreach ($this->filesMatching('resources', '/process\.env\.MIX_/', ['js', 'ts', 'vue']) as $file) {
             $blockers[] = sprintf('`%s` uses `process.env.MIX_*` variables: replace them with `import.meta.env.VITE_*`.', $file);
         }
 
-        foreach ($this->filesMatching($filesystem, 'src', '/Nova::mix\([^;]*,[^;]*,[^;]*\)\s*;/', ['php']) as $file) {
+        foreach ($this->filesMatching('src', '/Nova::mix\([^;]*,[^;]*,[^;]*\)\s*;/', ['php']) as $file) {
             $blockers[] = sprintf('`%s` registers specific assets using `Nova::mix()`, which `Nova::vite()` doesn\'t support.', $file);
         }
 
@@ -123,7 +120,7 @@ trait MigratesToVite
             $warnings[] = '`webpack.mix.js` passes PostCSS plugins to `mix.postCss()`: move them to `postcss.config.js`.';
         }
 
-        if ($this->input->isInteractive() && ! confirm(
+        if (! confirm(
             label: 'Migrate the component from Laravel Mix to Vite? This replaces `webpack.mix.js` with `vite.config.mjs`.',
             default: true,
         )) {
@@ -132,13 +129,13 @@ trait MigratesToVite
 
         $script = $scripts[0];
 
-        $this->writeViteConfig($filesystem, $script);
-        $this->importStylesFromEntrypoint($filesystem, $script, $styles);
-        $this->updatePackageJsonForVite($filesystem);
-        $registered = $this->registerAssetsUsingVite($filesystem);
-        $this->ignoreViteHotFile($filesystem);
+        $this->writeViteConfig($script);
+        $this->importStylesFromEntrypoint($script, $styles);
+        $this->updatePackageJsonForVite();
+        $registered = $this->registerAssetsUsingVite();
+        $this->ignoreViteHotFile();
 
-        $filesystem->delete([$mixConfig, package_path(join_paths('dist', 'mix-manifest.json'))]);
+        $this->filesystem->delete([$mixConfig, package_path(join_paths('dist', 'mix-manifest.json'))]);
 
         $this->executeCommand([
             'npm set progress=false',
@@ -161,7 +158,7 @@ trait MigratesToVite
     /**
      * Get the component's Vite configuration file, if any.
      */
-    protected function existingViteConfig(Filesystem $filesystem): ?string
+    public static function existingViteConfig(Filesystem $filesystem): ?string
     {
         foreach (['vite.config.js', 'vite.config.mjs', 'vite.config.ts', 'vite.config.mts'] as $config) {
             if ($filesystem->isFile(package_path($config))) {
@@ -198,15 +195,15 @@ trait MigratesToVite
      * @param  array<int, string>  $extensions
      * @return array<int, string>
      */
-    protected function filesMatching(Filesystem $filesystem, string $directory, string $pattern, array $extensions): array
+    protected function filesMatching(string $directory, string $pattern, array $extensions): array
     {
-        if (! $filesystem->isDirectory($path = package_path($directory))) {
+        if (! $this->filesystem->isDirectory($path = package_path($directory))) {
             return [];
         }
 
         $files = [];
 
-        foreach ($filesystem->allFiles($path) as $file) {
+        foreach ($this->filesystem->allFiles($path) as $file) {
             if (in_array($file->getExtension(), $extensions) && preg_match($pattern, $file->getContents()) === 1) {
                 $files[] = join_paths($directory, str_replace(DIRECTORY_SEPARATOR, '/', $file->getRelativePathname()));
             }
@@ -220,11 +217,11 @@ trait MigratesToVite
     /**
      * Write `vite.config.mjs`.
      */
-    protected function writeViteConfig(Filesystem $filesystem, string $script): void
+    protected function writeViteConfig(string $script): void
     {
-        $filesystem->put(
+        $this->filesystem->put(
             package_path('vite.config.mjs'),
-            str_replace('{{ input }}', $script, $filesystem->get(join_paths(__DIR__, '..', 'stubs', 'vite.config.mjs')))
+            str_replace('{{ input }}', $script, $this->filesystem->get(join_paths(__DIR__, '..', 'stubs', 'vite.config.mjs')))
         );
     }
 
@@ -233,10 +230,10 @@ trait MigratesToVite
      *
      * @param  array<int, string>  $styles
      */
-    protected function importStylesFromEntrypoint(Filesystem $filesystem, string $script, array $styles): void
+    protected function importStylesFromEntrypoint(string $script, array $styles): void
     {
         $entry = package_path($script);
-        $content = $filesystem->get($entry);
+        $content = $this->filesystem->get($entry);
 
         $imports = [];
 
@@ -258,22 +255,22 @@ trait MigratesToVite
         }
 
         if ($imports !== []) {
-            $filesystem->put($entry, implode('', $imports).$content);
+            $this->filesystem->put($entry, implode('', $imports).$content);
         }
     }
 
     /**
      * Update the scripts and dependencies in `package.json`.
      */
-    protected function updatePackageJsonForVite(Filesystem $filesystem): void
+    protected function updatePackageJsonForVite(): void
     {
         $path = package_path('package.json');
 
-        if (! $filesystem->isFile($path)) {
+        if (! $this->filesystem->isFile($path)) {
             return;
         }
 
-        $package = json_decode($filesystem->get($path), true);
+        $package = json_decode($this->filesystem->get($path), true);
 
         $scripts = array_filter(
             $package['scripts'] ?? [],
@@ -293,7 +290,7 @@ trait MigratesToVite
             }
         }
 
-        $filesystem->put($path, json_encode($package, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES).PHP_EOL);
+        $this->filesystem->put($path, json_encode($package, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES).PHP_EOL);
     }
 
     /**
@@ -301,22 +298,22 @@ trait MigratesToVite
      *
      * @return array<int, string>
      */
-    protected function registerAssetsUsingVite(Filesystem $filesystem): array
+    protected function registerAssetsUsingVite(): array
     {
         $files = [];
 
-        foreach ($this->filesMatching($filesystem, 'src', '/Nova::mix\(/', ['php']) as $file) {
+        foreach ($this->filesMatching('src', '/Nova::mix\(/', ['php']) as $file) {
             $path = package_path($file);
 
             $content = preg_replace_callback(
                 '/Nova::mix\(\s*([\'"][^\'"]+[\'"])\s*,\s*__DIR__\s*\.\s*([\'"])([^\'"]*?)(?:\/?mix-manifest\.json|\/)?\2\s*\)/',
                 static fn ($matches) => sprintf('Nova::vite(%s, __DIR__.%s%s%s)', $matches[1], $matches[2], $matches[3], $matches[2]),
-                $filesystem->get($path),
+                $this->filesystem->get($path),
                 count: $count,
             );
 
             if ($count > 0) {
-                $filesystem->put($path, $content);
+                $this->filesystem->put($path, $content);
                 $files[] = $file;
             }
 
@@ -331,13 +328,13 @@ trait MigratesToVite
     /**
      * Ignore the Vite dev server's `hot` file.
      */
-    protected function ignoreViteHotFile(Filesystem $filesystem): void
+    protected function ignoreViteHotFile(): void
     {
         $path = package_path('.gitignore');
-        $content = $filesystem->isFile($path) ? $filesystem->get($path) : '';
+        $content = $this->filesystem->isFile($path) ? $this->filesystem->get($path) : '';
 
         if (! Str::contains($content, '/dist/hot')) {
-            $filesystem->put($path, rtrim($content, "\n").($content === '' ? '' : "\n")."/dist/hot\n");
+            $this->filesystem->put($path, rtrim($content, "\n").($content === '' ? '' : "\n")."/dist/hot\n");
         }
     }
 }
