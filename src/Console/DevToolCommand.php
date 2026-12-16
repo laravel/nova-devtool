@@ -23,6 +23,7 @@ use function Orchestra\Testbench\workbench_path;
 class DevToolCommand extends Command implements PromptsForMissingInput
 {
     use Concerns\InteractsWithProcess;
+    use Concerns\MigratesToVite;
     use ConfirmableTrait;
 
     /**
@@ -49,6 +50,7 @@ class DevToolCommand extends Command implements PromptsForMissingInput
             'enable-vue-devtool' => $this->enablesVueDevTool($filesystem, $manifest),
             'disable-vue-devtool' => $this->disablesVueDevTool($filesystem, $manifest),
             'tsconfig' => $this->installTypeScriptConfiguration($filesystem, $manifest, confirmation: false),
+            'migrate-to-vite' => $this->migrateToVite($filesystem),
             default => throw new InvalidArgumentException(sprintf('Unable to handle [%s] action', $action)),
         };
     }
@@ -299,6 +301,7 @@ class DevToolCommand extends Command implements PromptsForMissingInput
                     'enable-vue-devtool' => 'Enable Vue DevTool',
                     'disable-vue-devtool' => 'Disable Vue DevTool',
                     'tsconfig' => is_file(package_path('tsconfig.json')) ? null : 'Install `tsconfig.json` for Nova',
+                    'migrate-to-vite' => is_file(package_path('webpack.mix.js')) ? 'Migrate from Laravel Mix to Vite' : null,
                 ]),
                 default: 'owner'
             ),

@@ -114,6 +114,28 @@ To reverse the above action, you need to run the following command:
 php vendor/bin/testbench nova:devtool disable-vue-devtool
 ```
 
+### Migrate from Laravel Mix to Vite
+
+Components compiled using Laravel Mix can be migrated to Vite by running the following command:
+
+```shell
+php vendor/bin/testbench nova:devtool migrate-to-vite
+```
+
+The command:
+
+- replaces `webpack.mix.js` with `vite.config.mjs`, using the JavaScript entrypoint compiled by `webpack.mix.js`;
+- imports the stylesheets compiled by `webpack.mix.js` from the JavaScript entrypoint;
+- replaces the Laravel Mix scripts in `package.json` with `vite` (`dev`) and `vite build` (`build`, `prod` and `production`), and removes the Laravel Mix packages;
+- installs the `vite` package as `laravel-nova-devtool`;
+- replaces `Nova::mix('my-component', __DIR__.'/../dist/mix-manifest.json')` with `Nova::vite('my-component', __DIR__.'/../dist')` in `src`;
+- ignores `/dist/hot` and removes `dist/mix-manifest.json`.
+
+Nothing is changed if the component can't be migrated automatically: when `webpack.mix.js` compiles more than one JavaScript entrypoint or outside of `dist`, when the component's JavaScript uses `require()` or `process.env.MIX_*` variables, or when `Nova::mix()` registers specific assets. Laravel Mix options without an equivalent, such as `mix.webpackConfig()`, are listed to be configured in `vite.config.mjs`.
+
+> [!IMPORTANT]
+> `Nova::vite()` requires a Laravel Nova release supporting Vite. Update the `laravel/nova` requirement in the component's `composer.json`, and keep using Laravel Mix if the component supports earlier Nova releases. Then run `npm run build` and commit the compiled `dist` assets.
+
 ## Upgrading to 2.x
 
 Nova Devtool 2.x no longer installs Laravel Mix from its root package. Components compiled using Laravel Mix should install the `mix` package as `laravel-nova-devtool` instead, which installs Laravel Mix and everything it needs:
@@ -128,7 +150,7 @@ npm install --save-dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/mi
 
 You may then remove `laravel-mix`, `vue-loader`, `webpack` and `@vue/compiler-sfc` from the component's own `package.json`, if present.
 
-Alternatively, components may switch to Vite, see [Compiling Assets](#compiling-assets).
+Alternatively, components may switch to Vite, see [Migrate from Laravel Mix to Vite](#migrate-from-laravel-mix-to-vite).
 
 ## Upgrading from Nova 4
 
