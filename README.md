@@ -112,11 +112,14 @@ php vendor/bin/testbench nova:devtool disable-vue-devtool
 
 ## Upgrading to 2.x
 
-Nova Devtool 2.x no longer installs Laravel Mix. Components compiled using Laravel Mix should install it using the `mix` package, and require the Mix extension from it in `webpack.mix.js`:
+Nova Devtool 2.x no longer installs Laravel Mix. Components compiled using Laravel Mix should install it using the `mix` package, and require the Mix extension from it in `webpack.mix.js`. Remove the `laravel-nova-devtool` package installed for 1.x first, if present:
 
 ```shell
+npm remove laravel-nova-devtool
 npm install --save-dev "vendor/laravel/nova-devtool/mix"
 ```
+
+Keep `laravel-nova-devtool` instead if the component requires other files from it, such as `laravel-nova-devtool/unique`.
 
 ```diff
 let mix = require('laravel-mix')
