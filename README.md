@@ -71,6 +71,8 @@ Laravel Nova Devtool can setup a basic Laravel Nova installation using `workbenc
 php vendor/bin/testbench nova:devtool setup
 ```
 
+This also installs Nova Devtool's NPM package for the bundler used by the component (see [Compiling Assets](#compiling-assets)): it's detected from `vite.config.*` or `webpack.mix.js`, otherwise you'll be asked which one to use (Vite when not interactive). You may also pass the `--vite` or `--mix` option. If `laravel-nova-devtool` is already installed from the `vite` or `mix` package, it's kept as it is.
+
 Once the installation is completed, you should be able to serve Laravel Nova by running the following command:
 
 ```shell
@@ -119,6 +121,8 @@ Nova Devtool 2.x no longer installs Laravel Mix from its root package. Component
 ```shell
 npm install --save-dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/mix"
 ```
+
+`php vendor/bin/testbench nova:devtool install` does the same for a component with a `webpack.mix.js` file, replacing the root package installed by 1.x.
 
 `webpack.mix.js` keeps requiring the Mix extension (and the `unique` PostCSS plugin, if used) from `laravel-nova-devtool`, so it doesn't need to change.
 

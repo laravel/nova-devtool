@@ -30,7 +30,9 @@ class DevToolCommand extends Command implements PromptsForMissingInput
      *
      * @var string
      */
-    protected $signature = 'nova:devtool {action}';
+    protected $signature = 'nova:devtool {action}
+        {--vite : Install the Nova Devtool package for Vite}
+        {--mix : Install the Nova Devtool package for Laravel Mix}';
 
     /**
      * Execute the console command.
@@ -64,34 +66,82 @@ class DevToolCommand extends Command implements PromptsForMissingInput
     }
 
     /**
-     * Install `laravel-nova-devtool` to `package.json`.
+     * The asset bundlers that Nova Devtool ships a package for.
+     *
+     * @var array<string, string>
+     */
+    protected const ASSET_BUNDLERS = [
+        'vite' => 'Vite',
+        'mix' => 'Laravel Mix',
+    ];
+
+    /**
+     * Install `laravel-nova-devtool` to `package.json`, from the `vite` or `mix` package.
      */
     protected function installNoveDevtoolNpmDependencies(): void
     {
-        if ($this->installsAssetBundlerPackage()) {
+        $requested = $this->requestedAssetBundler();
+
+        if (! is_null($installed = $this->installedAssetBundler())) {
+            if (! is_null($requested) && $requested !== $installed) {
+                $this->components->warn(sprintf(
+                    '`laravel-nova-devtool` is already installed from the [%s] package, it was not replaced with the [%s] package.',
+                    $installed,
+                    $requested,
+                ));
+            }
+
             return;
         }
 
+        $bundler = $requested ?? $this->detectAssetBundler() ?? $this->promptForAssetBundler();
+
         $this->executeCommand([
             'npm set progress=false',
-            'npm install --save-dev "vendor/laravel/nova-devtool"',
+            sprintf('npm install --save-dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/%s"', $bundler),
         ], package_path());
+
+        if ($bundler === 'mix') {
+            $this->components->info('Laravel Mix is now installed by Nova Devtool: you may remove `laravel-mix`, `vue-loader`, `webpack` and `@vue/compiler-sfc` from `package.json`, if present.');
+        }
     }
 
     /**
-     * Install `tsconfig.json` configuration.
-     */
-    /**
-     * Determine if `laravel-nova-devtool` is installed from the `vite` or `mix` package.
+     * Get the asset bundler requested using the `--vite` or `--mix` option.
      *
-     * Installing the root package would replace it, removing the asset bundler.
+     * @return 'vite'|'mix'|null
+     *
+     * @throws InvalidArgumentException
      */
-    protected function installsAssetBundlerPackage(): bool
+    protected function requestedAssetBundler(): ?string
+    {
+        $vite = $this->option('vite') === true;
+        $mix = $this->option('mix') === true;
+
+        if ($vite && $mix) {
+            throw new InvalidArgumentException('The [--vite] and [--mix] options cannot be used together.');
+        }
+
+        return match (true) {
+            $vite => 'vite',
+            $mix => 'mix',
+            default => null,
+        };
+    }
+
+    /**
+     * Get the asset bundler `laravel-nova-devtool` is installed from (the `vite` or `mix` package).
+     *
+     * Nova Devtool's root package (installed by 1.x) doesn't install a bundler, and is replaced.
+     *
+     * @return 'vite'|'mix'|null
+     */
+    protected function installedAssetBundler(): ?string
     {
         $packageJson = package_path('package.json');
 
         if (! is_file($packageJson)) {
-            return false;
+            return null;
         }
 
         $package = json_decode((string) file_get_contents($packageJson), true);
@@ -100,10 +150,51 @@ class DevToolCommand extends Command implements PromptsForMissingInput
             ?? $package['dependencies']['laravel-nova-devtool']
             ?? null;
 
-        return is_string($constraint)
-            && preg_match('#nova-devtool/(vite|mix)/?$#', $constraint) === 1;
+        if (is_string($constraint) && preg_match('#nova-devtool/(vite|mix)/?$#', $constraint, $matches) === 1) {
+            return $matches[1];
+        }
+
+        return null;
     }
 
+    /**
+     * Detect the asset bundler from the package's configuration file.
+     *
+     * @return 'vite'|'mix'|null
+     */
+    protected function detectAssetBundler(): ?string
+    {
+        foreach (['vite.config.js', 'vite.config.mjs', 'vite.config.ts', 'vite.config.mts'] as $config) {
+            if (is_file(package_path($config))) {
+                return 'vite';
+            }
+        }
+
+        return is_file(package_path('webpack.mix.js')) ? 'mix' : null;
+    }
+
+    /**
+     * Prompt for the asset bundler, using Vite when not interactive.
+     *
+     * @return 'vite'|'mix'
+     */
+    protected function promptForAssetBundler(): string
+    {
+        if (! $this->input->isInteractive()) {
+            return 'vite';
+        }
+
+        /** @var 'vite'|'mix' */
+        return select(
+            label: 'Which tool would you like to use to compile the assets?',
+            options: static::ASSET_BUNDLERS,
+            default: 'vite',
+        );
+    }
+
+    /**
+     * Install `tsconfig.json` configuration.
+     */
     protected function installTypeScriptConfiguration(Filesystem $filesystem, PackageManifest $manifest, bool $confirmation = true): int
     {
         (new GeneratesFile(
