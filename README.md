@@ -14,6 +14,47 @@ Once installed, you can run the following to update NPM's `package.json`:
 npm install --save-dev @laravel/nova-devtool
 ```
 
+### Compiling Assets
+
+Nova Devtool supports compiling component assets using either [Vite](https://vite.dev) or [Laravel Mix](https://laravel-mix.com). Neither is installed by Nova Devtool, so you should install the one used by your component.
+
+#### Vite
+
+```shell
+npm install --save-dev vite @vitejs/plugin-vue vue
+```
+
+```js
+// vite.config.mjs
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import nova from 'laravel-nova-devtool/vite'
+
+export default defineConfig({
+  plugins: [
+    vue(),
+    nova({
+      input: 'resources/js/field.js',
+    }),
+  ],
+})
+```
+
+Then register the compiled assets from the component's service provider using `Nova::vite('my-field', __DIR__.'/../dist')`. While `npm run dev` (`vite`) is running, Nova loads the assets from the Vite dev server.
+
+#### Laravel Mix
+
+```shell
+npm install --save-dev laravel-mix vue-loader webpack
+```
+
+```js
+// webpack.mix.js
+let mix = require('laravel-mix')
+
+mix.extend('nova', new require('laravel-nova-devtool'))
+```
+
 ## Usage
 
 ### Setup Laravel Nova Workbench
