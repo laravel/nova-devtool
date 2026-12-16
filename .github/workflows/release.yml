@@ -63,8 +63,10 @@ jobs:
             mv "$file.tmp" "$file"
           done
 
-          jq --indent 2 --arg version "$VERSION" '.version = $version | .packages[""].version = $version' package-lock.json > package-lock.json.tmp
-          mv package-lock.json.tmp package-lock.json
+          for file in package-lock.json mix/package-lock.json vite/package-lock.json; do
+            jq --indent 2 --arg version "$VERSION" '.version = $version | .packages[""].version = $version' "$file" > "$file.tmp"
+            mv "$file.tmp" "$file"
+          done
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

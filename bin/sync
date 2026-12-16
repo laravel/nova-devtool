@@ -126,19 +126,24 @@ $syncPackageJson = function (string $file) use ($files, $workingPath, $lock, $no
     return true;
 };
 
-$packageJsonChanged = $syncPackageJson('package.json');
+$run = function (string $command, string $cwd) {
+    tap(
+        Symfony\Component\Process\Process::fromShellCommandline($command, $cwd),
+        function ($process) {
+            $process->setTty(Symfony\Component\Process\Process::isTtySupported());
+            $process->setTimeout(3600);
+            $process->mustRun(function ($type, $buffer) {
+                fwrite($type === Symfony\Component\Process\Process::ERR ? STDERR : STDOUT, $buffer);
+            });
+        }
+    );
+};
 
-// The `mix` and `vite` packages have no lock file of their own: they're installed by components.
-$syncPackageJson('mix/package.json');
-$syncPackageJson('vite/package.json');
-
-tap(
-    Symfony\Component\Process\Process::fromShellCommandline($packageJsonChanged ? 'npm install' : 'npm ci', $workingPath),
-    function ($process) {
-        $process->setTty(Symfony\Component\Process\Process::isTtySupported());
-        $process->setTimeout(3600);
-        $process->mustRun(function ($type, $buffer) {
-            fwrite($type === Symfony\Component\Process\Process::ERR ? STDERR : STDOUT, $buffer);
-        });
+// The `mix` and `vite` packages are installed by components, so only their lock file is updated.
+foreach (['mix', 'vite'] as $package) {
+    if ($syncPackageJson("{$package}/package.json")) {
+        $run('npm install --package-lock-only', "{$workingPath}/{$package}");
     }
-);
+}
+
+$run($syncPackageJson('package.json') ? 'npm install' : 'npm ci', $workingPath);
