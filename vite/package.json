@@ -25,5 +25,34 @@
     "vite": "^8.0.0",
     "vue": "^3.5.47",
     "vuex": "^4.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@inertiajs/core": {
+      "optional": true
+    },
+    "@inertiajs/vue3": {
+      "optional": true
+    },
+    "@tailwindcss/container-queries": {
+      "optional": true
+    },
+    "@tailwindcss/typography": {
+      "optional": true
+    },
+    "axios": {
+      "optional": true
+    },
+    "lodash": {
+      "optional": true
+    },
+    "tailwindcss": {
+      "optional": true
+    },
+    "uid": {
+      "optional": true
+    },
+    "vuex": {
+      "optional": true
+    }
   }
 }

@@ -25,5 +25,37 @@
     "vue-loader": "^17.4.2",
     "vuex": "^4.1.0",
     "webpack": "~5.105.4"
+  },
+  "peerDependenciesMeta": {
+    "@inertiajs/core": {
+      "optional": true
+    },
+    "@inertiajs/vue3": {
+      "optional": true
+    },
+    "@tailwindcss/container-queries": {
+      "optional": true
+    },
+    "@tailwindcss/typography": {
+      "optional": true
+    },
+    "axios": {
+      "optional": true
+    },
+    "lodash": {
+      "optional": true
+    },
+    "tailwindcss": {
+      "optional": true
+    },
+    "uid": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    },
+    "vuex": {
+      "optional": true
+    }
   }
 }
