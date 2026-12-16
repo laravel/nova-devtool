@@ -4,7 +4,7 @@
   "description": "Compile Laravel Nova components using Laravel Mix",
   "private": true,
   "main": "index.js",
-  "dependencies": {
+  "peerDependencies": {
     "@vue/compiler-sfc": "^3.5.47",
     "laravel-mix": "^6.0.49",
     "vue-loader": "^17.4.2",
