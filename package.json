@@ -1,8 +1,21 @@
 {
   "name": "laravel-nova-devtool",
   "description": "Laravel Nova DevTool",
-  "main": "nova.mix.js",
+  "version": "1.11.1",
+  "main": "mix/index.js",
   "types": "types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./vite/index.mjs",
+      "require": "./mix/index.js",
+      "default": "./mix/index.js"
+    },
+    "./mix": "./mix/index.js",
+    "./vite": "./vite/index.mjs",
+    "./package.json": "./package.json",
+    "./*": "./*"
+  },
   "scripts": {
     "types": "php bin/types"
   },
@@ -17,31 +30,18 @@
     "vuex": "^4.1.0"
   },
   "dependencies": {
-    "@vue/compiler-sfc": "^3.5.47",
     "autoprefixer": "^10.7.1",
-    "laravel-mix": "^6.0.49",
     "postcss": "^8.5.34",
     "postcss-import": "^14.1.0",
-    "prettier-plugin-tailwindcss": "^0.5.14",
-    "vue-loader": "^17.4.2",
-    "webpack": "~5.105.4"
+    "prettier-plugin-tailwindcss": "^0.5.14"
   },
   "peerDependencies": {
     "@inertiajs/core": "^2.3.29",
-    "@inertiajs/vue3": "^2.3.29",
-    "@tailwindcss/container-queries": "^0.1.1",
-    "@tailwindcss/typography": "^0.5.20",
     "axios": "^1.22.0",
-    "lodash": "^4.18.1",
-    "tailwindcss": "^3.4.19",
-    "uid": "^2.0.2",
     "vue": "^3.5.47",
     "vuex": "^4.1.0"
   },
   "overrides": {
-    "@tailwindcss/typography": {
-      "postcss-selector-parser": "^6.1.5"
-    },
     "uuid": "^11.1.1"
   }
 }

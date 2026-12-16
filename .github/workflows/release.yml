@@ -1,0 +1,97 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      type:
+        description: 'Release type'
+        required: true
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Determine version
+        id: version
+        env:
+          TYPE: ${{ inputs.type }}
+        run: |
+          IFS=. read -r MAJOR MINOR PATCH <<< "$(jq -r .version package.json)"
+
+          case "$TYPE" in
+            major) VERSION="$((MAJOR + 1)).0.0" ;;
+            minor) VERSION="$MAJOR.$((MINOR + 1)).0" ;;
+            patch) VERSION="$MAJOR.$MINOR.$((PATCH + 1))" ;;
+          esac
+
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then
+            echo "::error::Tag v$VERSION already exists."
+            exit 1
+          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      # NPM only refreshes its copy of the `mix` and `vite` packages (installed from
+      # `vendor/laravel/nova-devtool`) on `npm update` when their version changes,
+      # so every release bumps them along with the main package.
+      - name: Commit version
+        id: commit
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          for file in package.json mix/package.json vite/package.json; do
+            jq --indent 2 --arg version "$VERSION" '.version = $version' "$file" > "$file.tmp"
+            mv "$file.tmp" "$file"
+          done
+
+          for file in package-lock.json mix/package-lock.json vite/package-lock.json; do
+            jq --indent 2 --arg version "$VERSION" '.version = $version | .packages[""].version = $version' "$file" > "$file.tmp"
+            mv "$file.tmp" "$file"
+          done
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "version v$VERSION"
+          git push origin "HEAD:${{ github.ref_name }}"
+
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # The release stays a draft so someone can edit the notes. Publishing it creates
+      # the tag, which Packagist picks up. Notes come from .github/release-drafter.yml
+      # (PR titles only). If a draft release already exists, Release Drafter updates it
+      # instead of adding another.
+      - name: Draft GitHub release
+        id: drafter
+        uses: release-drafter/release-drafter@v7
+        with:
+          version: v${{ steps.version.outputs.version }}
+          tag: v${{ steps.version.outputs.version }}
+          name: v${{ steps.version.outputs.version }}
+          commitish: ${{ steps.commit.outputs.sha }}
+          publish: false
+
+      - name: Write summary
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          URL: ${{ steps.drafter.outputs.html_url }}
+        run: |
+          echo "Draft release for v$VERSION: $URL" >> "$GITHUB_STEP_SUMMARY"
