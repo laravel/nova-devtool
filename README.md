@@ -16,19 +16,27 @@ npm install --save-dev "vendor/laravel/nova-devtool"
 
 ### Compiling Assets
 
-Nova Devtool supports compiling component assets using either [Vite](https://vite.dev) or [Laravel Mix](https://laravel-mix.com). Neither is installed by Nova Devtool, so you should install the one used by your component.
+Nova Devtool supports compiling component assets using either [Vite](https://vite.dev) or [Laravel Mix](https://laravel-mix.com). Install the one used by your component: each command installs the bundler and everything it needs.
+
+Nova Devtool's NPM packages are installed from the Composer `vendor` directory. Add `install-links=true` to the component's `.npmrc`, so NPM installs them, and their dependencies, like any other package:
+
+```ini
+install-links=true
+```
+
+NPM then keeps a copy of these packages in `node_modules`: after updating Nova Devtool using Composer, run `npm update` to refresh it (`npm install` keeps the previous copy).
 
 #### Vite
 
 ```shell
-npm install --save-dev vite @vitejs/plugin-vue vue
+npm install --save-dev "vendor/laravel/nova-devtool/vite"
 ```
 
 ```js
 // vite.config.mjs
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import nova from 'laravel-nova-devtool/vite'
+import nova from 'laravel-nova-devtool-vite'
 
 export default defineConfig({
   plugins: [
@@ -45,14 +53,14 @@ Then register the compiled assets from the component's service provider using `N
 #### Laravel Mix
 
 ```shell
-npm install --save-dev laravel-mix vue-loader webpack @vue/compiler-sfc
+npm install --save-dev "vendor/laravel/nova-devtool/mix"
 ```
 
 ```js
 // webpack.mix.js
 let mix = require('laravel-mix')
 
-mix.extend('nova', new require('laravel-nova-devtool/mix'))
+mix.extend('nova', new require('laravel-nova-devtool-mix'))
 ```
 
 ## Usage
@@ -108,18 +116,21 @@ php vendor/bin/testbench nova:devtool disable-vue-devtool
 
 ## Upgrading to 2.x
 
-Nova Devtool 2.x no longer installs Laravel Mix. Components compiled using Laravel Mix should install it, and require the Mix extension explicitly from `webpack.mix.js`:
+Nova Devtool 2.x no longer installs Laravel Mix. Components compiled using Laravel Mix should install it using the `mix` package, and require the Mix extension from it in `webpack.mix.js`. Add `install-links=true` to the component's `.npmrc` first (see [Compiling Assets](#compiling-assets)):
 
 ```shell
-npm install --save-dev laravel-mix vue-loader webpack @vue/compiler-sfc
+echo "install-links=true" >> .npmrc
+npm install --save-dev "vendor/laravel/nova-devtool/mix"
 ```
 
 ```diff
 let mix = require('laravel-mix')
 
 -mix.extend('nova', new require('laravel-nova-devtool'))
-+mix.extend('nova', new require('laravel-nova-devtool/mix'))
++mix.extend('nova', new require('laravel-nova-devtool-mix'))
 ```
+
+You may then remove `laravel-mix`, `vue-loader`, `webpack` and `@vue/compiler-sfc` from the component's own `package.json`, if present.
 
 Alternatively, components may switch to Vite, see [Compiling Assets](#compiling-assets).
 
@@ -131,7 +142,7 @@ Nova Devtool ships with a generic `nova.mix.js` instead of publishing the file o
 let mix = require('laravel-mix')
 
 -require('./nova.mix')
-+mix.extend('nova', new require('laravel-nova-devtool/mix'))
++mix.extend('nova', new require('laravel-nova-devtool-mix'))
 
 mix
   .setPublicPath('dist')

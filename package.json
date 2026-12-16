@@ -8,8 +8,8 @@
       "types": "./types/index.d.ts",
       "default": "./nova.mix.js"
     },
-    "./mix": "./nova.mix.js",
-    "./vite": "./vite.mjs",
+    "./mix": "./mix/index.js",
+    "./vite": "./vite/index.mjs",
     "./package.json": "./package.json",
     "./*": "./*"
   },
