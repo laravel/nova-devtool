@@ -4,6 +4,7 @@
   "description": "Compile Laravel Nova components using Laravel Mix",
   "private": true,
   "main": "index.js",
+  "types": "index.d.ts",
   "peerDependencies": {
     "@inertiajs/core": "^2.3.29",
     "@inertiajs/vue3": "^2.3.29",

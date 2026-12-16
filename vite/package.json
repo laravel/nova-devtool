@@ -4,8 +4,12 @@
   "description": "Compile Laravel Nova components using Vite",
   "private": true,
   "type": "module",
+  "types": "./index.d.ts",
   "exports": {
-    ".": "./index.mjs",
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.mjs"
+    },
     "./unique": "./unique.cjs"
   },
   "peerDependencies": {
