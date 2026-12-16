@@ -6,6 +6,8 @@
   "exports": {
     ".": {
       "types": "./types/index.d.ts",
+      "import": "./vite/index.mjs",
+      "require": "./mix/index.js",
       "default": "./nova.mix.js"
     },
     "./mix": "./mix/index.js",
