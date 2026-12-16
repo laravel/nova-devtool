@@ -18,13 +18,7 @@ npm install --save-dev "vendor/laravel/nova-devtool"
 
 Nova Devtool supports compiling component assets using either [Vite](https://vite.dev) or [Laravel Mix](https://laravel-mix.com). Install the one used by your component: each command installs the bundler and everything it needs.
 
-Nova Devtool's NPM packages are installed from the Composer `vendor` directory. Add `install-links=true` to the component's `.npmrc`, so NPM installs them, and their dependencies, like any other package:
-
-```ini
-install-links=true
-```
-
-NPM then keeps a copy of these packages in `node_modules`: after updating Nova Devtool using Composer, run `npm update` to refresh it. NPM only refreshes the copy when the package's version changes, which every Nova Devtool release does, and `npm install` always keeps the previous copy.
+Nova Devtool's NPM packages are installed from the Composer `vendor` directory: NPM links them, so they're always up to date with the installed Nova Devtool. The bundler and its tooling are installed alongside, in the component's own `node_modules`.
 
 The `laravel-nova-devtool` package itself also resolves to the bundler's entry: `import` (e.g. from `vite.config.mjs`) loads the Vite plugin, while `require()` (e.g. from `webpack.mix.js`) loads the Laravel Mix extension. It doesn't install the bundler though, so prefer the `vite` or `mix` packages below.
 
@@ -118,10 +112,9 @@ php vendor/bin/testbench nova:devtool disable-vue-devtool
 
 ## Upgrading to 2.x
 
-Nova Devtool 2.x no longer installs Laravel Mix. Components compiled using Laravel Mix should install it using the `mix` package, and require the Mix extension from it in `webpack.mix.js`. Add `install-links=true` to the component's `.npmrc` first (see [Compiling Assets](#compiling-assets)):
+Nova Devtool 2.x no longer installs Laravel Mix. Components compiled using Laravel Mix should install it using the `mix` package, and require the Mix extension from it in `webpack.mix.js`:
 
 ```shell
-echo "install-links=true" >> .npmrc
 npm install --save-dev "vendor/laravel/nova-devtool/mix"
 ```
 
