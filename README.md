@@ -138,7 +138,7 @@ Alternatively, components may switch to Vite, see [Compiling Assets](#compiling-
 
 ## Upgrading from Nova 4
 
-Nova Devtool ships with a generic `nova.mix.js` instead of publishing the file on each 3rd-party components. For external 3rd-party component you just need to include change the following code in `webpack.mix.js`:
+Nova Devtool ships the Laravel Mix extension in its `mix` package (see [Compiling Assets](#compiling-assets)) instead of publishing a `nova.mix.js` file in each 3rd-party component. For external 3rd-party component you just need to include change the following code in `webpack.mix.js`:
 
 ```diff
 let mix = require('laravel-mix')

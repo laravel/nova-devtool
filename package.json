@@ -2,14 +2,14 @@
   "name": "laravel-nova-devtool",
   "description": "Laravel Nova DevTool",
   "version": "1.11.1",
-  "main": "nova.mix.js",
+  "main": "mix/index.js",
   "types": "types/index.d.ts",
   "exports": {
     ".": {
       "types": "./types/index.d.ts",
       "import": "./vite/index.mjs",
       "require": "./mix/index.js",
-      "default": "./nova.mix.js"
+      "default": "./mix/index.js"
     },
     "./mix": "./mix/index.js",
     "./vite": "./vite/index.mjs",
