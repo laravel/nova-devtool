@@ -1,5 +1,0 @@
-template: |
-  $CHANGES
-change-template: '* $TITLE'
-exclude-labels:
-  - dependencies
