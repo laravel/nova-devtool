@@ -1,5 +1,6 @@
 {
   "name": "laravel-nova-devtool-vite",
+  "version": "1.11.1",
   "description": "Compile Laravel Nova components using Vite",
   "private": true,
   "type": "module",

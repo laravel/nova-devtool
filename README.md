@@ -24,7 +24,7 @@ Nova Devtool's NPM packages are installed from the Composer `vendor` directory. 
 install-links=true
 ```
 
-NPM then keeps a copy of these packages in `node_modules`: after updating Nova Devtool using Composer, run `npm update` to refresh it (`npm install` keeps the previous copy).
+NPM then keeps a copy of these packages in `node_modules`: after updating Nova Devtool using Composer, run `npm update` to refresh it. NPM only refreshes the copy when the package's version changes, which every Nova Devtool release does, and `npm install` always keeps the previous copy.
 
 The `laravel-nova-devtool` package itself also resolves to the bundler's entry: `import` (e.g. from `vite.config.mjs`) loads the Vite plugin, while `require()` (e.g. from `webpack.mix.js`) loads the Laravel Mix extension. It doesn't install the bundler though, so prefer the `vite` or `mix` packages below.
 

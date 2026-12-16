@@ -1,5 +1,6 @@
 {
   "name": "laravel-nova-devtool-mix",
+  "version": "1.11.1",
   "description": "Compile Laravel Nova components using Laravel Mix",
   "private": true,
   "main": "index.js",

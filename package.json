@@ -1,6 +1,7 @@
 {
   "name": "laravel-nova-devtool",
   "description": "Laravel Nova DevTool",
+  "version": "1.11.1",
   "main": "nova.mix.js",
   "types": "types/index.d.ts",
   "exports": {
