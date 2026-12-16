@@ -77,57 +77,60 @@ transform([
 "
 ], fn ($changes) => $files->replaceInFile(array_keys($changes), array_values($changes), "{$workingPath}/stubs/NovaServiceProvider.stub"));
 
-$packageJsonChanged = transform(
-    [
-        'package' => json_decode($files->get("{$workingPath}/package.json"), true),
-        'lock' => json_decode($files->get("{$workingPath}/vendor/laravel/nova/package-lock.json"), true)['packages'] ?? [],
-    ],
-    function ($data) use ($files, $workingPath) {
-        ['package' => $package, 'lock' => $lock] = $data;
+$lock = json_decode($files->get("{$workingPath}/vendor/laravel/nova/package-lock.json"), true)['packages'] ?? [];
 
-        $novaConstraints = array_merge(
-            $lock['']['devDependencies'] ?? [],
-            $lock['']['dependencies'] ?? [],
-        );
+$novaConstraints = array_merge(
+    $lock['']['devDependencies'] ?? [],
+    $lock['']['dependencies'] ?? [],
+);
 
-        $original = $package;
+// Sync the main package and the `mix` and `vite` packages with Nova's dependencies.
+$syncPackageJson = function (string $file) use ($files, $workingPath, $lock, $novaConstraints) {
+    $package = json_decode($files->get("{$workingPath}/{$file}"), true);
 
-        foreach (['dependencies', 'devDependencies', 'peerDependencies'] as $section) {
-            foreach (array_keys($package[$section] ?? []) as $name) {
-                $current = $package[$section][$name];
+    $original = $package;
 
-                if (isset($novaConstraints[$name])) {
-                    // Use the constraint declared by Nova itself.
-                    $package[$section][$name] = $novaConstraints[$name];
-                } elseif (isset($lock["node_modules/{$name}"]['version'])) {
-                    // Transitive dependency: use the installed version while keeping our range operator.
-                    preg_match('/^[\^~]?/', $current, $operator);
+    foreach (['dependencies', 'devDependencies', 'peerDependencies'] as $section) {
+        foreach (array_keys($package[$section] ?? []) as $name) {
+            $current = $package[$section][$name];
 
-                    $package[$section][$name] = $operator[0].$lock["node_modules/{$name}"]['version'];
-                }
+            if (isset($novaConstraints[$name])) {
+                // Use the constraint declared by Nova itself.
+                $package[$section][$name] = $novaConstraints[$name];
+            } elseif (isset($lock["node_modules/{$name}"]['version'])) {
+                // Transitive dependency: use the installed version while keeping our range operator.
+                preg_match('/^[\^~]?/', $current, $operator);
 
-                if ($current !== $package[$section][$name]) {
-                    echo "[{$section}] {$name}: {$current} => {$package[$section][$name]}".PHP_EOL;
-                }
+                $package[$section][$name] = $operator[0].$lock["node_modules/{$name}"]['version'];
+            }
+
+            if ($current !== $package[$section][$name]) {
+                echo "[{$file}] [{$section}] {$name}: {$current} => {$package[$section][$name]}".PHP_EOL;
             }
         }
-
-        if ($package === $original) {
-            return false;
-        }
-
-        $files->put(
-            "{$workingPath}/package.json",
-            preg_replace_callback(
-                '/^ +/m',
-                fn ($matches) => str_repeat(' ', intdiv(strlen($matches[0]), 2)),
-                json_encode($package, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
-            ).PHP_EOL
-        );
-
-        return true;
     }
-);
+
+    if ($package === $original) {
+        return false;
+    }
+
+    $files->put(
+        "{$workingPath}/{$file}",
+        preg_replace_callback(
+            '/^ +/m',
+            fn ($matches) => str_repeat(' ', intdiv(strlen($matches[0]), 2)),
+            json_encode($package, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+        ).PHP_EOL
+    );
+
+    return true;
+};
+
+$packageJsonChanged = $syncPackageJson('package.json');
+
+// The `mix` and `vite` packages have no lock file of their own: they're installed by components.
+$syncPackageJson('mix/package.json');
+$syncPackageJson('vite/package.json');
 
 tap(
     Symfony\Component\Process\Process::fromShellCommandline($packageJsonChanged ? 'npm install' : 'npm ci', $workingPath),
