@@ -119,7 +119,7 @@ npm remove laravel-nova-devtool
 npm install --save-dev "vendor/laravel/nova-devtool/mix"
 ```
 
-Keep `laravel-nova-devtool` instead if the component requires other files from it, such as `laravel-nova-devtool/unique`.
+Components using the `unique` PostCSS plugin can require it from the same package, `laravel-nova-devtool-mix/unique` (or `laravel-nova-devtool-vite/unique` with Vite), instead of `laravel-nova-devtool/unique`.
 
 ```diff
 let mix = require('laravel-mix')
