@@ -1,0 +1,81 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      type:
+        description: 'Release type'
+        required: true
+        type: choice
+        options:
+          - patch
+          - minor
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+
+      # The branch name (e.g. `1.x`) gives the major version: the next version is
+      # based on the latest tag of that major version.
+      - name: Determine version
+        id: version
+        env:
+          TYPE: ${{ inputs.type }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          MAJOR="${BRANCH%%.*}"
+
+          LATEST="$(git ls-remote --tags --refs origin "refs/tags/v$MAJOR.*" \
+            | sed 's#.*refs/tags/v##' \
+            | grep -E "^$MAJOR\.[0-9]+\.[0-9]+$" \
+            | sort -V \
+            | tail -n 1)"
+
+          if [ -z "$LATEST" ]; then
+            echo "::error::No v$MAJOR.* tag found."
+            exit 1
+          fi
+
+          IFS=. read -r MAJOR MINOR PATCH <<< "$LATEST"
+
+          case "$TYPE" in
+            minor) VERSION="$MAJOR.$((MINOR + 1)).0" ;;
+            patch) VERSION="$MAJOR.$MINOR.$((PATCH + 1))" ;;
+          esac
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      # The release stays a draft so someone can edit the notes. Publishing it creates
+      # the tag, which Packagist picks up. Notes come from .github/release-drafter.yml
+      # (PR titles only). If a draft release already exists, Release Drafter updates it
+      # instead of adding another.
+      - name: Draft GitHub release
+        id: drafter
+        uses: release-drafter/release-drafter@v7
+        with:
+          version: v${{ steps.version.outputs.version }}
+          tag: v${{ steps.version.outputs.version }}
+          name: v${{ steps.version.outputs.version }}
+          commitish: ${{ github.sha }}
+          publish: false
+
+      - name: Write summary
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          URL: ${{ steps.drafter.outputs.html_url }}
+        run: |
+          echo "Draft release for v$VERSION: $URL" >> "$GITHUB_STEP_SUMMARY"
