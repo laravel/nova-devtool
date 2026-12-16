@@ -8,10 +8,10 @@ You can install the Nova tool via Composer:
 composer require --dev laravel/nova-devtool
 ```
 
-Once installed, you can run the following to update NPM's `package.json`:
+Once installed, you can run the following to add the NPM package (`laravel-nova-devtool`), shipped with the Composer package, to NPM's `package.json`:
 
 ```shell
-npm install --save-dev @laravel/nova-devtool
+npm install --save-dev "vendor/laravel/nova-devtool"
 ```
 
 ### Compiling Assets
