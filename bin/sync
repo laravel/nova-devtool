@@ -77,8 +77,60 @@ transform([
 "
 ], fn ($changes) => $files->replaceInFile(array_keys($changes), array_values($changes), "{$workingPath}/stubs/NovaServiceProvider.stub"));
 
+$packageJsonChanged = transform(
+    [
+        'package' => json_decode($files->get("{$workingPath}/package.json"), true),
+        'lock' => json_decode($files->get("{$workingPath}/vendor/laravel/nova/package-lock.json"), true)['packages'] ?? [],
+    ],
+    function ($data) use ($files, $workingPath) {
+        ['package' => $package, 'lock' => $lock] = $data;
+
+        $novaConstraints = array_merge(
+            $lock['']['devDependencies'] ?? [],
+            $lock['']['dependencies'] ?? [],
+        );
+
+        $original = $package;
+
+        foreach (['dependencies', 'devDependencies', 'peerDependencies'] as $section) {
+            foreach (array_keys($package[$section] ?? []) as $name) {
+                $current = $package[$section][$name];
+
+                if (isset($novaConstraints[$name])) {
+                    // Use the constraint declared by Nova itself.
+                    $package[$section][$name] = $novaConstraints[$name];
+                } elseif (isset($lock["node_modules/{$name}"]['version'])) {
+                    // Transitive dependency: use the installed version while keeping our range operator.
+                    preg_match('/^[\^~]?/', $current, $operator);
+
+                    $package[$section][$name] = $operator[0].$lock["node_modules/{$name}"]['version'];
+                }
+
+                if ($current !== $package[$section][$name]) {
+                    echo "[{$section}] {$name}: {$current} => {$package[$section][$name]}".PHP_EOL;
+                }
+            }
+        }
+
+        if ($package === $original) {
+            return false;
+        }
+
+        $files->put(
+            "{$workingPath}/package.json",
+            preg_replace_callback(
+                '/^ +/m',
+                fn ($matches) => str_repeat(' ', intdiv(strlen($matches[0]), 2)),
+                json_encode($package, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+            ).PHP_EOL
+        );
+
+        return true;
+    }
+);
+
 tap(
-    Symfony\Component\Process\Process::fromShellCommandline('npm ci', $workingPath),
+    Symfony\Component\Process\Process::fromShellCommandline($packageJsonChanged ? 'npm install' : 'npm ci', $workingPath),
     function ($process) {
         $process->setTty(Symfony\Component\Process\Process::isTtySupported());
         $process->setTimeout(3600);
