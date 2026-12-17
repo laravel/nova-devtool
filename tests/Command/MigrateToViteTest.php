@@ -75,7 +75,7 @@ class MigrateToViteTest extends CommandTestCase
         $this->assertSame("/node_modules\n/dist/hot\n", file_get_contents($this->path('.gitignore')));
 
         $this->assertContains(
-            'npm install --save-dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/vite"',
+            'npm install --no-progress --save-dev laravel-nova-devtool@file:vendor/laravel/nova-devtool/vite',
             static::$executedCommands
         );
     }
@@ -92,10 +92,10 @@ class MigrateToViteTest extends CommandTestCase
 
         $this->assertCount(1, static::$executedCommands);
         $this->assertStringStartsWith(
-            'pnpm add --save-dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/vite" ',
+            'pnpm add --save-dev laravel-nova-devtool@file:vendor/laravel/nova-devtool/vite ',
             static::$executedCommands[0]
         );
-        $this->assertStringContainsString('"@vitejs/plugin-vue@^', static::$executedCommands[0]);
+        $this->assertStringContainsString("'@vitejs/plugin-vue@^", static::$executedCommands[0]);
     }
 
     #[Test]
@@ -107,11 +107,11 @@ class MigrateToViteTest extends CommandTestCase
 
         $this->assertCount(1, static::$executedCommands);
         $this->assertStringStartsWith(
-            'yarn add --dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/vite" ',
+            'yarn add --dev laravel-nova-devtool@file:vendor/laravel/nova-devtool/vite ',
             static::$executedCommands[0]
         );
-        $this->assertStringContainsString('"vite@^', static::$executedCommands[0]);
-        $this->assertStringNotContainsString('"axios@', static::$executedCommands[0]);
+        $this->assertStringContainsString("'vite@^", static::$executedCommands[0]);
+        $this->assertStringNotContainsString('axios@', static::$executedCommands[0]);
     }
 
     #[Test]
