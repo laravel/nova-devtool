@@ -7,8 +7,7 @@ use Illuminate\Foundation\PackageManifest;
 use InvalidArgumentException;
 use Laravel\Nova\DevTool\Console\Actions\InstallNovaDevtoolPackage;
 use Laravel\Nova\DevTool\Console\DevToolCommand;
-use Laravel\Nova\DevTool\Console\PackageManager;
-use PHPUnit\Framework\Attributes\DataProvider;
+use Orchestra\Sidekick\Console\PackageManager;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Console\Input\ArrayInput;
 
@@ -16,49 +15,6 @@ use function Orchestra\Sidekick\join_paths;
 
 class PackageManagerTest extends CommandTestCase
 {
-    #[Test]
-    #[DataProvider('detectionDataProvider')]
-    public function it_detects_the_package_manager(array $files, PackageManager $expected)
-    {
-        foreach ($files as $file => $content) {
-            file_put_contents(join_paths(static::stubWorkingPath(), $file), $content);
-        }
-
-        $this->assertSame($expected, PackageManager::detect(new Filesystem, static::stubWorkingPath()));
-    }
-
-    public static function detectionDataProvider(): iterable
-    {
-        yield 'nothing' => [[], PackageManager::Npm];
-        yield 'package-lock.json' => [['package-lock.json' => '{}'], PackageManager::Npm];
-        yield 'pnpm-lock.yaml' => [['pnpm-lock.yaml' => ''], PackageManager::Pnpm];
-        yield 'yarn.lock' => [['yarn.lock' => ''], PackageManager::Yarn];
-        yield 'bun.lock' => [['bun.lock' => ''], PackageManager::Bun];
-        yield 'bun.lockb' => [['bun.lockb' => ''], PackageManager::Bun];
-        yield 'packageManager field' => [['package.json' => '{"packageManager":"pnpm@10.12.1"}'], PackageManager::Pnpm];
-        yield 'packageManager field over lockfile' => [
-            ['package.json' => '{"packageManager":"yarn@4.9.2"}', 'package-lock.json' => '{}'],
-            PackageManager::Yarn,
-        ];
-        yield 'unknown packageManager field' => [['package.json' => '{"packageManager":"deno@2.0.0"}', 'bun.lock' => ''], PackageManager::Bun];
-    }
-
-    #[Test]
-    public function it_builds_the_install_commands()
-    {
-        $this->assertSame(['npm set progress=false', 'npm install --save-dev vue axios'], PackageManager::Npm->installDevDependencies(['vue', 'axios']));
-        $this->assertSame(['pnpm add --save-dev vue axios'], PackageManager::Pnpm->installDevDependencies(['vue', 'axios']));
-        $this->assertSame(['yarn add --dev vue axios'], PackageManager::Yarn->installDevDependencies(['vue', 'axios']));
-        $this->assertSame(['bun add --dev vue axios'], PackageManager::Bun->installDevDependencies(['vue', 'axios']));
-
-        $this->assertSame('pnpm run build', PackageManager::Pnpm->runScript('build'));
-
-        $this->assertTrue(PackageManager::Npm->hoistsPeerDependencies());
-        $this->assertFalse(PackageManager::Pnpm->hoistsPeerDependencies());
-        $this->assertFalse(PackageManager::Yarn->hoistsPeerDependencies());
-        $this->assertFalse(PackageManager::Bun->hoistsPeerDependencies());
-    }
-
     #[Test]
     public function it_uses_the_requested_package_manager()
     {

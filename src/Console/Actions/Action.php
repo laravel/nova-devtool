@@ -8,7 +8,7 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\PackageManifest;
 use InvalidArgumentException;
 use Laravel\Nova\DevTool\Console\DevToolCommand;
-use Laravel\Nova\DevTool\Console\PackageManager;
+use Orchestra\Sidekick\Console\PackageManager;
 
 use function Orchestra\Testbench\package_path;
 
@@ -62,7 +62,7 @@ abstract class Action
             ));
         }
 
-        return PackageManager::detect($this->filesystem, package_path());
+        return PackageManager::detect(package_path());
     }
 
     /**

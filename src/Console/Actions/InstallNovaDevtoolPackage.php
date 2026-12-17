@@ -3,7 +3,7 @@
 namespace Laravel\Nova\DevTool\Console\Actions;
 
 use InvalidArgumentException;
-use Laravel\Nova\DevTool\Console\PackageManager;
+use Orchestra\Sidekick\Console\PackageManager;
 
 use function Laravel\Prompts\select;
 use function Orchestra\Sidekick\Filesystem\join_paths;
@@ -60,11 +60,14 @@ class InstallNovaDevtoolPackage extends Action
     {
         $packageManager ??= $this->packageManager();
 
-        $packages = [sprintf('"laravel-nova-devtool@file:vendor/laravel/nova-devtool/%s"', $bundler)];
+        $packages = [sprintf('laravel-nova-devtool@file:vendor/laravel/nova-devtool/%s', $bundler)];
 
-        if (! $packageManager->hoistsPeerDependencies()) {
+        // The component's own `vite.config.*` or `webpack.mix.js` imports the bundler and its plugins, so they must be resolvable
+        // from the component. NPM hoists installed peer dependencies to the component's `node_modules`; Yarn doesn't install
+        // them, and pnpm keeps them out of the component's reach, so they're installed explicitly with other package managers.
+        if ($packageManager !== PackageManager::Npm) {
             foreach ($this->requiredPeerDependencies($bundler) as $name => $constraint) {
-                $packages[] = sprintf('"%s@%s"', $name, $constraint);
+                $packages[] = sprintf('%s@%s', $name, $constraint);
             }
         }
 
