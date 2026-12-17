@@ -22,6 +22,23 @@ Nova Devtool's NPM packages are installed from the Composer `vendor` directory: 
 
 Install the `vite` or `mix` package as `laravel-nova-devtool`, so the component imports the Vite plugin, or requires the Laravel Mix extension, from `laravel-nova-devtool` whichever bundler it uses. A component only ever installs one of them, which replaces the root `laravel-nova-devtool` package if it was installed before. The root package also resolves to the bundler's entry (`import` loads the Vite plugin, `require()` loads the Laravel Mix extension), but doesn't install the bundler.
 
+#### Using pnpm, Yarn or Bun
+
+The commands below use NPM, but the packages can also be installed using [pnpm](https://pnpm.io), [Yarn](https://yarnpkg.com) or [Bun](https://bun.sh). The bundler and its plugins are peer dependencies of the package: NPM installs them where the component's own `vite.config.mjs` or `webpack.mix.js` can import them, but Yarn doesn't install them and pnpm keeps them out of the component's reach. Using any package manager other than NPM, install the required peer dependencies listed in the package's `package.json` alongside it:
+
+```shell
+pnpm add --save-dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/vite" vite @vitejs/plugin-vue vue @vue/compiler-sfc postcss postcss-import autoprefixer
+```
+
+Nova Devtool's `nova:devtool` commands do this for you: the package manager is detected from the `packageManager` field of `package.json`, then from the lockfile (`pnpm-lock.yaml`, `yarn.lock`, `bun.lock` or `bun.lockb`), defaulting to NPM. You may also pass the `--package-manager` option (`npm`, `pnpm`, `yarn` or `bun`):
+
+```shell
+php vendor/bin/testbench nova:devtool setup --package-manager=pnpm
+```
+
+> [!NOTE]
+> pnpm installs the package from the `vendor` directory as hard links rather than a link to the directory, so reinstall it (`pnpm install`) after updating Nova Devtool using Composer.
+
 #### Vite
 
 ```shell
@@ -134,7 +151,7 @@ The command:
 Nothing is changed if the component can't be migrated automatically: when `webpack.mix.js` compiles more than one JavaScript entrypoint or outside of `dist`, when the component's JavaScript uses `require()` or `process.env.MIX_*` variables, or when `Nova::mix()` registers specific assets. Laravel Mix options without an equivalent, such as `mix.webpackConfig()`, are listed to be configured in `vite.config.mjs`.
 
 > [!IMPORTANT]
-> `Nova::vite()` requires a Laravel Nova release supporting Vite. Update the `laravel/nova` requirement in the component's `composer.json`, and keep using Laravel Mix if the component supports earlier Nova releases. Then run `npm run build` and commit the compiled `dist` assets.
+> `Nova::vite()` requires a Laravel Nova release supporting Vite. Update the `laravel/nova` requirement in the component's `composer.json`, and keep using Laravel Mix if the component supports earlier Nova releases. Then run `npm run build` (or the equivalent for your package manager) and commit the compiled `dist` assets.
 
 ## Upgrading to 2.x
 

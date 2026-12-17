@@ -45,16 +45,10 @@ class InstallNpmDependencies extends Action
 
         (new InstallNovaDevtoolPackage($this->command, $this->filesystem, $this->manifest))->handle();
 
-        $this->executeCommand([
-            'npm set progress=false',
-            'npm install --save-dev '.implode(' ', $dependencies),
-        ], package_path());
+        $this->installDevDependencies($dependencies);
 
         if (in_array('tailwindcss', $dependencies)) {
-            $this->executeCommand([
-                'npm set progress=false',
-                'npm install --save-dev '.implode(' ', ['@tailwindcss/container-queries', '@tailwindcss/typography']),
-            ], package_path());
+            $this->installDevDependencies(['@tailwindcss/container-queries', '@tailwindcss/typography']);
 
             $this->filesystem->copy(join_paths(__DIR__, '..', 'stubs', 'postcss.config.js'), package_path('postcss.config.js'));
             $this->filesystem->copy(join_paths(__DIR__, '..', 'stubs', 'tailwind.config.js'), package_path('tailwind.config.js'));

@@ -28,7 +28,8 @@ class DevToolCommand extends Command implements PromptsForMissingInput
      */
     protected $signature = 'nova:devtool {action}
         {--vite : Install the Nova Devtool package for Vite}
-        {--mix : Install the Nova Devtool package for Laravel Mix}';
+        {--mix : Install the Nova Devtool package for Laravel Mix}
+        {--package-manager= : The package manager used to install NPM packages (npm, pnpm, yarn or bun), detected from the package when omitted}';
 
     /**
      * The actions, keyed by name.
