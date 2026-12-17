@@ -42,6 +42,7 @@ class MigrateToViteTest extends CommandTestCase
     public function it_migrates_a_laravel_mix_component_to_vite()
     {
         $this->artisan('nova:devtool', ['action' => 'migrate-to-vite', '--no-interaction' => true])
+            ->expectsConfirmation('Migrate the component from Laravel Mix to Vite? This replaces `webpack.mix.js` with `vite.config.mjs`.', 'yes')
             ->assertSuccessful();
 
         $this->assertFileDoesNotExist($this->path('webpack.mix.js'));
@@ -77,6 +78,40 @@ class MigrateToViteTest extends CommandTestCase
             'npm install --save-dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/vite"',
             static::$executedCommands
         );
+    }
+
+    #[Test]
+    public function it_installs_the_vite_package_and_its_required_peer_dependencies_using_the_detected_package_manager()
+    {
+        file_put_contents($this->path('pnpm-lock.yaml'), '');
+
+        $this->artisan('nova:devtool', ['action' => 'migrate-to-vite', '--no-interaction' => true])
+            ->expectsConfirmation('Migrate the component from Laravel Mix to Vite? This replaces `webpack.mix.js` with `vite.config.mjs`.', 'yes')
+            ->expectsOutputToContain('Run `pnpm run build` to compile its assets.')
+            ->assertSuccessful();
+
+        $this->assertCount(1, static::$executedCommands);
+        $this->assertStringStartsWith(
+            'pnpm add --save-dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/vite" ',
+            static::$executedCommands[0]
+        );
+        $this->assertStringContainsString('"@vitejs/plugin-vue@^', static::$executedCommands[0]);
+    }
+
+    #[Test]
+    public function it_installs_the_vite_package_and_its_required_peer_dependencies_using_yarn()
+    {
+        $this->artisan('nova:devtool', ['action' => 'migrate-to-vite', '--package-manager' => 'yarn', '--no-interaction' => true])
+            ->expectsConfirmation('Migrate the component from Laravel Mix to Vite? This replaces `webpack.mix.js` with `vite.config.mjs`.', 'yes')
+            ->assertSuccessful();
+
+        $this->assertCount(1, static::$executedCommands);
+        $this->assertStringStartsWith(
+            'yarn add --dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/vite" ',
+            static::$executedCommands[0]
+        );
+        $this->assertStringContainsString('"vite@^', static::$executedCommands[0]);
+        $this->assertStringNotContainsString('"axios@', static::$executedCommands[0]);
     }
 
     #[Test]

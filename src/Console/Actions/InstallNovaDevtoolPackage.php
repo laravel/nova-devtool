@@ -3,8 +3,10 @@
 namespace Laravel\Nova\DevTool\Console\Actions;
 
 use InvalidArgumentException;
+use Laravel\Nova\DevTool\Console\PackageManager;
 
 use function Laravel\Prompts\select;
+use function Orchestra\Sidekick\Filesystem\join_paths;
 use function Orchestra\Testbench\package_path;
 
 class InstallNovaDevtoolPackage extends Action
@@ -40,16 +42,50 @@ class InstallNovaDevtoolPackage extends Action
 
         $bundler = $requested ?? $this->detectAssetBundler() ?? $this->promptForAssetBundler();
 
-        $this->executeCommand([
-            'npm set progress=false',
-            sprintf('npm install --save-dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/%s"', $bundler),
-        ], package_path());
+        $this->install($bundler);
 
         if ($bundler === 'mix') {
             $this->components->info('Laravel Mix is now installed by Nova Devtool: you may remove `laravel-mix`, `vue-loader`, `webpack` and `@vue/compiler-sfc` from `package.json`, if present.');
         }
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Install the asset bundler's package as `laravel-nova-devtool`, using the given package manager.
+     *
+     * @param  'vite'|'mix'  $bundler
+     */
+    public function install(string $bundler, ?PackageManager $packageManager = null): void
+    {
+        $packageManager ??= $this->packageManager();
+
+        $packages = [sprintf('"laravel-nova-devtool@file:vendor/laravel/nova-devtool/%s"', $bundler)];
+
+        if (! $packageManager->hoistsPeerDependencies()) {
+            foreach ($this->requiredPeerDependencies($bundler) as $name => $constraint) {
+                $packages[] = sprintf('"%s@%s"', $name, $constraint);
+            }
+        }
+
+        $this->executeCommand($packageManager->installDevDependencies($packages), package_path());
+    }
+
+    /**
+     * Get the peer dependencies of the asset bundler's package that aren't optional.
+     *
+     * @param  'vite'|'mix'  $bundler
+     * @return array<string, string>
+     */
+    public function requiredPeerDependencies(string $bundler): array
+    {
+        $package = json_decode($this->filesystem->get(join_paths(__DIR__, '..', '..', '..', $bundler, 'package.json')), true);
+
+        return array_filter(
+            $package['peerDependencies'] ?? [],
+            static fn ($constraint, $name) => ($package['peerDependenciesMeta'][$name]['optional'] ?? false) !== true,
+            ARRAY_FILTER_USE_BOTH,
+        );
     }
 
     /**

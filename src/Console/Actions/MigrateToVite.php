@@ -137,10 +137,9 @@ class MigrateToVite extends Action
 
         $this->filesystem->delete([$mixConfig, package_path(join_paths('dist', 'mix-manifest.json'))]);
 
-        $this->executeCommand([
-            'npm set progress=false',
-            'npm install --save-dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/vite"',
-        ], package_path());
+        $packageManager = $this->packageManager();
+
+        (new InstallNovaDevtoolPackage($this->command, $this->filesystem, $this->manifest))->install('vite', $packageManager);
 
         if ($registered === []) {
             $warnings[] = 'Unable to find `Nova::mix()` in `src`: register the assets using `Nova::vite(\'my-component\', __DIR__.\'/../dist\')`.';
@@ -148,7 +147,10 @@ class MigrateToVite extends Action
 
         $warnings[] = '`Nova::vite()` requires a Laravel Nova release supporting Vite: update the `laravel/nova` requirement in `composer.json`.';
 
-        $this->components->info('The component is now compiled using Vite. Run `npm run build` to compile its assets.');
+        $this->components->info(sprintf(
+            'The component is now compiled using Vite. Run `%s` to compile its assets.',
+            $packageManager->runScript('build'),
+        ));
         $this->components->warn('Please review the following:');
         $this->components->bulletList($warnings);
 
@@ -274,7 +276,7 @@ class MigrateToVite extends Action
 
         $scripts = array_filter(
             $package['scripts'] ?? [],
-            static fn ($command) => ! preg_match('/\bmix\b|npm run (development|production)/', $command),
+            static fn ($command) => ! preg_match('/\bmix\b|\b(npm|pnpm|yarn|bun)( run)? (development|production)\b/', $command),
         );
 
         $package['scripts'] = array_merge($scripts, [

@@ -26,6 +26,15 @@ abstract class CommandTestCase extends \Orchestra\Testbench\TestCase
         $filesystem = new Filesystem;
         $workingPath = static::stubWorkingPath();
 
+        // The constant takes precedence over `$_ENV['TESTBENCH_WORKING_PATH']`: once defined (e.g. by `defineTestbenchPackagePath()`
+        // when tests run in another order), the commands would write to that path instead of the stub working path.
+        if (defined('TESTBENCH_WORKING_PATH')) {
+            $this->markTestSkipped(sprintf(
+                '`TESTBENCH_WORKING_PATH` is already defined as [%s], run the command tests separately (e.g. `vendor/bin/pest tests/Command`).',
+                TESTBENCH_WORKING_PATH,
+            ));
+        }
+
         $this->beforeApplicationDestroyed(function () use ($filesystem, $workingPath) {
             $filesystem->deleteDirectory($workingPath);
             unset($_ENV['TESTBENCH_WORKING_PATH']);
@@ -110,8 +119,9 @@ abstract class CommandTestCase extends \Orchestra\Testbench\TestCase
             sprintf('namespace %sSeeders;', $prefix ? 'Workbench\Database\\' : 'Database\\'),
             sprintf('use %sFactories\UserFactory;', $prefix ? 'Workbench\Database\\' : 'Database\\'),
             'class DatabaseSeeder extends Seeder',
-            '// UserFactory::new()->times(10)->create();',
             'UserFactory::new()->create([',
+            "'email' => 'nova@laravel.com',",
+            'UserFactory::new()->times(10)->create();',
         ], join_paths($workingPath, 'workbench', 'database', 'seeders', 'DatabaseSeeder.php'));
     }
 
@@ -142,14 +152,16 @@ abstract class CommandTestCase extends \Orchestra\Testbench\TestCase
             $prefix ? WorkbenchDatabaseSeeder::class : DatabaseSeeder::class,
         ], $config->seeders);
         $this->assertSame([
+            'package:discover',
             'asset-publish',
             'create-sqlite-db',
-            'db-wipe',
-            'migrate-fresh',
+            'db:wipe',
+            'migrate:refresh',
         ], $config->getWorkbenchAttributes()['build']);
         $this->assertSame([
-            'laravel-assets',
+            'nova-assets',
         ], $config->getWorkbenchAttributes()['assets']);
+        $this->assertSame('/nova', $config->getWorkbenchAttributes()['start']);
     }
 
     /**
