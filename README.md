@@ -2,6 +2,8 @@
 
 ## Installation
 
+Nova Devtool 2.x requires PHP 8.2+, Laravel 12 or 13, and Laravel Nova 5.13+.
+
 You can install the Nova tool via Composer:
 
 ```shell
@@ -154,6 +156,8 @@ Nothing is changed if the component can't be migrated automatically: when `webpa
 > `Nova::vite()` requires a Laravel Nova release supporting Vite. Update the `laravel/nova` requirement in the component's `composer.json`, and keep using Laravel Mix if the component supports earlier Nova releases. Then run `npm run build` (or the equivalent for your package manager) and commit the compiled `dist` assets.
 
 ## Upgrading to 2.x
+
+Nova Devtool 2.x requires Laravel 12 or 13 and Laravel Nova 5.13+. Applications on Laravel 10 or 11 should stay on Nova Devtool 1.x.
 
 Nova Devtool 2.x no longer installs Laravel Mix from its root package. Components compiled using Laravel Mix should install the `mix` package as `laravel-nova-devtool` instead, which installs Laravel Mix and everything it needs:
 
