@@ -27,8 +27,23 @@ class NovaExtension {
       'laravel-nova-util': 'LaravelNovaUtil',
     }
 
+    // Keep the output configured by Mix, which points `publicPath` to the dev server while
+    // `mix watch --hot` is running. A unique name keeps the component's hot updates apart
+    // from those of Nova's own webpack runtime.
     webpackConfig.output = {
+      ...webpackConfig.output,
       uniqueName: this.name,
+    }
+
+    if (global.Mix && global.Mix.isUsing('hmr')) {
+      const runtime = require.resolve('./hmr-runtime.js')
+
+      // Evaluated first, before the components imported by the entrypoint.
+      for (const [name, files] of Object.entries(webpackConfig.entry ?? {})) {
+        if (Array.isArray(files) && files.some(file => /\.(c|m)?(j|t)sx?$|\.vue$/.test(file))) {
+          webpackConfig.entry[name] = [runtime, ...files]
+        }
+      }
     }
   }
 }
