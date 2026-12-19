@@ -88,6 +88,11 @@ let mix = require('laravel-mix')
 mix.extend('nova', new require('laravel-nova-devtool'))
 ```
 
+While `mix watch --hot` is running, Nova loads the assets registered using `Nova::mix()` from webpack's dev server, which requires a Laravel Nova release supporting it. Changes to the component's styles are then applied without reloading the page. Changes to its Vue components are hot-updated, keeping their state, once Nova runs a development build of Vue (see [Enables Vue DevTool for Laravel Nova](#enables-vue-devtool-for-laravel-nova)). Nova ships a production build of Vue, which can't hot-update components: until Vue DevTool is enabled, the page is reloaded when a Vue component changes instead.
+
+> [!NOTE]
+> `mix watch --hot` writes the dev server's URL to `dist/hot`, and fails if the `dist` directory doesn't exist.
+
 Components using the `unique` PostCSS plugin can require it from `laravel-nova-devtool/unique` with either package.
 
 ## Usage
