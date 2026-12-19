@@ -63,7 +63,17 @@ export default defineConfig({
 })
 ```
 
-Then register the compiled assets from the component's service provider using `Nova::vite('my-field', __DIR__.'/../dist')`. While `npm run dev` (`vite`) is running, Nova loads the assets from the Vite dev server.
+Then register the compiled assets from the component's service provider using `Nova::vite('my-field', __DIR__.'/../dist')`. While `npm run dev` (`vite`) is running, Nova loads the assets from the Vite dev server. Assets imported by the component, such as images and fonts, are loaded from the dev server too: the plugin sets Vite's `server.origin` to the dev server's URL, unless `vite.config.mjs` sets it.
+
+##### Hot Module Replacement
+
+While the Vite dev server is running, changes to the component's styles are applied without reloading the page. Changes to its Vue components are hot-updated, keeping their state, once Nova runs a development build of Vue:
+
+```shell
+php vendor/bin/testbench nova:devtool enable-vue-devtool
+```
+
+Nova ships a production build of Vue, which can't hot-update components: until Vue DevTool is enabled, the page is reloaded when a Vue component changes instead. Changes to the JavaScript entrypoint itself always reload the page.
 
 #### Laravel Mix
 
@@ -119,7 +129,7 @@ php vendor/bin/testbench nova:devtool install
 
 ### Enables Vue DevTool for Laravel Nova
 
-By default, Laravel Nova ship with JavaScript compiled for production without Vue DevTool. In order to enable Vue DevTool, you need to run the following command:
+By default, Laravel Nova ship with JavaScript compiled for production without Vue DevTool. In order to enable Vue DevTool, and hot-update Vue components while Vite's dev server is running (see [Hot Module Replacement](#hot-module-replacement)), you need to run the following command:
 
 ```shell
 php vendor/bin/testbench nova:devtool enable-vue-devtool

@@ -25,6 +25,10 @@
  * from the globals exposed by Nova, exactly like the Mix build. While the dev
  * server is running a `hot` file is written to the output directory so
  * `Nova::vite()` loads the entrypoints straight from the dev server.
+ *
+ * Vue components are hot-updated when Nova runs a development build of Vue
+ * (`php vendor/bin/testbench nova:devtool enable-vue-devtool`), otherwise
+ * the page is reloaded when they change. Styles are always hot-swapped.
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -39,6 +43,10 @@ const NOVA_GLOBALS = {
 const CSS_EXTENSIONS = /\.(css|less|sass|scss|styl|stylus|pcss|postcss)$/
 
 const SHIM_PREFIX = '\0nova-global:'
+
+const HMR_RUNTIME_ID = 'virtual:laravel-nova-devtool/hmr-runtime'
+
+const RESOLVED_HMR_RUNTIME_ID = '\0' + HMR_RUNTIME_ID
 
 /**
  * @param {object} options
@@ -68,7 +76,7 @@ export default function nova(options) {
   return [
     buildPlugin({ input, scriptInput, outDir, globals }),
     globalsPlugin({ globals }),
-    hmrFallbackPlugin({ scriptInput }),
+    hmrPlugin({ scriptInput }),
   ]
 }
 
@@ -136,16 +144,19 @@ function buildPlugin({ input, scriptInput, outDir, globals }) {
 
     configureServer(server) {
       server.httpServer?.once('listening', () => {
-        const url =
+        const url = (
           server.config.server.origin ??
           server.resolvedUrls?.local[0] ??
           `http://localhost:${server.config.server.port}`
+        ).replace(/\/$/, '')
+
+        // Nova serves the page, so URLs of the assets imported by the
+        // component (images, fonts, CSS `url()`) must point to the dev
+        // server rather than being relative to Nova's origin.
+        server.config.server.origin ??= url
 
         fs.mkdirSync(path.dirname(hotFile), { recursive: true })
-        fs.writeFileSync(
-          hotFile,
-          JSON.stringify({ url: url.replace(/\/$/, ''), input }, null, 2)
-        )
+        fs.writeFileSync(hotFile, JSON.stringify({ url, input }, null, 2))
 
         setTimeout(() => {
           resolvedConfig.logger.info(
@@ -269,19 +280,48 @@ function depsShimPlugin(globals) {
 }
 
 /**
- * Nova ships a production build of Vue, which has no HMR runtime
- * (`__VUE_HMR_RUNTIME__`). Fall back to a full page reload when a Vue
- * component changes; CSS changes are still hot-swapped.
+ * Hot-update Vue components through the HMR runtime (`__VUE_HMR_RUNTIME__`)
+ * of the Vue build exposed by Nova. Development builds of Vue (see
+ * `nova:devtool enable-vue-devtool`) provide it, but Nova ships a production
+ * build without it: fall back to a full page reload when a Vue component
+ * changes instead. Styles are hot-swapped by Vite either way.
  */
-function hmrFallbackPlugin({ scriptInput }) {
+function hmrPlugin({ scriptInput }) {
   let entries = []
 
   return {
-    name: 'laravel-nova-devtool:hmr-fallback',
+    name: 'laravel-nova-devtool:hmr',
     apply: 'serve',
 
     configResolved(config) {
       entries = scriptInput.map(entry => path.resolve(config.root, entry))
+    },
+
+    resolveId(id) {
+      if (id === HMR_RUNTIME_ID) {
+        return RESOLVED_HMR_RUNTIME_ID
+      }
+    },
+
+    load(id) {
+      if (id !== RESOLVED_HMR_RUNTIME_ID) {
+        return null
+      }
+
+      // `@vitejs/plugin-vue` calls into `__VUE_HMR_RUNTIME__` from its HMR
+      // handlers, and from the top level of a component once its template
+      // changed (`_rerender_only`), so provide a stub runtime which reloads
+      // the page instead.
+      return `if (typeof __VUE_HMR_RUNTIME__ === 'undefined') {
+  const reload = () => window.location.reload()
+
+  globalThis.__VUE_HMR_RUNTIME__ = { createRecord: () => true, rerender: reload, reload }
+
+  console.info(
+    '[laravel-nova-devtool] Nova is using a production build of Vue, which can\\'t hot-update components: the page is reloaded when they change instead. Run \`php vendor/bin/testbench nova:devtool enable-vue-devtool\` to hot-update them.'
+  )
+}
+`
     },
 
     transform(code, id) {
@@ -289,17 +329,10 @@ function hmrFallbackPlugin({ scriptInput }) {
         return null
       }
 
-      // `@vitejs/plugin-vue` calls into `__VUE_HMR_RUNTIME__` from its HMR
-      // handlers, so provide a stub runtime which reloads the page instead.
-      return {
-        code:
-          `if (import.meta.hot && typeof __VUE_HMR_RUNTIME__ === 'undefined') {
-  const reload = () => window.location.reload()
-  globalThis.__VUE_HMR_RUNTIME__ = { createRecord: () => true, rerender: reload, reload }
-}
-` + code,
-        map: null,
-      }
+      // Imported first, so the runtime is in place before the components the
+      // entrypoint imports are evaluated. Kept on the first line so the
+      // entrypoint's line numbers are unchanged.
+      return { code: `import '${HMR_RUNTIME_ID}';` + code, map: null }
     },
   }
 }
