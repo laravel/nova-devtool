@@ -172,7 +172,12 @@ Nothing is changed if the component can't be migrated automatically: when `webpa
 
 ### Laravel Boost
 
-Nova Devtool ships AI guidelines and a `nova-component-development` skill for [Laravel Boost](https://laravel.com/docs/boost). They help AI agents set up the workbench, compile assets with Vite or Laravel Mix, generate Nova classes and enable hot module replacement. Boost installs them when you run its `boost:install` command and select the guidelines and skills features.
+Nova Devtool ships AI guidelines and a `nova-component-development` skill for [Laravel Boost](https://laravel.com/docs/boost). They help AI agents set up the workbench, compile assets with Vite or Laravel Mix, generate Nova classes and enable hot module replacement. Boost installs them when you run its `boost:install` command and select the guidelines and skills features:
+
+```shell
+composer require --dev laravel/boost
+php vendor/bin/testbench boost:install
+```
 
 ## Upgrading to 2.x
 
