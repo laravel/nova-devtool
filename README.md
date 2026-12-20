@@ -170,6 +170,10 @@ Nothing is changed if the component can't be migrated automatically: when `webpa
 > [!IMPORTANT]
 > `Nova::vite()` requires a Laravel Nova release supporting Vite. Update the `laravel/nova` requirement in the component's `composer.json`, and keep using Laravel Mix if the component supports earlier Nova releases. Then run `npm run build` (or the equivalent for your package manager) and commit the compiled `dist` assets.
 
+### Laravel Boost
+
+Nova Devtool ships AI guidelines and a `nova-component-development` skill for [Laravel Boost](https://laravel.com/docs/boost). They help AI agents set up the workbench, compile assets with Vite or Laravel Mix, generate Nova classes and enable hot module replacement. Boost installs them when you run its `boost:install` command and select the guidelines and skills features.
+
 ## Upgrading to 2.x
 
 Nova Devtool 2.x requires Laravel 12 or 13 and Laravel Nova 5.13+. Applications on Laravel 10 or 11 should stay on Nova Devtool 1.x.
