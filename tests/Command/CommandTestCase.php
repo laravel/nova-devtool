@@ -4,6 +4,7 @@ namespace Tests\Command;
 
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Filesystem\Filesystem;
+use Laravel\Nova\DevTool\Console\NodeRuntime;
 use Laravel\Nova\DevTool\DevToolServiceProvider;
 use Orchestra\Canvas\LaravelServiceProvider as CanvasServiceProvider;
 use Orchestra\Canvas\Core\LaravelServiceProvider as CanvasCoreServiceProvider;
@@ -35,7 +36,11 @@ abstract class CommandTestCase extends \Orchestra\Testbench\TestCase
             ));
         }
 
+        // The commands are tested independently of the installed Node.js version.
+        NodeRuntime::detectUsing(static fn () => ['runtime' => 'node', 'version' => NodeRuntime::MINIMUM_VERSION]);
+
         $this->beforeApplicationDestroyed(function () use ($filesystem, $workingPath) {
+            NodeRuntime::detectUsing(null);
             $filesystem->deleteDirectory($workingPath);
             unset($_ENV['TESTBENCH_WORKING_PATH']);
             Workbench::flush();

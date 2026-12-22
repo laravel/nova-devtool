@@ -7,6 +7,7 @@ use Illuminate\Console\View\Components\Factory;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use Laravel\Nova\DevTool\Console\NodeRuntime;
 use Laravel\Prompts\Prompt;
 use Laravel\Prompts\TextPrompt;
 use Symfony\Component\Console\Command\Command;
@@ -129,6 +130,12 @@ abstract class GeneratorCommand extends Command
             $component = $this->resolveComponent($input);
         } catch (InvalidArgumentException $e) {
             $components->error($e->getMessage());
+
+            return self::FAILURE;
+        }
+
+        if (! is_null($error = NodeRuntime::validate())) {
+            $components->error($error);
 
             return self::FAILURE;
         }

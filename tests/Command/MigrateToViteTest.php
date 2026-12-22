@@ -74,10 +74,14 @@ class MigrateToViteTest extends CommandTestCase
 
         $this->assertSame("/node_modules\n/dist/hot\n", file_get_contents($this->path('.gitignore')));
 
-        $this->assertContains(
-            'npm install --no-progress --save-dev laravel-nova-devtool@file:vendor/laravel/nova-devtool/vite',
-            static::$executedCommands
+        $this->assertCount(1, static::$executedCommands);
+        $this->assertStringStartsWith(
+            'npm install --no-progress --save-dev laravel-nova-devtool@file:vendor/laravel/nova-devtool/vite ',
+            static::$executedCommands[0]
         );
+        $this->assertStringContainsString("'vite@^", static::$executedCommands[0]);
+        $this->assertStringContainsString("'@vitejs/plugin-vue@^", static::$executedCommands[0]);
+        $this->assertStringNotContainsString('axios@', static::$executedCommands[0]);
     }
 
     #[Test]

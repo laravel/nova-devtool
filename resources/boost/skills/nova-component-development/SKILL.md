@@ -59,7 +59,7 @@ npm install --save-dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/vi
 npm install --save-dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/mix"
 ```
 
-`php vendor/bin/testbench nova:devtool install` installs the right one, detecting the bundler from `vite.config.*` or `webpack.mix.js`. For pnpm, Yarn or Bun, pass `--package-manager=pnpm|yarn|bun`, or let the `nova:devtool` commands detect it from `package.json` or the lockfile. Those package managers don't install peer dependencies as NPM does, so install the peers listed in the package's `package.json` too.
+`php vendor/bin/testbench nova:devtool install` installs the right one, detecting the bundler from `vite.config.*` or `webpack.mix.js`. For pnpm, Yarn or Bun, pass `--package-manager=pnpm|yarn|bun`, or let the `nova:devtool` commands detect it from `package.json` or the lockfile. When installing manually, also install the required peers listed in the package's `package.json` (the bundler and its plugins): Yarn doesn't install peer dependencies, pnpm keeps them out of the component's reach, and NPM skips them when `vendor/laravel/nova-devtool` is a symlink. The `nova:devtool` commands install them for you. Compiling assets requires Node.js 22.12+ (or Bun compatible with it).
 
 ### Vite
 

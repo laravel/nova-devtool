@@ -63,12 +63,10 @@ class InstallNovaDevtoolPackage extends Action
         $packages = [sprintf('laravel-nova-devtool@file:vendor/laravel/nova-devtool/%s', $bundler)];
 
         // The component's own `vite.config.*` or `webpack.mix.js` imports the bundler and its plugins, so they must be resolvable
-        // from the component. NPM hoists installed peer dependencies to the component's `node_modules`; Yarn doesn't install
-        // them, and pnpm keeps them out of the component's reach, so they're installed explicitly with other package managers.
-        if ($packageManager !== PackageManager::Npm) {
-            foreach ($this->requiredPeerDependencies($bundler) as $name => $constraint) {
-                $packages[] = sprintf('%s@%s', $name, $constraint);
-            }
+        // from the component: they're installed explicitly. Yarn doesn't install peer dependencies, pnpm keeps them out of the
+        // component's reach, and NPM skips them when `vendor/laravel/nova-devtool` is a symlink (a Composer path repository).
+        foreach ($this->requiredPeerDependencies($bundler) as $name => $constraint) {
+            $packages[] = sprintf('%s@%s', $name, $constraint);
         }
 
         $this->executeCommand($packageManager->installDevDependencies($packages), package_path());

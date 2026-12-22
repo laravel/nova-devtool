@@ -4,6 +4,7 @@ namespace Tests\Generators;
 
 use Illuminate\Filesystem\Filesystem;
 use Laravel\Nova\DevTool\Console\Generators\Application;
+use Laravel\Nova\DevTool\Console\NodeRuntime;
 use Laravel\Prompts\Key;
 use Laravel\Prompts\Prompt;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -37,12 +38,17 @@ class GeneratorCommandTest extends TestCase
         (new Filesystem)->ensureDirectoryExists($this->workingPath);
 
         chdir($this->workingPath);
+
+        // The commands are tested independently of the installed Node.js version.
+        NodeRuntime::detectUsing(static fn () => ['runtime' => 'node', 'version' => NodeRuntime::MINIMUM_VERSION]);
     }
 
     /** {@inheritDoc} */
     #[\Override]
     protected function tearDown(): void
     {
+        NodeRuntime::detectUsing(null);
+
         chdir($this->originalWorkingPath);
 
         (new Filesystem)->deleteDirectory($this->workingPath);
@@ -260,6 +266,20 @@ class GeneratorCommandTest extends TestCase
 
         $this->assertSame(1, $tester->getStatusCode());
         $this->assertStringContainsString($error, preg_replace('/\s+/', ' ', $tester->getDisplay()));
+        $this->assertSame([], $this->files($this->workingPath));
+    }
+
+    #[Test]
+    public function it_requires_a_supported_node_version()
+    {
+        NodeRuntime::detectUsing(static fn () => ['runtime' => 'node', 'version' => '20.19.4']);
+
+        $tester = $this->command('component:tool');
+
+        $tester->execute(['name' => 'acme/price-tracker'], ['interactive' => false]);
+
+        $this->assertSame(1, $tester->getStatusCode());
+        $this->assertStringContainsString('Nova Devtool requires Node.js 22.12.0 or later, [20.19.4] found.', $tester->getDisplay());
         $this->assertSame([], $this->files($this->workingPath));
     }
 

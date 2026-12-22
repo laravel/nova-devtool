@@ -46,6 +46,13 @@ class DevToolCommand extends Command implements PromptsForMissingInput
     ];
 
     /**
+     * The actions installing NPM packages, which require a supported Node.js version.
+     *
+     * @var array<int, string>
+     */
+    protected array $actionsRequiringNode = ['setup', 'install', 'migrate-to-vite'];
+
+    /**
      * Execute the console command.
      */
     public function handle(Filesystem $filesystem, PackageManifest $manifest): int
@@ -58,6 +65,12 @@ class DevToolCommand extends Command implements PromptsForMissingInput
 
         if (! isset($this->actions[$action])) {
             throw new InvalidArgumentException(sprintf('Unable to handle [%s] action', $action));
+        }
+
+        if (in_array($action, $this->actionsRequiringNode) && ! is_null($error = NodeRuntime::validate())) {
+            $this->components->error($error);
+
+            return self::FAILURE;
         }
 
         return (new $this->actions[$action]($this, $filesystem, $manifest))->handle();
