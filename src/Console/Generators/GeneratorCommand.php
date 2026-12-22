@@ -33,6 +33,15 @@ abstract class GeneratorCommand extends Command
     public const NAMESPACE_PATTERN = '/^[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)*$/';
 
     /**
+     * The reserved names, besides keywords, that cannot be used as class names.
+     *
+     * @var array<int, string>
+     */
+    public const RESERVED_CLASS_NAMES = [
+        'bool', 'false', 'float', 'int', 'iterable', 'mixed', 'never', 'null', 'object', 'parent', 'self', 'string', 'true', 'void',
+    ];
+
+    /**
      * The filesystem instance.
      */
     protected Filesystem $filesystem;
@@ -177,8 +186,13 @@ abstract class GeneratorCommand extends Command
 
         [$vendor, $name] = explode('/', $package);
 
-        $class = Str::studly($name);
-        $namespace = trim((string) ($input->getOption('namespace') ?? Str::studly($vendor).'\\'.$class), '\\');
+        $class = Str::studly(str_replace('.', '-', $name));
+
+        if (! is_null($error = $this->validateClassName($class, $package))) {
+            throw new InvalidArgumentException($error);
+        }
+
+        $namespace = trim((string) ($input->getOption('namespace') ?? Str::studly(str_replace('.', '-', $vendor)).'\\'.$class), '\\');
 
         if (preg_match(self::NAMESPACE_PATTERN, $namespace) !== 1) {
             throw new InvalidArgumentException(sprintf('The [%s] namespace is not a valid PHP namespace.', $namespace));
@@ -207,6 +221,27 @@ abstract class GeneratorCommand extends Command
         return preg_match(self::PACKAGE_NAME_PATTERN, $package) === 1
             ? null
             : sprintf('The name must be a lowercase Composer package name in `vendor/name` format (e.g. acme/price-tracker), [%s] given.', $package);
+    }
+
+    /**
+     * Validate the class name derived from the given Composer package name.
+     */
+    protected function validateClassName(string $class, string $package): ?string
+    {
+        $tokens = token_get_all('<?php '.$class);
+
+        if (count($tokens) !== 2
+            || ! is_array($tokens[1])
+            || $tokens[1][0] !== T_STRING
+            || in_array(strtolower($class), self::RESERVED_CLASS_NAMES, true)) {
+            return sprintf('The [%s] package name gives the [%s] class name, which PHP doesn\'t allow: choose another name.', $package, $class);
+        }
+
+        if (strcasecmp($class, $this->serviceProvider()) === 0) {
+            return sprintf('The [%s] package name gives the [%s] class name, which is the %s\'s service provider: choose another name.', $package, $class, $this->type());
+        }
+
+        return null;
     }
 
     /**
@@ -266,7 +301,17 @@ abstract class GeneratorCommand extends Command
             $relativePath = Str::chopEnd($relativePath, '.stub');
             $relativePath = strtr($this->renames()[$relativePath] ?? $relativePath, $replacements);
 
-            $this->put($component, $relativePath, strtr($this->filesystem->get($stub), $replacements));
+            $content = $this->filesystem->get($stub);
+
+            if (str_ends_with($relativePath, '.php')) {
+                // The code registering the assets references imports, so they're aliased along with the stub's own code.
+                $content = $this->resolveImportConflicts(
+                    str_replace('{{ assets }}', $replacements['{{ assets }}'], $content),
+                    $component->class,
+                );
+            }
+
+            $this->put($component, $relativePath, strtr($content, $replacements));
         }
 
         $this->put($component, 'package.json', json_encode([
@@ -304,6 +349,90 @@ abstract class GeneratorCommand extends Command
                 $replacements,
             ));
         }
+    }
+
+    /**
+     * Alias the imports of the given PHP stub whose name is already used, e.g. `Laravel\Nova\Card` in the `acme/card` card.
+     *
+     * The stub is resolved before its placeholders are replaced: a bare name then always refers to an import, while
+     * the component's own class is still `{{ class }}`.
+     */
+    protected function resolveImportConflicts(string $stub, string $class): string
+    {
+        if (preg_match('/^(?:(?:abstract|final|readonly)\s+)*class\s+(\{\{ class \}\}|\w+)/m', $stub, $matches) !== 1) {
+            return $stub;
+        }
+
+        $resolve = static fn (string $name) => str_replace('{{ class }}', $class, $name);
+
+        preg_match_all('/^use ([^;]+);$/m', $stub, $imports);
+
+        // The class declared by the file takes precedence, then the component's own classes, so other imports are aliased.
+        [$component, $others] = collect($imports[1])->partition(
+            static fn (string $import) => str_starts_with($import, '{{ namespace }}\\'),
+        );
+
+        $bound = [strtolower($resolve($matches[1])) => true];
+
+        foreach ([...$component, ...$others] as $import) {
+            $reference = Str::afterLast($import, '\\');
+            $name = $resolve($reference);
+
+            if (! isset($bound[strtolower($name)])) {
+                $bound[strtolower($name)] = true;
+
+                continue;
+            }
+
+            $alias = $this->importAlias($import, $name);
+
+            for ($suffix = 2; isset($bound[strtolower($alias)]); $suffix++) {
+                $alias = $this->importAlias($import, $name).$suffix;
+            }
+
+            $bound[strtolower($alias)] = true;
+
+            $stub = $this->aliasImport($stub, $import, $reference, $alias);
+        }
+
+        return $stub;
+    }
+
+    /**
+     * Get the alias of the given import.
+     */
+    protected function importAlias(string $import, string $name): string
+    {
+        $prefix = match (true) {
+            str_starts_with($import, '{{ namespace }}\\') => null,
+            str_starts_with($import, 'Laravel\\Nova\\') => 'Nova',
+            str_contains($import, '\\') => Str::before($import, '\\'),
+            default => 'Php',
+        };
+
+        return match (true) {
+            is_null($prefix) => $name.Str::studly($this->type()),
+            strcasecmp($prefix, $name) === 0 => 'Laravel'.$name,
+            default => $prefix.$name,
+        };
+    }
+
+    /**
+     * Alias the given import, and its references, in the given PHP stub.
+     */
+    protected function aliasImport(string $stub, string $import, string $reference, string $alias): string
+    {
+        $pattern = $reference === '{{ class }}'
+            ? '/(?<!class )\{\{ class \}\}/'
+            : '/(?<![\\\\$\w>:])(?<!class )'.preg_quote($reference, '/').'\b(?!\\\\)/';
+
+        return implode("\n", array_map(static function (string $line) use ($import, $pattern, $alias) {
+            return match (true) {
+                $line === "use {$import};" => "use {$import} as {$alias};",
+                str_starts_with($line, 'use ') || str_starts_with($line, 'namespace ') => $line,
+                default => (string) preg_replace($pattern, $alias, $line),
+            };
+        }, explode("\n", $stub)));
     }
 
     /**

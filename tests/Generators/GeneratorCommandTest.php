@@ -146,13 +146,114 @@ class GeneratorCommandTest extends TestCase
         $this->assertStringStartsWith("import '../css/{$entrypoint}.css'\n", file_get_contents(join_paths($path, 'resources', 'js', "{$entrypoint}.js")));
         $this->assertStringContainsString('/dist/hot', file_get_contents(join_paths($path, '.gitignore')));
 
-        foreach ($this->files($path) as $file) {
-            if (str_ends_with($file, '.php')) {
-                exec(sprintf('%s -l %s 2>&1', escapeshellarg(PHP_BINARY), escapeshellarg(join_paths($path, $file))), $output, $exitCode);
+        $this->assertValidPhp($path);
+    }
 
-                $this->assertSame(0, $exitCode, implode(PHP_EOL, $output));
+    /**
+     * @return iterable<string, array{0: string, 1: string, 2: array<string, array<int, string>>}>
+     */
+    public static function conflictingClassNames(): iterable
+    {
+        yield 'card named card' => ['card', 'acme/card', [
+            'src/Card.php' => ['use Laravel\\Nova\\Card as NovaCard;', 'class Card extends NovaCard'],
+        ]];
+
+        yield 'field named field' => ['field', 'acme/field', [
+            'src/Field.php' => ['use Laravel\\Nova\\Fields\\Field as NovaField;', 'class Field extends NovaField'],
+        ]];
+
+        yield 'resource tool named resource-tool' => ['resource-tool', 'acme/resource-tool', [
+            'src/ResourceTool.php' => ['use Laravel\\Nova\\ResourceTool as NovaResourceTool;', 'class ResourceTool extends NovaResourceTool'],
+        ]];
+
+        yield 'tool named tool' => ['tool', 'acme/tool', [
+            'src/Tool.php' => ['use Laravel\\Nova\\Tool as NovaTool;', 'class Tool extends NovaTool'],
+            'src/Http/Middleware/Authorize.php' => [
+                'use Laravel\\Nova\\Tool as NovaTool;',
+                'use Acme\\Tool\\Tool;',
+                'public function matchesTool(NovaTool $tool): bool',
+                'return $tool instanceof Tool;',
+            ],
+        ]];
+
+        yield 'tool named nova' => ['tool', 'acme/nova', [
+            'src/Nova.php' => [
+                'use Laravel\\Nova\\Nova as LaravelNova;',
+                "LaravelNova::vite('nova', __DIR__.'/../dist');",
+                "MenuSection::make('Nova')",
+            ],
+            'src/Http/Middleware/Authorize.php' => [
+                'use Laravel\\Nova\\Nova as LaravelNova;',
+                'collect(LaravelNova::registeredTools())',
+                'return $tool instanceof Nova;',
+            ],
+        ]];
+
+        yield 'tool named authorize' => ['tool', 'acme/authorize', [
+            'src/Http/Middleware/Authorize.php' => [
+                'use Acme\\Authorize\\Authorize as AuthorizeTool;',
+                'class Authorize',
+                'return $tool instanceof AuthorizeTool;',
+            ],
+        ]];
+
+        yield 'tool named response' => ['tool', 'acme/response', [
+            'src/Http/Middleware/Authorize.php' => [
+                'use Symfony\\Component\\HttpFoundation\\Response as SymfonyResponse;',
+                'public function handle(Request $request, Closure $next): SymfonyResponse',
+                '(\\Symfony\\Component\\HttpFoundation\\Response)',
+            ],
+        ]];
+
+        yield 'tool named closure' => ['tool', 'acme/closure', [
+            'src/Http/Middleware/Authorize.php' => ['use Closure as PhpClosure;', 'PhpClosure $next'],
+        ]];
+    }
+
+    #[Test]
+    #[DataProvider('conflictingClassNames')]
+    public function it_aliases_imports_conflicting_with_the_class_name(string $type, string $name, array $expectations)
+    {
+        $tester = $this->command("component:{$type}");
+
+        $tester->execute(['name' => $name, '--path' => 'component'], ['interactive' => false]);
+
+        $tester->assertCommandIsSuccessful();
+
+        $path = join_paths($this->workingPath, 'component');
+
+        foreach ($expectations as $file => $contents) {
+            foreach ($contents as $content) {
+                $this->assertStringContainsString($content, file_get_contents(join_paths($path, $file)), $file);
             }
         }
+
+        $this->assertValidPhp($path);
+    }
+
+    #[Test]
+    public function it_does_not_alias_imports_without_conflicts()
+    {
+        $this->command('component:tool')->execute(['name' => 'acme/price-tracker'], ['interactive' => false]);
+
+        foreach ($this->files($path = join_paths($this->workingPath, 'price-tracker')) as $file) {
+            $this->assertStringNotContainsString(' as ', file_get_contents(join_paths($path, $file)), $file);
+        }
+    }
+
+    #[Test]
+    public function it_derives_the_class_name_from_a_name_containing_dots()
+    {
+        $tester = $this->command('component:card');
+
+        $tester->execute(['name' => 'acme.inc/sales.chart'], ['interactive' => false]);
+
+        $tester->assertCommandIsSuccessful();
+
+        $path = join_paths($this->workingPath, 'sales.chart');
+
+        $this->assertStringContainsString('namespace AcmeInc\\SalesChart;', file_get_contents(join_paths($path, 'src', 'SalesChart.php')));
+        $this->assertValidPhp($path);
     }
 
     #[Test]
@@ -253,6 +354,10 @@ class GeneratorCommandTest extends TestCase
         yield 'name without vendor' => [['name' => 'price-tracker'], 'lowercase Composer package name in `vendor/name` format'];
         yield 'uppercase name' => [['name' => 'Acme/PriceTracker'], 'lowercase Composer package name in `vendor/name` format'];
         yield 'invalid namespace' => [['name' => 'acme/price-tracker', '--namespace' => 'Acme\\1Tracker'], 'is not a valid PHP namespace'];
+        yield 'reserved keyword' => [['name' => 'acme/list'], 'The [acme/list] package name gives the [List] class name, which PHP doesn\'t allow'];
+        yield 'reserved type name' => [['name' => 'acme/int'], 'gives the [Int] class name, which PHP doesn\'t allow'];
+        yield 'name starting with a digit' => [['name' => 'acme/3d-viewer'], 'gives the [3dViewer] class name, which PHP doesn\'t allow'];
+        yield 'service provider name' => [['name' => 'acme/tool-service-provider'], 'gives the [ToolServiceProvider] class name, which is the tool\'s service provider'];
         yield 'both bundlers' => [['name' => 'acme/price-tracker', '--vite' => true, '--mix' => true], 'cannot be used together'];
     }
 
@@ -306,6 +411,20 @@ class GeneratorCommandTest extends TestCase
         sort($files);
 
         return $files;
+    }
+
+    /**
+     * Assert that the PHP files in the given directory compile.
+     */
+    protected function assertValidPhp(string $path): void
+    {
+        foreach ($this->files($path) as $file) {
+            if (str_ends_with($file, '.php')) {
+                exec(sprintf('%s -l %s 2>&1', escapeshellarg(PHP_BINARY), escapeshellarg(join_paths($path, $file))), $output, $exitCode);
+
+                $this->assertSame(0, $exitCode, implode(PHP_EOL, $output));
+            }
+        }
     }
 
     /**
