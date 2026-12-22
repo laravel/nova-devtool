@@ -5,7 +5,7 @@
     "keywords": ["laravel", "laravel-nova", "dev"],
     "license": "MIT",
     "bin": [
-        "bin/nova-devtool"
+        "nova-devtool"
     ],
     "require": {
         "php": "^8.2",

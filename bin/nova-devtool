@@ -1,13 +1,7 @@
 #!/usr/bin/env php
 <?php
 
-foreach ([__DIR__.'/../../../autoload.php', __DIR__.'/../vendor/autoload.php'] as $autoload) {
-    if (is_file($autoload)) {
-        require $autoload;
-
-        break;
-    }
-}
+require $_composer_autoload_path ?? __DIR__.'/vendor/autoload.php';
 
 // Use Laravel Prompts unless PROMPTS_ENABLED is already set (the environment repository is immutable).
 Orchestra\Sidekick\Env::set('PROMPTS_ENABLED', 'true');
