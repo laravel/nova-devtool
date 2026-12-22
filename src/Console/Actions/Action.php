@@ -7,7 +7,7 @@ use Illuminate\Console\View\Components\Factory;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\PackageManifest;
 use InvalidArgumentException;
-use Laravel\Nova\DevTool\Console\DevToolCommand;
+use Laravel\Nova\DevTool\Console\Contracts\ExecutesActions;
 use Orchestra\Sidekick\Console\PackageManager;
 
 use function Orchestra\Testbench\package_path;
@@ -33,7 +33,7 @@ abstract class Action
      * Construct a new action.
      */
     public function __construct(
-        protected DevToolCommand $command,
+        protected ExecutesActions $command,
         protected Filesystem $filesystem,
         protected PackageManifest $manifest,
     ) {

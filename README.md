@@ -203,6 +203,12 @@ Components compiled using Laravel Mix can be migrated to Vite by running the fol
 php vendor/bin/testbench nova:devtool migrate-to-vite
 ```
 
+Or, without Testbench, by running [cpx](https://cpx.dev) in the component's directory, once Nova Devtool 2.x is installed in the component (`composer require --dev laravel/nova-devtool:^2.0`):
+
+```shell
+cpx laravel/nova-devtool migrate-to-vite
+```
+
 The command:
 
 - replaces `webpack.mix.js` with `vite.config.mjs`, using the JavaScript entrypoint compiled by `webpack.mix.js`;

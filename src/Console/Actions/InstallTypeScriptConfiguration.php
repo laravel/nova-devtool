@@ -4,7 +4,7 @@ namespace Laravel\Nova\DevTool\Console\Actions;
 
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\PackageManifest;
-use Laravel\Nova\DevTool\Console\DevToolCommand;
+use Laravel\Nova\DevTool\Console\Contracts\ExecutesActions;
 use Orchestra\Testbench\Foundation\Console\Actions\GeneratesFile;
 
 use function Orchestra\Sidekick\Filesystem\join_paths;
@@ -16,7 +16,7 @@ class InstallTypeScriptConfiguration extends Action
      * Construct a new action.
      */
     public function __construct(
-        DevToolCommand $command,
+        ExecutesActions $command,
         Filesystem $filesystem,
         PackageManifest $manifest,
         protected bool $confirmation = false,

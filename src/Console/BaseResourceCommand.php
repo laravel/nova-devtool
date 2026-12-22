@@ -8,7 +8,7 @@ use Orchestra\Canvas\Core\Concerns\UsesGeneratorOverrides;
 use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
- * @see \Laravel\Nova\Console\BaseResourceCommand
+ * @see Command
  */
 #[AsCommand(name: 'nova:base-resource', description: 'Create a new base resource class')]
 class BaseResourceCommand extends Command

@@ -8,7 +8,7 @@ use Orchestra\Canvas\Core\Concerns\UsesGeneratorOverrides;
 use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
- * @see \Laravel\Nova\Console\ActionCommand
+ * @see Command
  */
 #[AsCommand(name: 'nova:action', description: 'Create a new action class')]
 class ActionCommand extends Command

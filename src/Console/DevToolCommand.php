@@ -9,6 +9,7 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\PackageManifest;
 use InvalidArgumentException;
 use Laravel\Nova\DevTool\Console\Actions\Action;
+use Laravel\Nova\DevTool\Console\Contracts\ExecutesActions;
 use Symfony\Component\Console\Attribute\AsCommand;
 
 use function Laravel\Prompts\select;
@@ -16,7 +17,7 @@ use function Orchestra\Testbench\package_path;
 use function Orchestra\Testbench\workbench_path;
 
 #[AsCommand(name: 'nova:devtool', description: 'Configure Laravel Nova DevTool')]
-class DevToolCommand extends Command implements PromptsForMissingInput
+class DevToolCommand extends Command implements ExecutesActions, PromptsForMissingInput
 {
     use Concerns\InteractsWithProcess;
     use ConfirmableTrait;

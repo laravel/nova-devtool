@@ -19,6 +19,7 @@ class Application extends SymfonyApplication
             new CardCommand,
             new FieldCommand,
             new FilterCommand,
+            new MigrateToViteCommand,
             new ResourceToolCommand,
             new ToolCommand,
         ]);
