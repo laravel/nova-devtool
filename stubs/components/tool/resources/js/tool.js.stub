@@ -1,0 +1,7 @@
+import Tool from './pages/Tool.vue'
+
+Nova.inertia('{{ class }}', Tool)
+
+Nova.booting((app, store) => {
+  //
+})

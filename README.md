@@ -97,6 +97,41 @@ Components using the `unique` PostCSS plugin can require it from `laravel-nova-d
 
 ## Usage
 
+### Creating Nova Components
+
+Nova Devtool can create a new Nova component as a standalone Composer package, without a Laravel application, using [cpx](https://cpx.dev):
+
+```shell
+cpx laravel/nova-devtool component:tool acme/price-tracker
+```
+
+The following commands are available, each expecting the component's Composer package name (`vendor/name`):
+
+| Command                    | Creates         |
+|----------------------------|-----------------|
+| `component:tool`           | A tool          |
+| `component:resource-tool`  | A resource tool |
+| `component:field`          | A field         |
+| `component:card`           | A card          |
+| `component:asset`          | An asset        |
+
+The component is created in a directory named after it in the current directory, unless you pass the `--path` option. Its PHP namespace defaults to its vendor and name (e.g. `Acme\PriceTracker`), unless you pass the `--namespace` option:
+
+```shell
+cpx laravel/nova-devtool component:field acme/color-picker --path=packages/color-picker --namespace="Acme\\Nova\\ColorPicker"
+```
+
+Components are compiled using Vite, or using Laravel Mix when you pass the `--mix` option. The command refuses to create a component in a directory that isn't empty, unless you pass the `--force` option. When Nova Devtool is already installed, you may also run the commands using `vendor/bin/nova-devtool`.
+
+Once created, install the component's dependencies and setup Nova Workbench to start developing it:
+
+```shell
+cd price-tracker
+composer install
+php vendor/bin/testbench nova:devtool setup
+composer run serve
+```
+
 ### Setup Laravel Nova Workbench
 
 Laravel Nova Devtool can setup a basic Laravel Nova installation using `workbench` directory via [Orchestra Workbench](https://github.com/orchestral/workbench). To start the installation you can run the following command:

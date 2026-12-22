@@ -1,0 +1,7 @@
+<script>
+import DetailField from './DetailField.vue'
+
+export default {
+  extends: DetailField,
+}
+</script>

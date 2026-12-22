@@ -4,6 +4,9 @@
     "type": "library",
     "keywords": ["laravel", "laravel-nova", "dev"],
     "license": "MIT",
+    "bin": [
+        "bin/nova-devtool"
+    ],
     "require": {
         "php": "^8.2",
         "composer-runtime-api": "^2.2",
