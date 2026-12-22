@@ -8,20 +8,20 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Laravel\Nova\DevTool\Console\NodeRuntime;
-use Laravel\Prompts\Prompt;
-use Laravel\Prompts\TextPrompt;
+use Orchestra\Sidekick\Console\Concerns\ConfiguresPrompts;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Style\SymfonyStyle;
 
 use function Laravel\Prompts\text;
 use function Orchestra\Sidekick\Filesystem\join_paths;
 
 abstract class GeneratorCommand extends Command
 {
+    use ConfiguresPrompts;
+
     /**
      * The Composer package name format, see https://getcomposer.org/doc/04-schema.md#name.
      */
@@ -496,33 +496,5 @@ abstract class GeneratorCommand extends Command
     protected function stubPath(): string
     {
         return join_paths(__DIR__, '..', '..', '..', 'stubs', 'components');
-    }
-
-    /**
-     * Configure Laravel Prompts for the command's input and output.
-     */
-    protected function configurePrompts(InputInterface $input, OutputInterface $output): void
-    {
-        Prompt::setOutput($output);
-        Prompt::interactive($input->isInteractive());
-        Prompt::fallbackWhen(windows_os());
-
-        TextPrompt::fallbackUsing(function (TextPrompt $prompt) use ($input, $output) {
-            $answer = (new SymfonyStyle($input, $output))->ask($prompt->label, $prompt->default ?: null, function ($value) use ($prompt) {
-                $value = (string) $value;
-
-                if ($prompt->required !== false && $value === '') {
-                    throw new \RuntimeException(is_string($prompt->required) ? $prompt->required : 'Required.');
-                }
-
-                if (! is_null($prompt->validate) && is_string($error = ($prompt->validate)($value))) {
-                    throw new \RuntimeException($error);
-                }
-
-                return $value;
-            });
-
-            return (string) $answer;
-        });
     }
 }
