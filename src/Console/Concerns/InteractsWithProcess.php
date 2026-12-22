@@ -14,7 +14,7 @@ trait InteractsWithProcess
     {
         $process = Process::fromShellCommandline(implode(' && ', Arr::wrap($command)), $path)->setTimeout(null);
 
-        if ('\\' !== DIRECTORY_SEPARATOR && file_exists('/dev/tty') && is_readable('/dev/tty')) {
+        if (Process::isTtySupported()) {
             $process->setTty(true);
         }
 
