@@ -9,4 +9,7 @@ foreach ([__DIR__.'/../../../autoload.php', __DIR__.'/../vendor/autoload.php'] a
     }
 }
 
+// Use Laravel Prompts unless PROMPTS_ENABLED is already set (the environment repository is immutable).
+Orchestra\Sidekick\Env::set('PROMPTS_ENABLED', 'true');
+
 exit((new Laravel\Nova\DevTool\Console\Generators\Application)->run());
