@@ -93,6 +93,14 @@ class GeneratorCommandTest extends TestCase
             'src/PriceTracker.php',
         ], 'src/FieldServiceProvider.php'];
 
+        yield 'filter' => ['filter', [
+            'resources/css/filter.css',
+            'resources/js/components/Filter.vue',
+            'resources/js/filter.js',
+            'src/FilterServiceProvider.php',
+            'src/PriceTracker.php',
+        ], 'src/FilterServiceProvider.php'];
+
         yield 'card' => ['card', [
             'resources/css/card.css',
             'resources/js/card.js',
@@ -119,6 +127,7 @@ class GeneratorCommandTest extends TestCase
 
         $tester->assertCommandIsSuccessful();
         $this->assertStringContainsString('cd price-tracker', $tester->getDisplay());
+        $this->assertStringContainsString('npm install', $tester->getDisplay());
 
         $path = join_paths($this->workingPath, 'price-tracker');
 
@@ -137,7 +146,14 @@ class GeneratorCommandTest extends TestCase
         $this->assertFileExists(join_paths($path, 'src', class_basename($composer['extra']['laravel']['providers'][0]).'.php'));
         $this->assertArrayHasKey('laravel/nova-devtool', $composer['require-dev']);
 
-        $this->assertSame('vite build', json_decode(file_get_contents(join_paths($path, 'package.json')), true)['scripts']['build']);
+        $package = json_decode(file_get_contents(join_paths($path, 'package.json')), true);
+
+        $this->assertSame('vite build', $package['scripts']['build']);
+        $this->assertSame('file:vendor/laravel/nova-devtool/vite', $package['devDependencies']['laravel-nova-devtool']);
+        $this->assertArrayHasKey('vite', $package['devDependencies']);
+        $this->assertArrayHasKey('@vitejs/plugin-vue', $package['devDependencies']);
+        $this->assertArrayNotHasKey('laravel-mix', $package['devDependencies']);
+        $this->assertSame($type === 'filter', isset($package['devDependencies']['lodash']));
         $this->assertStringContainsString("Nova::vite('price-tracker', __DIR__.'/../dist');", file_get_contents(join_paths($path, $registersAssets)));
 
         $entrypoint = $type === 'resource-tool' ? 'tool' : $type;
@@ -160,6 +176,10 @@ class GeneratorCommandTest extends TestCase
 
         yield 'field named field' => ['field', 'acme/field', [
             'src/Field.php' => ['use Laravel\\Nova\\Fields\\Field as NovaField;', 'class Field extends NovaField'],
+        ]];
+
+        yield 'filter named filter' => ['filter', 'acme/filter', [
+            'src/Filter.php' => ['use Laravel\\Nova\\Filters\\Filter as NovaFilter;', 'class Filter extends NovaFilter'],
         ]];
 
         yield 'resource tool named resource-tool' => ['resource-tool', 'acme/resource-tool', [
@@ -276,7 +296,12 @@ class GeneratorCommandTest extends TestCase
         $this->assertStringContainsString(".css('resources/css/field.css', 'css')", $mix);
         $this->assertStringContainsString(".nova('acme/color-picker')", $mix);
 
-        $this->assertSame('mix --production', json_decode(file_get_contents(join_paths($path, 'package.json')), true)['scripts']['production']);
+        $package = json_decode(file_get_contents(join_paths($path, 'package.json')), true);
+
+        $this->assertSame('mix --production', $package['scripts']['production']);
+        $this->assertSame('file:vendor/laravel/nova-devtool/mix', $package['devDependencies']['laravel-nova-devtool']);
+        $this->assertArrayHasKey('laravel-mix', $package['devDependencies']);
+        $this->assertArrayNotHasKey('vite', $package['devDependencies']);
         $this->assertStringContainsString(
             "Nova::mix('color-picker', __DIR__.'/../dist/mix-manifest.json');",
             file_get_contents(join_paths($path, 'src', 'FieldServiceProvider.php'))
