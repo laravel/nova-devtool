@@ -171,7 +171,7 @@ workbench:
   build:
 ```
 
-### Install Axios, Lodash, Tailwind CSS or Vue
+### Install Axios, es-toolkit, Tailwind CSS or Vue
 
 To simplify the installation, you can run the following command:
 

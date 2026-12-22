@@ -40,7 +40,7 @@ class FilterCommand extends GeneratorCommand
     protected function devDependencies(): array
     {
         return [
-            'lodash' => '^4.17.21',
+            'es-toolkit' => '^1.54.0',
         ];
     }
 
