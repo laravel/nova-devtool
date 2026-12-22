@@ -120,6 +120,7 @@ The following commands are available, each expecting the component's Composer pa
 | `component:tool`           | A tool          |
 | `component:resource-tool`  | A resource tool |
 | `component:field`          | A field         |
+| `component:filter`         | A custom filter |
 | `component:card`           | A card          |
 | `component:asset`          | An asset        |
 
@@ -131,13 +132,14 @@ cpx laravel/nova-devtool component:field acme/color-picker --path=packages/color
 
 The component's class is named after it (e.g. `PriceTracker`). When that name is also used by a class the component imports, such as `Card` for the `acme/card` card, the import is aliased (`use Laravel\Nova\Card as NovaCard;`). Names giving a class name PHP doesn't allow (e.g. `acme/list` or `acme/3d-viewer`) are refused.
 
-Components are compiled using Vite, or using Laravel Mix when you pass the `--mix` option. The command refuses to create a component in a directory that isn't empty, unless you pass the `--force` option. When Nova Devtool is already installed, you may also run the commands using `vendor/bin/nova-devtool`.
+Components are compiled using Vite, or using Laravel Mix when you pass the `--mix` option. The component's `package.json` installs Nova Devtool's package for the bundler as `laravel-nova-devtool`, along with its required peer dependencies. The command refuses to create a component in a directory that isn't empty, unless you pass the `--force` option. When Nova Devtool is already installed, you may also run the commands using `vendor/bin/nova-devtool`.
 
 Once created, install the component's dependencies and setup Nova Workbench to start developing it:
 
 ```shell
 cd price-tracker
 composer install
+npm install
 php vendor/bin/testbench nova:devtool setup
 composer run serve
 ```

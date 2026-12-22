@@ -7,6 +7,7 @@ use Illuminate\Console\View\Components\Factory;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use Laravel\Nova\DevTool\Console\Actions\InstallNovaDevtoolPackage;
 use Laravel\Nova\DevTool\Console\NodeRuntime;
 use Laravel\Prompts\Prompt;
 use Laravel\Prompts\TextPrompt;
@@ -82,6 +83,16 @@ abstract class GeneratorCommand extends Command
      * @return array<string, string>
      */
     protected function renames(): array
+    {
+        return [];
+    }
+
+    /**
+     * The NPM packages the component's own code depends on, installed along with Nova Devtool's package.
+     *
+     * @return array<string, string>
+     */
+    protected function devDependencies(): array
     {
         return [];
     }
@@ -330,6 +341,7 @@ abstract class GeneratorCommand extends Command
                 'prod' => 'npm run production',
                 'production' => 'mix --production',
             ],
+            'devDependencies' => $this->packageDevDependencies($component),
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES).PHP_EOL);
 
         if ($component->bundler === 'vite') {
@@ -349,6 +361,28 @@ abstract class GeneratorCommand extends Command
                 $replacements,
             ));
         }
+    }
+
+    /**
+     * Get the NPM packages the component is compiled with.
+     *
+     * Nova Devtool's package for the asset bundler is installed as `laravel-nova-devtool`, along with its required peer
+     * dependencies: Yarn doesn't install peer dependencies, pnpm keeps them out of the component's reach, and NPM skips
+     * them when `vendor/laravel/nova-devtool` is a symlink, while `vite.config.mjs` or `webpack.mix.js` imports them.
+     *
+     * @return array<string, string>
+     */
+    protected function packageDevDependencies(Component $component): array
+    {
+        $dependencies = [
+            'laravel-nova-devtool' => "file:vendor/laravel/nova-devtool/{$component->bundler}",
+            ...InstallNovaDevtoolPackage::requiredPeerDependenciesOf($component->bundler),
+            ...$this->devDependencies(),
+        ];
+
+        ksort($dependencies);
+
+        return $dependencies;
     }
 
     /**
@@ -485,6 +519,7 @@ abstract class GeneratorCommand extends Command
         return array_values(array_filter([
             $component->path !== $cwd ? 'cd '.(str_contains($directory, ' ') ? "\"{$directory}\"" : $directory) : null,
             'composer install',
+            'npm install',
             'php vendor/bin/testbench nova:devtool setup',
             'composer run serve',
         ]));

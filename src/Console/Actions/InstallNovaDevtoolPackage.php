@@ -80,7 +80,18 @@ class InstallNovaDevtoolPackage extends Action
      */
     public function requiredPeerDependencies(string $bundler): array
     {
-        $package = json_decode($this->filesystem->get(join_paths(__DIR__, '..', '..', '..', $bundler, 'package.json')), true);
+        return static::requiredPeerDependenciesOf($bundler);
+    }
+
+    /**
+     * Get the peer dependencies of the given asset bundler's package that aren't optional.
+     *
+     * @param  'vite'|'mix'  $bundler
+     * @return array<string, string>
+     */
+    public static function requiredPeerDependenciesOf(string $bundler): array
+    {
+        $package = json_decode((string) file_get_contents(join_paths(__DIR__, '..', '..', '..', $bundler, 'package.json')), true);
 
         return array_filter(
             $package['peerDependencies'] ?? [],

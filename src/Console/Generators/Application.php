@@ -18,6 +18,7 @@ class Application extends SymfonyApplication
             new AssetCommand,
             new CardCommand,
             new FieldCommand,
+            new FilterCommand,
             new ResourceToolCommand,
             new ToolCommand,
         ]);
