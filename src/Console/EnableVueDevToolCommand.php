@@ -42,6 +42,9 @@ class EnableVueDevToolCommand extends Command
         $publicCachePath = join_paths($novaVendorPath, 'public-cached');
         $webpackFile = join_paths($novaVendorPath, 'webpack.mix.js');
 
+        // Nova 6 compiles its assets using Vite, Nova 5 using Laravel Mix...
+        $usesVite = $filesystem->glob(join_paths($novaVendorPath, 'vite.config.*')) !== [];
+
         if (! $filesystem->isDirectory($publicCachePath)) {
             $filesystem->makeDirectory($publicCachePath);
 
@@ -49,14 +52,20 @@ class EnableVueDevToolCommand extends Command
             $filesystem->put(join_paths($publicCachePath, '.gitignore'), '*');
         }
 
-        if (! $filesystem->isFile($webpackFile)) {
+        if (! $usesVite && ! $filesystem->isFile($webpackFile)) {
             $filesystem->copy("{$webpackFile}.dist", $webpackFile);
         }
 
         $this->executeCommand(['npm set progress=false', 'npm ci'], $novaVendorPath);
         $filesystem->put(join_paths($novaVendorPath, 'node_modules', '.gitignore'), '*');
 
-        $this->executeCommand(['npm set progress=false', 'npm run dev'], $novaVendorPath);
+        // Vite's `dev` script starts a long-running dev server, `build:dev` compiles a development build instead. Vite
+        // keeps bundling Vue's production build in development mode, unless `NODE_ENV` is set to `development`...
+        if ($usesVite) {
+            $this->executeCommand(['npm set progress=false', 'npm run build:dev'], $novaVendorPath, ['NODE_ENV' => 'development']);
+        } else {
+            $this->executeCommand(['npm set progress=false', 'npm run dev'], $novaVendorPath);
+        }
 
         $this->call('vendor:publish', ['--tag' => 'nova-assets', '--force' => true]);
 
