@@ -6,10 +6,11 @@ use Database\Seeders\DatabaseSeeder;
 use Illuminate\Filesystem\Filesystem;
 use Laravel\Nova\DevTool\Console\NodeRuntime;
 use Laravel\Nova\DevTool\DevToolServiceProvider;
-use Orchestra\Canvas\LaravelServiceProvider as CanvasServiceProvider;
 use Orchestra\Canvas\Core\LaravelServiceProvider as CanvasCoreServiceProvider;
+use Orchestra\Canvas\LaravelServiceProvider as CanvasServiceProvider;
 use Orchestra\Testbench\Foundation\Config;
 use Orchestra\Testbench\Foundation\TestbenchServiceProvider;
+use Orchestra\Testbench\TestCase;
 use Orchestra\Workbench\Workbench;
 use Orchestra\Workbench\WorkbenchServiceProvider;
 use RuntimeException;
@@ -18,7 +19,7 @@ use Workbench\Database\Seeders\DatabaseSeeder as WorkbenchDatabaseSeeder;
 use function Orchestra\Sidekick\join_paths;
 use function Orchestra\Testbench\default_skeleton_path;
 
-abstract class CommandTestCase extends \Orchestra\Testbench\TestCase
+abstract class CommandTestCase extends TestCase
 {
     /** {@inheritDoc} */
     #[\Override]
