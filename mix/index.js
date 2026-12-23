@@ -26,7 +26,7 @@ class NovaExtension {
       'laravel-nova-ui': 'LaravelNovaUi',
       'laravel-nova-util': 'LaravelNovaUtil',
       // Nova's copy of Inertia, so components use the router and page Nova started.
-      '@inertiajs/vue3': 'Nova.$inertia',
+      '@inertiajs/vue3': 'InertiaVue',
     }
 
     // Keep the output configured by Mix, which points `publicPath` to the dev server while

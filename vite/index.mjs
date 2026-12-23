@@ -39,7 +39,7 @@ const NOVA_GLOBALS = {
   'laravel-nova-ui': 'LaravelNovaUi',
   'laravel-nova-util': 'LaravelNovaUtil',
   // Nova's copy of Inertia, so components use the router and page Nova started.
-  '@inertiajs/vue3': 'Nova.$inertia',
+  '@inertiajs/vue3': 'InertiaVue',
 }
 
 const CSS_EXTENSIONS = /\.(css|less|sass|scss|styl|stylus|pcss|postcss)$/

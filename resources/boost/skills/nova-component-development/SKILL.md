@@ -94,7 +94,7 @@ Rules for the Vite plugin:
 
 - Use exactly one JavaScript entrypoint. Import the component's CSS from it rather than adding a CSS entry.
 - `outDir` defaults to `dist`. Commit the compiled `dist` assets, and add `/dist/hot` to `.gitignore`.
-- `vue`, `laravel-nova`, `laravel-nova-ui`, `laravel-nova-util` and `@inertiajs/vue3` are read from the globals Nova exposes (`@inertiajs/vue3` from `Nova.$inertia`). Don't bundle another copy of Vue or Inertia: import `router`, `usePage()` and `useForm()` from `@inertiajs/vue3` and they use Nova's router and page. Map extra modules to window globals with the `globals` option.
+- `vue`, `laravel-nova`, `laravel-nova-ui`, `laravel-nova-util` and `@inertiajs/vue3` are read from the globals Nova exposes. Don't bundle another copy of Vue or Inertia: import `router`, `usePage()` and `useForm()` from `@inertiajs/vue3` and they use Nova's router and page. Map extra modules to window globals with the `globals` option.
 - While `npm run dev` (`vite`) is running, Nova loads the assets from the Vite dev server. Run `npm run build` before committing.
 
 ### Laravel Mix
