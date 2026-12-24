@@ -123,11 +123,13 @@ abstract class GeneratorCommand extends Command
             ->addArgument('name', InputArgument::REQUIRED, sprintf('The %s\'s Composer package name (e.g. acme/price-tracker)', $this->type()))
             ->addOption('path', null, InputOption::VALUE_REQUIRED, sprintf('The directory to create the %s in, defaults to its name in the current directory', $this->type()))
             ->addOption('namespace', null, InputOption::VALUE_REQUIRED, sprintf('The %s\'s PHP namespace, defaults to its vendor and name (e.g. Acme\\PriceTracker)', $this->type()))
-            ->addOption('vite', null, InputOption::VALUE_NONE, 'Compile the assets using Vite (default)')
             ->addOption('force', 'f', InputOption::VALUE_NONE, 'Create the component even if the directory is not empty');
 
+        // A component compiled using Vite only has no choice of bundler to make.
         if ($this->supportsLaravelMix()) {
-            $this->addOption('mix', null, InputOption::VALUE_NONE, 'Compile the assets using Laravel Mix');
+            $this
+                ->addOption('vite', null, InputOption::VALUE_NONE, 'Compile the assets using Vite (default)')
+                ->addOption('mix', null, InputOption::VALUE_NONE, 'Compile the assets using Laravel Mix');
         }
     }
 
@@ -230,7 +232,7 @@ abstract class GeneratorCommand extends Command
 
         $mix = $input->hasOption('mix') && $input->getOption('mix');
 
-        if ($input->getOption('vite') && $mix) {
+        if ($mix && $input->getOption('vite')) {
             throw new InvalidArgumentException('The `--vite` and `--mix` options cannot be used together.');
         }
 

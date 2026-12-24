@@ -339,9 +339,12 @@ class GeneratorCommandTest extends TestCase
     }
 
     #[Test]
-    public function it_does_not_offer_laravel_mix_for_a_plugin()
+    public function it_does_not_offer_a_choice_of_bundler_for_a_plugin()
     {
-        $this->assertFalse((new Application)->find('component:plugin')->getDefinition()->hasOption('mix'));
+        $definition = (new Application)->find('component:plugin')->getDefinition();
+
+        $this->assertFalse($definition->hasOption('mix'));
+        $this->assertFalse($definition->hasOption('vite'));
 
         $tester = $this->command('component:plugin');
 
