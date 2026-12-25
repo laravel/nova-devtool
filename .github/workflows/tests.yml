@@ -55,9 +55,12 @@ jobs:
           coverage: none
 
       # Nova's releases are downloaded from nova.laravel.com with a license. Its source comes from GitHub instead.
+      # Composer also refuses versions with a security advisory, and openspout has no fixed release for every
+      # version of PHP that Nova supports, so allow them here as Nova's own composer.json does.
       - name: Install dependencies
         run: |
           composer config preferred-install.laravel/nova source
+          composer config audit.block-insecure false
           composer require --dev "illuminate/contracts:^${{ matrix.laravel }}" "laravel/nova:${{ matrix.nova }}" --no-update --no-interaction
           composer update --prefer-stable --no-interaction --no-progress --no-scripts
           composer show laravel/nova
