@@ -4,7 +4,7 @@ namespace Laravel\Nova\DevTool\Console\Generators;
 
 use Symfony\Component\Console\Attribute\AsCommand;
 
-#[AsCommand(name: 'component:plugin', description: 'Create a new Laravel Nova plugin (requires Laravel Nova 6)')]
+#[AsCommand(name: 'component:plugin', description: 'Create a new Laravel Nova plugin')]
 class PluginCommand extends GeneratorCommand
 {
     /** {@inheritDoc} */
@@ -33,13 +33,6 @@ class PluginCommand extends GeneratorCommand
     protected function serviceProvider(): string
     {
         return 'PluginServiceProvider';
-    }
-
-    /** {@inheritDoc} */
-    #[\Override]
-    protected function novaVersionConstraint(): string
-    {
-        return '^6.0';
     }
 
     /** {@inheritDoc} */

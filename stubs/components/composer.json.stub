@@ -12,7 +12,7 @@
     },
     "require-dev": {
         "laravel/nova": "{{ nova }}",
-        "laravel/nova-devtool": "^2.0"
+        "laravel/nova-devtool": "^3.0"
     },
     "repositories": [
         { "type": "composer", "url": "https://nova.laravel.com" }

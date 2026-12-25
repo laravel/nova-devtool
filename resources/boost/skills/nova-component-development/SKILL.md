@@ -1,6 +1,6 @@
 ---
 name: nova-component-development
-description: Build, compile and preview Laravel Nova 5 components (fields, cards, tools, filters, resource tools) in a standalone package using Nova Devtool, Orchestra Workbench and Vite or Laravel Mix.
+description: Build, compile and preview Laravel Nova 6 components (fields, cards, tools, filters, resource tools) in a standalone package using Nova Devtool, Orchestra Workbench and Vite or Laravel Mix.
 ---
 
 # Nova Component Development

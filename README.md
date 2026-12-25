@@ -2,7 +2,7 @@
 
 ## Installation
 
-Nova Devtool 2.x requires PHP 8.2+, Laravel 12 or 13, Laravel Nova 5.13+ or 6, and Node.js 22.12+ (or [Bun](https://bun.sh) compatible with it) to compile component assets. The `nova:devtool` commands installing NPM packages (`setup`, `install` and `migrate-to-vite`) and the `component:*` commands refuse to run using an older Node.js.
+Nova Devtool 3.x requires PHP 8.2+, Laravel 12 or 13, Laravel Nova 6, and Node.js 22.12+ (or [Bun](https://bun.sh) compatible with it) to compile component assets. The `nova:devtool` commands installing NPM packages (`setup`, `install` and `migrate-to-vite`) and the `component:*` commands refuse to run using an older Node.js.
 
 You can install the Nova tool via Composer:
 
@@ -116,7 +116,7 @@ Nova.booting((app, store) => {
 })
 ```
 
-It reads and updates Nova's Pinia stores, so filters, the current user and notifications stay in sync with Nova. Vuex's map helpers and `registerModule()` work too, but Vuex plugins (`subscribe()` and `subscribeAction()`) don't. It does nothing on Nova 5, which has its own Vuex store. Components importing Vuex's helpers should have `vuex` in their own `package.json`.
+It reads and updates Nova's Pinia stores, so filters, the current user and notifications stay in sync with Nova. Vuex's map helpers and `registerModule()` work too, but Vuex plugins (`subscribe()` and `subscribeAction()`) don't. It does nothing on Nova 5, which has its own Vuex store, so the compiled component works on both. Components importing Vuex's helpers should have `vuex` in their own `package.json`.
 
 The compatibility store is only available with the `mix` package. Before migrating a component to Vite, replace it with Nova's stores:
 
@@ -149,7 +149,7 @@ The following commands are available, each expecting the component's Composer pa
 | `component:asset`          | An asset        |
 | `component:plugin`         | A plugin        |
 
-A plugin requires Laravel Nova 6: it extends `Laravel\Nova\Plugin`, registers its page and API routes in its `routes()` method, and its scripts and styles in its `serving()` method. Its service provider adds it to Nova with `Nova::uses()`. Plugins are always compiled using Vite.
+A plugin extends `Laravel\Nova\Plugin`, registers its page and API routes in its `routes()` method, and its scripts and styles in its `serving()` method. Its service provider adds it to Nova with `Nova::uses()`. Plugins are always compiled using Vite.
 
 The component is created in a directory named after it in the current directory, unless you pass the `--path` option. Its PHP namespace defaults to its vendor and name (e.g. `Acme\PriceTracker`), unless you pass the `--namespace` option:
 
@@ -230,7 +230,7 @@ Components compiled using Laravel Mix can be migrated to Vite by running the fol
 php vendor/bin/testbench nova:devtool migrate-to-vite
 ```
 
-Or, without Testbench, by running [cpx](https://cpx.dev) in the component's directory, once Nova Devtool 2.x is installed in the component (`composer require --dev laravel/nova-devtool:^2.0`):
+Or, without Testbench, by running [cpx](https://cpx.dev) in the component's directory, once Nova Devtool 3.x is installed in the component (`composer require --dev laravel/nova-devtool:^3.0`):
 
 ```shell
 cpx laravel/nova-devtool migrate-to-vite
@@ -258,6 +258,18 @@ Nova Devtool ships AI guidelines and a `nova-component-development` skill for [L
 composer require --dev laravel/boost
 php vendor/bin/testbench boost:install
 ```
+
+## Upgrading to 3.x
+
+Nova Devtool 3.x requires Laravel Nova 6. Which version to use depends on your Laravel Nova version:
+
+| Nova Devtool | Laravel Nova | Laravel |
+| --- | --- | --- |
+| 3.x | 6 | 12 or 13 |
+| 2.x | 5.13+ | 12 or 13 |
+| 1.x | 5 | 10+ |
+
+Components compiled using 3.x read `@inertiajs/vue3` from Nova, which only Nova 6 provides. Components using Vuex should move to Nova's Pinia stores, or import the [compatibility store](#vuex).
 
 ## Upgrading to 2.x
 
