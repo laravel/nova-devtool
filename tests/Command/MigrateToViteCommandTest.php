@@ -159,7 +159,7 @@ class MigrateToViteCommandTest extends TestCase
         $tester->execute([], ['interactive' => false]);
 
         $this->assertSame(MigrateToViteCommand::FAILURE, $tester->getStatusCode());
-        $this->assertStringContainsString('composer require --dev laravel/nova-devtool:^2.0', $tester->getDisplay());
+        $this->assertStringContainsString('composer require --dev laravel/nova-devtool:^3.0', $tester->getDisplay());
         $this->assertFileExists($this->path('webpack.mix.js'));
         $this->assertFileDoesNotExist($this->path('vite.config.mjs'));
     }
