@@ -10,6 +10,7 @@ use Laravel\Prompts\Prompt;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Console\Exception\InvalidOptionException;
 use Symfony\Component\Console\Tester\CommandTester;
 
 use function Orchestra\Sidekick\Filesystem\join_paths;
@@ -71,6 +72,17 @@ class GeneratorCommandTest extends TestCase
             'src/Http/Middleware/Authorize.php',
             'src/PriceTracker.php',
             'src/ToolServiceProvider.php',
+        ], 'src/PriceTracker.php'];
+
+        yield 'plugin' => ['plugin', [
+            'resources/css/plugin.css',
+            'resources/js/components/.gitkeep',
+            'resources/js/pages/Plugin.vue',
+            'resources/js/plugin.js',
+            'routes/api.php',
+            'routes/inertia.php',
+            'src/PluginServiceProvider.php',
+            'src/PriceTracker.php',
         ], 'src/PriceTracker.php'];
 
         yield 'resource-tool' => ['resource-tool', [
@@ -145,6 +157,8 @@ class GeneratorCommandTest extends TestCase
         $this->assertStringStartsWith('Acme\\PriceTracker\\', $composer['extra']['laravel']['providers'][0]);
         $this->assertFileExists(join_paths($path, 'src', class_basename($composer['extra']['laravel']['providers'][0]).'.php'));
         $this->assertArrayHasKey('laravel/nova-devtool', $composer['require-dev']);
+        $this->assertSame('^3.0', $composer['require-dev']['laravel/nova-devtool']);
+        $this->assertSame('^6.0', $composer['require-dev']['laravel/nova']);
 
         $package = json_decode(file_get_contents(join_paths($path, 'package.json')), true);
 
@@ -184,6 +198,19 @@ class GeneratorCommandTest extends TestCase
 
         yield 'resource tool named resource-tool' => ['resource-tool', 'acme/resource-tool', [
             'src/ResourceTool.php' => ['use Laravel\\Nova\\ResourceTool as NovaResourceTool;', 'class ResourceTool extends NovaResourceTool'],
+        ]];
+
+        yield 'plugin named plugin' => ['plugin', 'acme/plugin', [
+            'src/Plugin.php' => ['use Laravel\\Nova\\Plugin as NovaPlugin;', 'class Plugin extends NovaPlugin'],
+            'src/PluginServiceProvider.php' => ['Nova::uses(Plugin::make());'],
+        ]];
+
+        yield 'plugin named plugin-engine' => ['plugin', 'acme/plugin-engine', [
+            'src/PluginEngine.php' => [
+                'use Laravel\\Nova\\PluginEngine as NovaPluginEngine;',
+                'class PluginEngine extends Plugin',
+                'public function register(NovaPluginEngine $engine): void',
+            ],
         ]];
 
         yield 'tool named tool' => ['tool', 'acme/tool', [
@@ -313,6 +340,21 @@ class GeneratorCommandTest extends TestCase
     }
 
     #[Test]
+    public function it_does_not_offer_a_choice_of_bundler_for_a_plugin()
+    {
+        $definition = (new Application)->find('component:plugin')->getDefinition();
+
+        $this->assertFalse($definition->hasOption('mix'));
+        $this->assertFalse($definition->hasOption('vite'));
+
+        $tester = $this->command('component:plugin');
+
+        $this->expectException(InvalidOptionException::class);
+
+        $tester->execute(['name' => 'acme/price-tracker', '--mix' => true], ['interactive' => false]);
+    }
+
+    #[Test]
     public function it_generates_a_component_in_the_given_path_and_namespace()
     {
         $tester = $this->command('component:tool');
@@ -372,7 +414,7 @@ class GeneratorCommandTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{0: array<string, mixed>, 1: string}>
+     * @return iterable<string, array{0: array<string, mixed>, 1: string, 2?: string}>
      */
     public static function invalidInput(): iterable
     {
@@ -383,14 +425,15 @@ class GeneratorCommandTest extends TestCase
         yield 'reserved type name' => [['name' => 'acme/int'], 'gives the [Int] class name, which PHP doesn\'t allow'];
         yield 'name starting with a digit' => [['name' => 'acme/3d-viewer'], 'gives the [3dViewer] class name, which PHP doesn\'t allow'];
         yield 'service provider name' => [['name' => 'acme/tool-service-provider'], 'gives the [ToolServiceProvider] class name, which is the tool\'s service provider'];
+        yield 'plugin service provider name' => [['name' => 'acme/plugin-service-provider'], 'gives the [PluginServiceProvider] class name, which is the plugin\'s service provider', 'plugin'];
         yield 'both bundlers' => [['name' => 'acme/price-tracker', '--vite' => true, '--mix' => true], 'cannot be used together'];
     }
 
     #[Test]
     #[DataProvider('invalidInput')]
-    public function it_fails_with_invalid_input(array $input, string $error)
+    public function it_fails_with_invalid_input(array $input, string $error, string $type = 'tool')
     {
-        $tester = $this->command('component:tool');
+        $tester = $this->command("component:{$type}");
 
         $tester->execute($input, ['interactive' => false]);
 
@@ -459,7 +502,7 @@ class GeneratorCommandTest extends TestCase
     {
         foreach ((new Filesystem)->allFiles($path, true) as $file) {
             $this->assertDoesNotMatchRegularExpression(
-                '/\{\{ (package|component|class|title|namespace|escapedNamespace|type|provider|entry|assets|input) \}\}/',
+                '/\{\{ (package|component|class|title|namespace|escapedNamespace|type|provider|entry|nova|assets|input) \}\}/',
                 $file->getContents(),
                 $file->getRelativePathname(),
             );

@@ -11,8 +11,8 @@
         "illuminate/support": "^12.0|^13.0"
     },
     "require-dev": {
-        "laravel/nova": "^6.0",
-        "laravel/nova-devtool": "^2.0"
+        "laravel/nova": "{{ nova }}",
+        "laravel/nova-devtool": "^3.0"
     },
     "repositories": [
         { "type": "composer", "url": "https://nova.laravel.com" }
