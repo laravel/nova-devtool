@@ -4,6 +4,8 @@
 
 Nova Devtool 2.x requires PHP 8.2+, Laravel 12 or 13, Laravel Nova 5.13+, and Node.js 22.12+ (or [Bun](https://bun.sh) compatible with it) to compile component assets. The `nova:devtool` commands installing NPM packages (`setup`, `install` and `migrate-to-vite`) and the `component:*` commands refuse to run using an older Node.js.
 
+Laravel Nova 6 needs Nova Devtool 3.x instead.
+
 You can install the Nova tool via Composer:
 
 ```shell
