@@ -97,10 +97,6 @@ class MigrateToVite extends Action
             $blockers[] = sprintf('`%s` uses `process.env.MIX_*` variables: replace them with `import.meta.env.VITE_*`.', $file);
         }
 
-        foreach ($this->filesMatching('resources', '/[\'"]laravel-nova-devtool\/vuex[\'"]/', ['js', 'ts', 'vue']) as $file) {
-            $blockers[] = sprintf('`%s` imports `laravel-nova-devtool/vuex`, which is only available using Laravel Mix: use Nova\'s Pinia stores instead, such as `Nova.useFilterStore()`.', $file);
-        }
-
         foreach ($this->filesMatching('src', '/Nova::mix\([^;]*,[^;]*,[^;]*\)\s*;/', ['php']) as $file) {
             $blockers[] = sprintf('`%s` registers specific assets using `Nova::mix()`, which `Nova::vite()` doesn\'t support.', $file);
         }

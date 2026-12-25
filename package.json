@@ -18,11 +18,9 @@
     "./*": "./*"
   },
   "scripts": {
-    "test": "node --test \"tests/js/*.test.mjs\"",
     "types": "php bin/types"
   },
   "devDependencies": {
-    "pinia": "^4.1.1",
     "typescript": "^5.9.3"
   },
   "dependencies": {

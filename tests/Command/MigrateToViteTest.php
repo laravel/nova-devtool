@@ -135,23 +135,6 @@ class MigrateToViteTest extends CommandTestCase
     }
 
     #[Test]
-    public function it_does_not_migrate_components_using_the_vuex_compatibility_store()
-    {
-        file_put_contents(
-            $this->path('resources/js/tool.js'),
-            "import 'laravel-nova-devtool/vuex'\n\nNova.booting((app, store) => {})\n"
-        );
-
-        $this->artisan('nova:devtool', ['action' => 'migrate-to-vite', '--no-interaction' => true])
-            ->expectsOutputToContain('laravel-nova-devtool/vuex')
-            ->assertFailed();
-
-        $this->assertFileExists($this->path('webpack.mix.js'));
-        $this->assertFileDoesNotExist($this->path('vite.config.mjs'));
-        $this->assertSame([], static::$executedCommands);
-    }
-
-    #[Test]
     public function it_does_not_migrate_components_with_multiple_entrypoints()
     {
         file_put_contents(
