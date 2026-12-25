@@ -1,0 +1,67 @@
+name: Tests
+
+on:
+  push:
+    branches:
+      - '2.x'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: PHP:${{ matrix.php }} / L:${{ matrix.laravel }}
+
+    runs-on: ubuntu-latest
+
+    # Laravel Nova is private, and pull requests from forks can't read the secret that installs it.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php: [8.2, 8.3, 8.4, 8.5]
+        laravel: [12, 13]
+        exclude:
+          - php: 8.2
+            laravel: 13
+
+    steps:
+      - name: Check for the Laravel Nova token
+        run: |
+          if [ -z "$NOVA_GITHUB_TOKEN" ]; then
+            echo "::error::Add a NOVA_GITHUB_TOKEN secret: a GitHub token with read access to the contents of laravel/nova."
+            exit 1
+          fi
+        env:
+          NOVA_GITHUB_TOKEN: ${{ secrets.NOVA_GITHUB_TOKEN }}
+
+      - name: Check out repository code
+        uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, curl, libxml, mbstring, zip, intl, sqlite, pdo_sqlite
+          ini-values: error_reporting=E_ALL
+          tools: composer:v2
+          coverage: none
+
+      # Nova's releases are downloaded from nova.laravel.com with a license. Its source comes from GitHub instead.
+      # Composer also refuses versions with a security advisory, and openspout has no fixed release for every
+      # version of PHP that Nova supports, so allow them here as Nova's own composer.json does.
+      - name: Install dependencies
+        run: |
+          composer config preferred-install.laravel/nova source
+          composer config audit.block-insecure false
+          composer require --dev "illuminate/contracts:^${{ matrix.laravel }}" --no-update --no-interaction
+          composer update --prefer-stable --no-interaction --no-progress --no-scripts
+          composer show laravel/nova
+        env:
+          COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ secrets.NOVA_GITHUB_TOKEN }}"}}'
+
+      - name: Execute tests
+        run: vendor/bin/pest
