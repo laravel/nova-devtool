@@ -108,6 +108,8 @@ mix.extend('nova', new require('laravel-nova-devtool'))
 
 Register the assets with `Nova::mix('my-field', __DIR__.'/../dist/mix-manifest.json')`. While `mix watch --hot` is running, Nova loads them from webpack's dev server. It writes the dev server's URL to `dist/hot` and fails if the `dist` directory doesn't exist, so create `dist` first. Components using the `unique` PostCSS plugin require it from `laravel-nova-devtool/unique`.
 
+Nova 6 has no Vuex store. A Mix component that must keep using `$store`, `Nova.store` or Vuex's helpers can `import 'laravel-nova-devtool/vuex'` at the top of its JavaScript entrypoint. It isn't available with Vite: use `Nova.useNovaStore()`, `Nova.useNotificationsStore()` and `Nova.useFilterStore(name)` in new code, and before migrating to Vite.
+
 ### Migrating from Laravel Mix to Vite
 
 ```shell
