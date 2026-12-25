@@ -16,7 +16,7 @@
         "symfony/polyfill-php83": "^1.33"
     },
     "require-dev": {
-        "laravel/nova": "^6.0",
+        "laravel/nova": "^5.999.999",
         "laravel/pint": "^1.17",
         "orchestra/pest-plugin-testbench": "^3.0|^4.0",
         "orchestra/testbench": "^10.0|^11.0",
