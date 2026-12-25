@@ -7,7 +7,7 @@ Nova Devtool 3.x requires PHP 8.2+, Laravel 12 or 13, Laravel Nova 6, and Node.j
 You can install the Nova tool via Composer:
 
 ```shell
-composer require --dev laravel/nova-devtool
+composer require --dev laravel/nova-devtool:^3.0
 ```
 
 Once installed, add the NPM package (`laravel-nova-devtool`) shipped with the Composer package to NPM's `package.json`, using the package for the bundler that compiles your component (see [Compiling Assets](#compiling-assets)):
@@ -134,7 +134,7 @@ The compatibility store is only available with the `mix` package. Before migrati
 Nova Devtool can create a new Nova component as a standalone Composer package, without a Laravel application, using [cpx](https://cpx.dev):
 
 ```shell
-cpx laravel/nova-devtool component:tool acme/price-tracker
+cpx laravel/nova-devtool:^3.0 component:tool acme/price-tracker
 ```
 
 The following commands are available, each expecting the component's Composer package name (`vendor/name`):
@@ -154,7 +154,7 @@ A plugin extends `Laravel\Nova\Plugin`, registers its page and API routes in its
 The component is created in a directory named after it in the current directory, unless you pass the `--path` option. Its PHP namespace defaults to its vendor and name (e.g. `Acme\PriceTracker`), unless you pass the `--namespace` option:
 
 ```shell
-cpx laravel/nova-devtool component:field acme/color-picker --path=packages/color-picker --namespace="Acme\\Nova\\ColorPicker"
+cpx laravel/nova-devtool:^3.0 component:field acme/color-picker --path=packages/color-picker --namespace="Acme\\Nova\\ColorPicker"
 ```
 
 The component's class is named after it (e.g. `PriceTracker`). When that name is also used by a class the component imports, such as `Card` for the `acme/card` card, the import is aliased (`use Laravel\Nova\Card as NovaCard;`). Names giving a class name PHP doesn't allow (e.g. `acme/list` or `acme/3d-viewer`) are refused.
@@ -233,7 +233,7 @@ php vendor/bin/testbench nova:devtool migrate-to-vite
 Or, without Testbench, by running [cpx](https://cpx.dev) in the component's directory, once Nova Devtool 3.x is installed in the component (`composer require --dev laravel/nova-devtool:^3.0`):
 
 ```shell
-cpx laravel/nova-devtool migrate-to-vite
+cpx laravel/nova-devtool:^3.0 migrate-to-vite
 ```
 
 The command:
