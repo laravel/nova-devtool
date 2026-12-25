@@ -157,7 +157,6 @@ declare module 'laravel-nova' {
     }
     export namespace computed {
       function currentField(): object;
-      function fullWidthContent(): boolean;
       function placeholder(): string;
       function isVisible(): boolean;
       function isReadonly(): boolean;
@@ -222,7 +221,104 @@ declare module 'laravel-nova' {
     }
   }
 
+  export namespace BehavesAsPanel {
+    let emits: string[];
+    let props: string[];
+    namespace methods {
+      function actionExecuted(): void;
+    }
+  }
+  export namespace FieldSuggestions {
+    function data(): {
+      suggestionsUid: number;
+    };
+    namespace computed {
+      function suggestionsId(): string;
+      function suggestions(): string[];
+      function suggestionsAttributes(): {[key: string]: any};
+    }
+  }
+  export namespace HandlesFieldAssistance {
+    let props: {[key: string]: any};
+    namespace methods {
+      function fetchAssistance(prompt: string, value: string | null, options?: {
+        onDelta?: (suggestion: string) => void;
+        signal?: AbortSignal;
+      }): Promise<string>;
+    }
+    namespace computed {
+      function assistant(): Function | null;
+    }
+  }
+  export namespace HandlesFieldPreviews {
+    let props: {[key: string]: any};
+    namespace methods {
+      function fetchPreviewContent(value: any): Promise<any>;
+    }
+  }
+  export namespace InteractsWithDates {
+    namespace computed {
+      function userTimezone(): string;
+      function usesTwelveHourTime(): boolean;
+    }
+  }
+  export namespace InteractsWithResourceInformation {
+    namespace computed {
+      function resourceInformation(): object | null;
+      function viaResourceInformation(): object | null;
+      function authorizedToCreate(): boolean;
+    }
+  }
+  export namespace PerformsSearches {
+    function data(): {
+      search: string;
+      selectedResourceId: any;
+      availableResources: any[];
+    };
+    namespace methods {
+      function selectResource(resource: object | null): void;
+      function handleSearchCleared(): void;
+      function clearSelection(): void;
+      function performSearch(search: string): void;
+      function searchDebouncer(callback: () => void): void;
+    }
+  }
+  export namespace TogglesTrashed {
+    function data(): {
+      withTrashed: boolean;
+    };
+    namespace methods {
+      function toggleWithTrashed(): void;
+      function enableWithTrashed(): void;
+      function disableWithTrashed(): void;
+    }
+  }
+
   export function mapProps(attributes: Array<string>): {[key: string]: any};
-  export function useLocalization(): {__: (key: string, replace: {[key: string]:string}) => string};
-  export function usesCopyValueToClipboard(): {copyValueToClipboard: (value: string) => void};
+  export function useCopyValueToClipboard(): {copyValueToClipboard: (value: string) => void};
+  export function useDragAndDrop(emitter: (event: 'fileChanged', files: FileList) => void): {
+    startedDrag: import("vue").Ref<boolean>;
+    handleOnDragEnter: () => void;
+    handleOnDragLeave: () => void;
+    handleOnDrop: (event: DragEvent) => void;
+  };
+  export function useFilePreviews(file: import("vue").Ref<{
+    type: string;
+    previewUrl?: string | null;
+    originalFile?: Blob;
+  }>): {
+    imageTypes: string[];
+    isImage: import("vue").ComputedRef<boolean>;
+    type: import("vue").ComputedRef<'image' | 'other'>;
+    previewUrl: import("vue").ComputedRef<string>;
+  };
+  export function useLocalization(): {__: (key: string, replace?: {[key: string]:string}) => string};
+  export function useResourceInformation(): {
+    resourceInformation: (resourceName: string) => any;
+    viaResourceInformation: (viaResource: string) => any;
+    authorizedToCreate: (resourceName: string, relationshipType?: string | null) => boolean;
+  };
+
+  /** Where a dropdown or picker should teleport to: the content of the modal it's in, or the body. */
+  export function useTeleportTarget(): import("vue").ComputedRef<HTMLElement | 'body'>;
 }
