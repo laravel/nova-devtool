@@ -2,7 +2,9 @@
 
 ## Installation
 
-Nova Devtool 2.x requires PHP 8.2+, Laravel 12 or 13, Laravel Nova 5.13+ or 6, and Node.js 22.12+ (or [Bun](https://bun.sh) compatible with it) to compile component assets. The `nova:devtool` commands installing NPM packages (`setup`, `install` and `migrate-to-vite`) and the `component:*` commands refuse to run using an older Node.js.
+Nova Devtool 2.x requires PHP 8.2+, Laravel 12 or 13, Laravel Nova 5.13+, and Node.js 22.12+ (or [Bun](https://bun.sh) compatible with it) to compile component assets. The `nova:devtool` commands installing NPM packages (`setup`, `install` and `migrate-to-vite`) and the `component:*` commands refuse to run using an older Node.js.
+
+Laravel Nova 6 needs Nova Devtool 3.x instead.
 
 You can install the Nova tool via Composer:
 
@@ -103,30 +105,6 @@ While `mix watch --hot` is running, Nova loads the assets registered using `Nova
 
 Components using the `unique` PostCSS plugin can require it from `laravel-nova-devtool/unique` with either package.
 
-##### Vuex
-
-Laravel Nova 6 replaced its Vuex store with [Pinia](https://pinia.vuejs.org), so `$store`, `Nova.store`, the `store` argument of `Nova.booting()` and Vuex's `useStore()` are no longer available. A component staying on Laravel Mix can keep using them by importing the compatibility store at the top of its JavaScript entrypoint:
-
-```js
-// resources/js/field.js
-import 'laravel-nova-devtool/vuex'
-
-Nova.booting((app, store) => {
-  // ...
-})
-```
-
-It reads and updates Nova's Pinia stores, so filters, the current user and notifications stay in sync with Nova. Vuex's map helpers and `registerModule()` work too, but Vuex plugins (`subscribe()` and `subscribeAction()`) don't. It does nothing on Nova 5, which has its own Vuex store. Components importing Vuex's helpers should have `vuex` in their own `package.json`.
-
-The compatibility store is only available with the `mix` package. Before migrating a component to Vite, replace it with Nova's stores:
-
-| Vuex | Nova 6 |
-| --- | --- |
-| `$store.getters.currentUser` | `Nova.useNovaStore().currentUser` |
-| `$store.getters['nova/notifications']` | `Nova.useNotificationsStore().notifications` |
-| `` $store.getters[`${resourceName}/getFilter`](key) `` | `Nova.useFilterStore(resourceName).getFilter(key)` |
-| `` $store.commit(`${resourceName}/updateFilterState`, payload) `` | `Nova.useFilterStore(resourceName).updateFilterState(payload)` |
-
 ## Usage
 
 ### Creating Nova Components
@@ -147,9 +125,6 @@ The following commands are available, each expecting the component's Composer pa
 | `component:filter`         | A custom filter |
 | `component:card`           | A card          |
 | `component:asset`          | An asset        |
-| `component:plugin`         | A plugin        |
-
-A plugin requires Laravel Nova 6: it extends `Laravel\Nova\Plugin`, registers its page and API routes in its `routes()` method, and its scripts and styles in its `serving()` method. Its service provider adds it to Nova with `Nova::uses()`. Plugins are always compiled using Vite.
 
 The component is created in a directory named after it in the current directory, unless you pass the `--path` option. Its PHP namespace defaults to its vendor and name (e.g. `Acme\PriceTracker`), unless you pass the `--namespace` option:
 
@@ -245,7 +220,7 @@ The command:
 - replaces `Nova::mix('my-component', __DIR__.'/../dist/mix-manifest.json')` with `Nova::vite('my-component', __DIR__.'/../dist')` in `src`;
 - ignores `/dist/hot` and removes `dist/mix-manifest.json`.
 
-Nothing is changed if the component can't be migrated automatically: when `webpack.mix.js` compiles more than one JavaScript entrypoint or outside of `dist`, when the component's JavaScript uses `require()`, `process.env.MIX_*` variables or `laravel-nova-devtool/vuex`, or when `Nova::mix()` registers specific assets. Laravel Mix options without an equivalent, such as `mix.webpackConfig()`, are listed to be configured in `vite.config.mjs`.
+Nothing is changed if the component can't be migrated automatically: when `webpack.mix.js` compiles more than one JavaScript entrypoint or outside of `dist`, when the component's JavaScript uses `require()` or `process.env.MIX_*` variables, or when `Nova::mix()` registers specific assets. Laravel Mix options without an equivalent, such as `mix.webpackConfig()`, are listed to be configured in `vite.config.mjs`.
 
 > [!IMPORTANT]
 > `Nova::vite()` requires a Laravel Nova release supporting Vite. Update the `laravel/nova` requirement in the component's `composer.json`, and keep using Laravel Mix if the component supports earlier Nova releases. Then run `npm run build` (or the equivalent for your package manager) and commit the compiled `dist` assets.

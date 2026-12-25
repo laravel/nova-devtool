@@ -94,7 +94,7 @@ Rules for the Vite plugin:
 
 - Use exactly one JavaScript entrypoint. Import the component's CSS from it rather than adding a CSS entry.
 - `outDir` defaults to `dist`. Commit the compiled `dist` assets, and add `/dist/hot` to `.gitignore`.
-- `vue`, `laravel-nova`, `laravel-nova-ui`, `laravel-nova-util` and `@inertiajs/vue3` are read from the globals Nova exposes. Don't bundle another copy of Vue or Inertia: import `router`, `usePage()` and `useForm()` from `@inertiajs/vue3` and they use Nova's router and page. Map extra modules to window globals with the `globals` option.
+- `vue`, `laravel-nova`, `laravel-nova-ui` and `laravel-nova-util` are read from the globals Nova exposes. Don't bundle another copy of Vue. Map extra modules to window globals with the `globals` option.
 - While `npm run dev` (`vite`) is running, Nova loads the assets from the Vite dev server. Run `npm run build` before committing.
 
 ### Laravel Mix
@@ -107,8 +107,6 @@ mix.extend('nova', new require('laravel-nova-devtool'))
 ```
 
 Register the assets with `Nova::mix('my-field', __DIR__.'/../dist/mix-manifest.json')`. While `mix watch --hot` is running, Nova loads them from webpack's dev server. It writes the dev server's URL to `dist/hot` and fails if the `dist` directory doesn't exist, so create `dist` first. Components using the `unique` PostCSS plugin require it from `laravel-nova-devtool/unique`.
-
-Nova 6 has no Vuex store. A Mix component that must keep using `$store`, `Nova.store` or Vuex's helpers can `import 'laravel-nova-devtool/vuex'` at the top of its JavaScript entrypoint. It isn't available with Vite: use `Nova.useNovaStore()`, `Nova.useNotificationsStore()` and `Nova.useFilterStore(name)` in new code, and before migrating to Vite.
 
 ### Migrating from Laravel Mix to Vite
 

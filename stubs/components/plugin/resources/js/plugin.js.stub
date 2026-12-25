@@ -1,7 +1,0 @@
-import Plugin from './pages/Plugin.vue'
-
-Nova.inertia('{{ class }}', Plugin)
-
-Nova.booting(app => {
-  //
-})
