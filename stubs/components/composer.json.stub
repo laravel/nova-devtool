@@ -11,7 +11,7 @@
         "illuminate/support": "^12.0|^13.0"
     },
     "require-dev": {
-        "laravel/nova": "{{ nova }}",
+        "laravel/nova": "^5.13",
         "laravel/nova-devtool": "^2.0"
     },
     "repositories": [

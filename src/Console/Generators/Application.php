@@ -20,7 +20,6 @@ class Application extends SymfonyApplication
             new FieldCommand,
             new FilterCommand,
             new MigrateToViteCommand,
-            new PluginCommand,
             new ResourceToolCommand,
             new ToolCommand,
         ]);
