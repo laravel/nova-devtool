@@ -98,6 +98,22 @@ abstract class GeneratorCommand extends Command
     }
 
     /**
+     * The `laravel/nova` version constraint the component is developed against.
+     */
+    protected function novaVersionConstraint(): string
+    {
+        return '^5.13';
+    }
+
+    /**
+     * Determine whether the component may be compiled using Laravel Mix.
+     */
+    protected function supportsLaravelMix(): bool
+    {
+        return true;
+    }
+
+    /**
      * Configure the command.
      */
     #[\Override]
@@ -107,9 +123,14 @@ abstract class GeneratorCommand extends Command
             ->addArgument('name', InputArgument::REQUIRED, sprintf('The %s\'s Composer package name (e.g. acme/price-tracker)', $this->type()))
             ->addOption('path', null, InputOption::VALUE_REQUIRED, sprintf('The directory to create the %s in, defaults to its name in the current directory', $this->type()))
             ->addOption('namespace', null, InputOption::VALUE_REQUIRED, sprintf('The %s\'s PHP namespace, defaults to its vendor and name (e.g. Acme\\PriceTracker)', $this->type()))
-            ->addOption('vite', null, InputOption::VALUE_NONE, 'Compile the assets using Vite (default)')
-            ->addOption('mix', null, InputOption::VALUE_NONE, 'Compile the assets using Laravel Mix')
             ->addOption('force', 'f', InputOption::VALUE_NONE, 'Create the component even if the directory is not empty');
+
+        // A component compiled using Vite only has no choice of bundler to make.
+        if ($this->supportsLaravelMix()) {
+            $this
+                ->addOption('vite', null, InputOption::VALUE_NONE, 'Compile the assets using Vite (default)')
+                ->addOption('mix', null, InputOption::VALUE_NONE, 'Compile the assets using Laravel Mix');
+        }
     }
 
     /**
@@ -209,7 +230,9 @@ abstract class GeneratorCommand extends Command
             throw new InvalidArgumentException(sprintf('The [%s] namespace is not a valid PHP namespace.', $namespace));
         }
 
-        if ($input->getOption('vite') && $input->getOption('mix')) {
+        $mix = $input->hasOption('mix') && $input->getOption('mix');
+
+        if ($mix && $input->getOption('vite')) {
             throw new InvalidArgumentException('The `--vite` and `--mix` options cannot be used together.');
         }
 
@@ -220,7 +243,7 @@ abstract class GeneratorCommand extends Command
             title: Str::title(str_replace(['-', '_', '.'], ' ', $name)),
             namespace: $namespace,
             path: $this->resolvePath($input->getOption('path') ?? $name),
-            bundler: $input->getOption('mix') ? 'mix' : 'vite',
+            bundler: $mix ? 'mix' : 'vite',
         );
     }
 
@@ -497,6 +520,7 @@ abstract class GeneratorCommand extends Command
             '{{ type }}' => $this->type(),
             '{{ provider }}' => $this->serviceProvider(),
             '{{ entry }}' => $this->entrypoint(),
+            '{{ nova }}' => $this->novaVersionConstraint(),
             '{{ assets }}' => $component->bundler === 'vite'
                 ? "Nova::vite('{$component->name}', __DIR__.'/../dist');"
                 : "Nova::mix('{$component->name}', __DIR__.'/../dist/mix-manifest.json');",

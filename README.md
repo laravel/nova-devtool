@@ -2,7 +2,7 @@
 
 ## Installation
 
-Nova Devtool 2.x requires PHP 8.2+, Laravel 12 or 13, Laravel Nova 5.13+, and Node.js 22.12+ (or [Bun](https://bun.sh) compatible with it) to compile component assets. The `nova:devtool` commands installing NPM packages (`setup`, `install` and `migrate-to-vite`) and the `component:*` commands refuse to run using an older Node.js.
+Nova Devtool 2.x requires PHP 8.2+, Laravel 12 or 13, Laravel Nova 5.13+ or 6, and Node.js 22.12+ (or [Bun](https://bun.sh) compatible with it) to compile component assets. The `nova:devtool` commands installing NPM packages (`setup`, `install` and `migrate-to-vite`) and the `component:*` commands refuse to run using an older Node.js.
 
 You can install the Nova tool via Composer:
 
@@ -123,6 +123,9 @@ The following commands are available, each expecting the component's Composer pa
 | `component:filter`         | A custom filter |
 | `component:card`           | A card          |
 | `component:asset`          | An asset        |
+| `component:plugin`         | A plugin        |
+
+A plugin requires Laravel Nova 6: it extends `Laravel\Nova\Plugin`, registers its page and API routes in its `routes()` method, and its scripts and styles in its `serving()` method. Its service provider adds it to Nova with `Nova::uses()`. Plugins are always compiled using Vite.
 
 The component is created in a directory named after it in the current directory, unless you pass the `--path` option. Its PHP namespace defaults to its vendor and name (e.g. `Acme\PriceTracker`), unless you pass the `--namespace` option:
 
