@@ -8,9 +8,9 @@ use Illuminate\Support\Facades\Route;
 | Tool API Routes
 |--------------------------------------------------------------------------
 |
-| Here is where you may register API routes for your tool. These routes
-| are loaded by the ServiceProvider of your tool. You're free to add
-| as many additional routes to this file as your tool may require.
+| Here is where you may register API routes for your tool. These are
+| loaded by your tool's service provider, and protected by Nova's API
+| middleware, so only users authorized to view Nova may call them.
 |
 */
 

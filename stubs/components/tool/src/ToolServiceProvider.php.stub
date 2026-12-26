@@ -33,10 +33,10 @@ class ToolServiceProvider extends ServiceProvider
             return;
         }
 
-        Nova::router(['nova', 'nova.auth', Authorize::class], '{{ component }}')
+        Nova::router(['nova:api', Authorize::class], '{{ component }}')
             ->group(__DIR__.'/../routes/inertia.php');
 
-        Route::middleware(['nova', 'nova.auth', Authorize::class])
+        Route::middleware(['nova:api', Authorize::class])
             ->prefix('nova-vendor/{{ component }}')
             ->group(__DIR__.'/../routes/api.php');
     }

@@ -9,6 +9,7 @@ use Laravel\Prompts\Key;
 use Laravel\Prompts\Prompt;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Exception\InvalidOptionException;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -177,6 +178,25 @@ class GeneratorCommandTest extends TestCase
         $this->assertStringContainsString('/dist/hot', file_get_contents(join_paths($path, '.gitignore')));
 
         $this->assertValidPhp($path);
+    }
+
+    #[Test]
+    #[TestWith(['card', 'src/CardServiceProvider.php'])]
+    #[TestWith(['resource-tool', 'src/ToolServiceProvider.php'])]
+    #[TestWith(['plugin', 'src/PriceTracker.php'])]
+    #[TestWith(['tool', 'src/ToolServiceProvider.php', ', Authorize::class'])]
+    public function it_protects_the_api_routes_with_the_api_middleware_of_nova(string $type, string $registersRoutes, string $middleware = '')
+    {
+        $tester = $this->command("component:{$type}");
+
+        $tester->execute(['name' => 'acme/price-tracker'], ['interactive' => false]);
+
+        $tester->assertCommandIsSuccessful();
+
+        $this->assertStringContainsString(
+            "Route::middleware(['nova:api'{$middleware}])\n            ->prefix('nova-vendor/price-tracker')",
+            file_get_contents(join_paths($this->workingPath, 'price-tracker', $registersRoutes))
+        );
     }
 
     /**
