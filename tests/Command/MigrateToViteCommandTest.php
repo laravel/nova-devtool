@@ -150,7 +150,7 @@ class MigrateToViteCommandTest extends TestCase
     }
 
     #[Test]
-    public function it_requires_nova_devtool_2_installed_in_the_component()
+    public function it_requires_nova_devtool_with_vite_support_installed_in_the_component()
     {
         (new Filesystem)->deleteDirectory($this->path('vendor'));
 
@@ -159,7 +159,7 @@ class MigrateToViteCommandTest extends TestCase
         $tester->execute([], ['interactive' => false]);
 
         $this->assertSame(MigrateToViteCommand::FAILURE, $tester->getStatusCode());
-        $this->assertStringContainsString('composer require --dev laravel/nova-devtool:^2.0', $tester->getDisplay());
+        $this->assertStringContainsString('composer require --dev laravel/nova-devtool:^1.12', $tester->getDisplay());
         $this->assertFileExists($this->path('webpack.mix.js'));
         $this->assertFileDoesNotExist($this->path('vite.config.mjs'));
     }
@@ -200,7 +200,7 @@ class MigrateToViteCommandTest extends TestCase
     }
 
     /**
-     * Create a Laravel Mix component requiring Nova Devtool 2.
+     * Create a Laravel Mix component requiring Nova Devtool.
      */
     protected function createLaravelMixComponent(): void
     {

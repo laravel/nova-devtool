@@ -126,7 +126,7 @@ class InstallNovaDevtoolPackage extends Action
     /**
      * Get the asset bundler `laravel-nova-devtool` is installed from (the `vite` or `mix` package).
      *
-     * Nova Devtool's root package (installed by 1.x) doesn't install a bundler, and is replaced.
+     * Nova Devtool's root package, which installs Laravel Mix, isn't one of them and is replaced.
      *
      * @return 'vite'|'mix'|null
      */
