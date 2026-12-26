@@ -103,7 +103,7 @@ class MigrateToViteCommand extends Command implements ExecutesActions
         // The component installs the `vite` package from its own Composer dependencies, using `file:vendor/laravel/nova-devtool/vite`.
         if ($this->filesystem->isFile(package_path('webpack.mix.js'))
             && ! $this->filesystem->isFile(package_path('vendor', 'laravel', 'nova-devtool', 'vite', 'package.json'))) {
-            $components->error('Unable to find Nova Devtool 2 in the component: run `composer require --dev laravel/nova-devtool:^2.0` first.');
+            $components->error('Unable to find Nova Devtool 3 in the component: run `composer require --dev laravel/nova-devtool:^3.0` first.');
 
             return self::FAILURE;
         }
