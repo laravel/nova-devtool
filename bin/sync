@@ -85,10 +85,14 @@ $novaConstraints = array_merge(
 );
 
 // Sync the main package and the `mix` and `vite` packages with Nova's dependencies.
-$syncPackageJson = function (string $file) use ($files, $workingPath, $lock, $novaConstraints) {
+$syncPackageJson = function (string $file, ?Closure $prepare = null) use ($files, $workingPath, $lock, $novaConstraints) {
     $package = json_decode($files->get("{$workingPath}/{$file}"), true);
 
     $original = $package;
+
+    if ($prepare !== null) {
+        $package = $prepare($package);
+    }
 
     foreach (['dependencies', 'devDependencies', 'peerDependencies'] as $section) {
         foreach (array_keys($package[$section] ?? []) as $name) {
@@ -146,4 +150,41 @@ foreach (['mix', 'vite'] as $package) {
     }
 }
 
-$run($syncPackageJson('package.json') ? 'npm install' : 'npm ci', $workingPath);
+// The main package installs Laravel Mix too, so its peer dependencies are those of the `mix` package, and the ones listed here.
+$mainPeerDependencies = ['lodash'];
+
+$copyMixPeerDependencies = function (array $package) use ($files, $workingPath, $mainPeerDependencies) {
+    $mix = json_decode($files->get("{$workingPath}/mix/package.json"), true);
+
+    $current = $package['peerDependencies'] ?? [];
+    $peerDependencies = $mix['peerDependencies'] + array_intersect_key($current, array_flip($mainPeerDependencies));
+
+    ksort($peerDependencies);
+
+    // Packages already in the main package keep being required or optional there: it requires some that are optional in `mix`,
+    // because components may rely on it to install them. New packages are optional if they are in `mix`.
+    $meta = array_intersect_key($package['peerDependenciesMeta'] ?? [], $peerDependencies)
+        + array_diff_key(array_intersect_key($mix['peerDependenciesMeta'] ?? [], $peerDependencies), $current);
+
+    ksort($meta);
+
+    foreach (array_keys(array_diff_key($peerDependencies, $current)) as $name) {
+        echo "[package.json] [peerDependencies] {$name}: added from mix/package.json".PHP_EOL;
+    }
+
+    foreach (array_keys(array_diff_key($current, $peerDependencies)) as $name) {
+        echo "[package.json] [peerDependencies] {$name}: removed, not in mix/package.json".PHP_EOL;
+    }
+
+    $package['peerDependencies'] = $peerDependencies;
+
+    if ($meta === []) {
+        unset($package['peerDependenciesMeta']);
+    } else {
+        $package['peerDependenciesMeta'] = $meta;
+    }
+
+    return $package;
+};
+
+$run($syncPackageJson('package.json', $copyMixPeerDependencies) ? 'npm install' : 'npm ci', $workingPath);
