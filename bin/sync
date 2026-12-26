@@ -150,16 +150,12 @@ foreach (['mix', 'vite'] as $package) {
     }
 }
 
-// The main package installs Laravel Mix too, so its peer dependencies are those of the `mix` package, and the ones listed here.
-$mainPeerDependencies = ['lodash'];
-
-$copyMixPeerDependencies = function (array $package) use ($files, $workingPath, $mainPeerDependencies) {
+// The main package installs Laravel Mix too, so its peer dependencies are those of the `mix` package.
+$copyMixPeerDependencies = function (array $package) use ($files, $workingPath) {
     $mix = json_decode($files->get("{$workingPath}/mix/package.json"), true);
 
     $current = $package['peerDependencies'] ?? [];
-    $peerDependencies = $mix['peerDependencies'] + array_intersect_key($current, array_flip($mainPeerDependencies));
-
-    ksort($peerDependencies);
+    $peerDependencies = $mix['peerDependencies'];
 
     // Packages already in the main package keep being required or optional there: it requires some that are optional in `mix`,
     // because components may rely on it to install them. New packages are optional if they are in `mix`.
