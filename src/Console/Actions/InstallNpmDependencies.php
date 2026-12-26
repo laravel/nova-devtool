@@ -29,7 +29,7 @@ class InstallNpmDependencies extends Action
             options: [
                 '@inertiajs/vue3',
                 'axios',
-                'es-toolkit',
+                'lodash',
                 'tailwindcss',
                 'vue',
                 'vuex',

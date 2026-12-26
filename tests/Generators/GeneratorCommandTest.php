@@ -154,7 +154,7 @@ class GeneratorCommandTest extends TestCase
         $this->assertArrayHasKey('vite', $package['devDependencies']);
         $this->assertArrayHasKey('@vitejs/plugin-vue', $package['devDependencies']);
         $this->assertArrayNotHasKey('laravel-mix', $package['devDependencies']);
-        $this->assertSame($type === 'filter', isset($package['devDependencies']['es-toolkit']));
+        $this->assertSame($type === 'filter', isset($package['devDependencies']['lodash']));
         $this->assertStringContainsString("Nova::vite('price-tracker', __DIR__.'/../dist');", file_get_contents(join_paths($path, $registersAssets)));
 
         $entrypoint = $type === 'resource-tool' ? 'tool' : $type;
