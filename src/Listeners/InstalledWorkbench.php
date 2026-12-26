@@ -4,6 +4,7 @@ namespace Laravel\Nova\DevTool\Listeners;
 
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Collection;
+use Laravel\Nova\Plugin;
 use Orchestra\Testbench\Foundation\Console\Actions\EnsureDirectoryExists;
 use Orchestra\Testbench\Foundation\Console\Actions\GeneratesFile;
 use Orchestra\Workbench\Events\InstallEnded;
@@ -70,7 +71,8 @@ class InstalledWorkbench
             components: $event->components,
             force: $force,
         ))->handle(
-            join_paths($workingDirectory, 'NovaServiceProvider.stub'),
+            // Nova 6 replaces `Nova::fortify()` and the authentication routes with plugins.
+            join_paths($workingDirectory, class_exists(Plugin::class) ? 'NovaServiceProvider.nova6.stub' : 'NovaServiceProvider.stub'),
             $serviceProvider = Workbench::path(['app', 'Providers', 'NovaServiceProvider.php'])
         );
 

@@ -69,12 +69,7 @@ export default {
 
   computed: {
     filter() {
-      // Nova 6 keeps the filters in a Pinia store, Nova 5 in its Vuex store.
-      if (typeof Nova.useFilterStore === 'function') {
-        return Nova.useFilterStore(this.resourceName).getFilter(this.filterKey)
-      }
-
-      return this.$store.getters[`${this.resourceName}/getFilter`](this.filterKey)
+      return Nova.useFilterStore(this.resourceName).getFilter(this.filterKey)
     },
   },
 }

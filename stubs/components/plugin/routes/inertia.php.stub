@@ -1,0 +1,19 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use Laravel\Nova\Http\Requests\NovaRequest;
+
+/*
+|--------------------------------------------------------------------------
+| Plugin Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you may register Inertia routes for your plugin. These are
+| loaded by the plugin's `routes()` method, and protected by Nova's API
+| middleware, so only users authorized to view Nova may visit them.
+|
+*/
+
+Route::get('/', function (NovaRequest $request) {
+    return inertia('{{ class }}');
+});

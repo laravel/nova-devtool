@@ -22,5 +22,5 @@ Nova::serving(function (ServingNova $event) {
 </code-snippet>
 @endverbatim
 
-- Don't bundle `vue`, `laravel-nova`, `laravel-nova-ui` or `laravel-nova-util`: they are read from the globals Nova exposes. Run `npm run build` and commit `dist` before releasing.
+- Don't bundle `vue`, `laravel-nova`, `laravel-nova-ui`, `laravel-nova-util` or `@inertiajs/vue3`: they are read from the globals Nova exposes. Run `npm run build` and commit `dist` before releasing.
 - Use the `nova-component-development` skill for workbench setup, bundler configuration, migrating from Laravel Mix to Vite, Vue DevTool and hot module replacement.

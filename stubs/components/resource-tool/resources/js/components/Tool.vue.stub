@@ -1,5 +1,23 @@
 <template>
-  <div>{{ title }}</div>
+  <Card>
+    <div class="border-b border-border px-6 py-4">
+      <Heading
+        :level="2"
+        class="text-base font-semibold text-foreground md:text-base"
+      >
+        {{ title }}
+      </Heading>
+    </div>
+
+    <p class="px-6 py-5 text-sm text-muted-foreground">
+      You can edit this tool's component at
+      <code
+        class="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground"
+      >
+        resources/js/components/Tool.vue
+      </code>
+    </p>
+  </Card>
 </template>
 
 <script>
