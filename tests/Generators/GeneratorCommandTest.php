@@ -158,7 +158,7 @@ class GeneratorCommandTest extends TestCase
         $this->assertStringStartsWith('Acme\\PriceTracker\\', $composer['extra']['laravel']['providers'][0]);
         $this->assertFileExists(join_paths($path, 'src', class_basename($composer['extra']['laravel']['providers'][0]).'.php'));
         $this->assertArrayHasKey('laravel/nova-devtool', $composer['require-dev']);
-        $this->assertSame('^3.0', $composer['require-dev']['laravel/nova-devtool']);
+        $this->assertSame('^2.0', $composer['require-dev']['laravel/nova-devtool']);
         $this->assertSame('^6.0', $composer['require-dev']['laravel/nova']);
 
         $package = json_decode(file_get_contents(join_paths($path, 'package.json')), true);
