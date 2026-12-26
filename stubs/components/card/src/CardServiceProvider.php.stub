@@ -32,7 +32,7 @@ class CardServiceProvider extends ServiceProvider
             return;
         }
 
-        Route::middleware(['nova'])
+        Route::middleware(['nova:api'])
             ->prefix('nova-vendor/{{ component }}')
             ->group(__DIR__.'/../routes/api.php');
     }
