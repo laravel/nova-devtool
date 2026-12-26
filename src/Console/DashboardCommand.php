@@ -8,7 +8,7 @@ use Orchestra\Canvas\Core\Concerns\UsesGeneratorOverrides;
 use Symfony\Component\Console\Attribute\AsCommand;
 
 /**
- * @see \Laravel\Nova\Console\DashboardCommand
+ * @see Command
  */
 #[AsCommand(name: 'nova:dashboard', description: 'Create a new dashboard')]
 class DashboardCommand extends Command

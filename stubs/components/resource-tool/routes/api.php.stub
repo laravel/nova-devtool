@@ -1,0 +1,19 @@
+<?php
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Tool API Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you may register API routes for your tool. These are
+| loaded by your tool's service provider, and protected by Nova's API
+| middleware, so only users authorized to view Nova may call them.
+|
+*/
+
+// Route::get('/endpoint', function (Request $request) {
+//     //
+// });
