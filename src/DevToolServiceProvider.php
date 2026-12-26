@@ -22,6 +22,7 @@ use Orchestra\Workbench\Events\InstallStarted;
 use Orchestra\Workbench\Workbench;
 
 use function Orchestra\Sidekick\Filesystem\join_paths;
+use function Orchestra\Sidekick\is_testbench_cli;
 
 class DevToolServiceProvider extends ServiceProvider
 {
@@ -39,7 +40,7 @@ class DevToolServiceProvider extends ServiceProvider
             Console\EnableVueDevToolCommand::class,
         ]);
 
-        if (defined('TESTBENCH_WORKING_PATH')) {
+        if (defined('TESTBENCH_WORKING_PATH') || (is_testbench_cli() && $this->app->runningUnitTests())) {
             Workbench::stub()
                 ->swap('config', join_paths(__DIR__, '..', 'stubs', 'testbench.stub'))
                 ->swap('seeders.database', join_paths(__DIR__, '..', 'stubs', 'DatabaseSeeder.stub'));

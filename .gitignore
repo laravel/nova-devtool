@@ -5,6 +5,8 @@
 
 # NPM
 /node_modules/*
+/mix/node_modules/*
+/vite/node_modules/*
 
 # PHPUnit
 /coverage/*

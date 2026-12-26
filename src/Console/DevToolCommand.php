@@ -7,20 +7,17 @@ use Illuminate\Console\ConfirmableTrait;
 use Illuminate\Contracts\Console\PromptsForMissingInput;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\PackageManifest;
-use Illuminate\Support\Str;
 use InvalidArgumentException;
-use Orchestra\Testbench\Foundation\Console\Actions\GeneratesFile;
+use Laravel\Nova\DevTool\Console\Actions\Action;
+use Laravel\Nova\DevTool\Console\Contracts\ExecutesActions;
 use Symfony\Component\Console\Attribute\AsCommand;
 
-use function Laravel\Prompts\multiselect;
 use function Laravel\Prompts\select;
-use function Orchestra\Sidekick\Filesystem\join_paths;
-use function Orchestra\Testbench\default_skeleton_path;
 use function Orchestra\Testbench\package_path;
 use function Orchestra\Testbench\workbench_path;
 
 #[AsCommand(name: 'nova:devtool', description: 'Configure Laravel Nova DevTool')]
-class DevToolCommand extends Command implements PromptsForMissingInput
+class DevToolCommand extends Command implements ExecutesActions, PromptsForMissingInput
 {
     use Concerns\InteractsWithProcess;
     use ConfirmableTrait;
@@ -30,7 +27,31 @@ class DevToolCommand extends Command implements PromptsForMissingInput
      *
      * @var string
      */
-    protected $signature = 'nova:devtool {action}';
+    protected $signature = 'nova:devtool {action}
+        {--vite : Install the Nova Devtool package for Vite}
+        {--mix : Install the Nova Devtool package for Laravel Mix}
+        {--package-manager= : The package manager used to install NPM packages (npm, pnpm, yarn or bun), detected from the package when omitted}';
+
+    /**
+     * The actions, keyed by name.
+     *
+     * @var array<string, class-string<Action>>
+     */
+    protected array $actions = [
+        'setup' => Actions\SetupWorkbench::class,
+        'install' => Actions\InstallNpmDependencies::class,
+        'enable-vue-devtool' => Actions\EnableVueDevTool::class,
+        'disable-vue-devtool' => Actions\DisableVueDevTool::class,
+        'tsconfig' => Actions\InstallTypeScriptConfiguration::class,
+        'migrate-to-vite' => Actions\MigrateToVite::class,
+    ];
+
+    /**
+     * The actions installing NPM packages, which require a supported Node.js version.
+     *
+     * @var array<int, string>
+     */
+    protected array $actionsRequiringNode = ['setup', 'install', 'migrate-to-vite'];
 
     /**
      * Execute the console command.
@@ -41,128 +62,19 @@ class DevToolCommand extends Command implements PromptsForMissingInput
             return self::FAILURE;
         }
 
-        return match ($action = $this->argument('action')) {
-            'setup' => $this->installNovaWorkbench($filesystem, $manifest),
-            'install' => $this->installNpmDependencies($filesystem, $manifest),
-            'enable-vue-devtool' => $this->enablesVueDevTool($filesystem, $manifest),
-            'disable-vue-devtool' => $this->disablesVueDevTool($filesystem, $manifest),
-            'tsconfig' => $this->installTypeScriptConfiguration($filesystem, $manifest, confirmation: false),
-            default => throw new InvalidArgumentException(sprintf('Unable to handle [%s] action', $action)),
-        };
-    }
+        $action = $this->argument('action');
 
-    /**
-     * Setup Nova Workbench.
-     */
-    protected function installNovaWorkbench(Filesystem $filesystem, PackageManifest $manifest): int
-    {
-        $this->installNoveDevtoolNpmDependencies();
-
-        return $this->call('workbench:install', [
-            '--devtool' => true,
-        ]);
-    }
-
-    /**
-     * Install `laravel-nova-devtool` to `package.json`.
-     */
-    protected function installNoveDevtoolNpmDependencies(): void
-    {
-        $this->executeCommand([
-            'npm set progress=false',
-            'npm install --save-dev "vendor/laravel/nova-devtool"',
-        ], package_path());
-    }
-
-    /**
-     * Install `tsconfig.json` configuration.
-     */
-    protected function installTypeScriptConfiguration(Filesystem $filesystem, PackageManifest $manifest, bool $confirmation = true): int
-    {
-        (new GeneratesFile(
-            filesystem: $filesystem,
-            components: $this->components,
-            force: false,
-            confirmation: $confirmation,
-        ))->handle(
-            join_paths(__DIR__, 'stubs', 'tsconfig.json'),
-            package_path('tsconfig.json')
-        );
-
-        return self::SUCCESS;
-    }
-
-    /**
-     * Install NPM dependencies.
-     */
-    protected function installNpmDependencies(Filesystem $filesystem, PackageManifest $manifest): int
-    {
-        $novaTailwindConfigFile = join_paths($manifest->vendorPath, 'laravel', 'nova', 'tailwind.config.js');
-
-        if (str_starts_with($novaTailwindConfigFile, default_skeleton_path())) {
-            $novaTailwindConfigFile = './'.ltrim(Str::after($novaTailwindConfigFile, default_skeleton_path()), DIRECTORY_SEPARATOR);
-        } elseif (str_starts_with($novaTailwindConfigFile, package_path())) {
-            $novaTailwindConfigFile = './'.ltrim(Str::after($novaTailwindConfigFile, package_path()), DIRECTORY_SEPARATOR);
+        if (! isset($this->actions[$action])) {
+            throw new InvalidArgumentException(sprintf('Unable to handle [%s] action', $action));
         }
 
-        $dependencies = multiselect(
-            label: 'Dependencies to install?',
-            options: [
-                '@inertiajs/vue3',
-                'axios',
-                'lodash',
-                'tailwindcss',
-                'vue',
-                'vuex',
-            ],
-            default: [],
-        );
+        if (in_array($action, $this->actionsRequiringNode) && ! is_null($error = NodeRuntime::validate())) {
+            $this->components->error($error);
 
-        if (empty($dependencies)) {
-            $this->components->info('Nothing to install');
-
-            return self::SUCCESS;
+            return self::FAILURE;
         }
 
-        $this->installNoveDevtoolNpmDependencies();
-
-        $this->executeCommand([
-            'npm set progress=false',
-            'npm install --save-dev '.implode(' ', $dependencies),
-        ], package_path());
-
-        if (in_array('tailwindcss', $dependencies)) {
-            $this->executeCommand([
-                'npm set progress=false',
-                'npm install --save-dev '.implode(' ', ['@tailwindcss/container-queries', '@tailwindcss/typography']),
-            ], package_path());
-
-            $filesystem->copy(join_paths(__DIR__, 'stubs', 'postcss.config.js'), package_path('postcss.config.js'));
-            $filesystem->copy(join_paths(__DIR__, 'stubs', 'tailwind.config.js'), package_path('tailwind.config.js'));
-            $filesystem->replaceInFile([
-                '{{novaTailwindConfigFile}}',
-            ], [
-                str_replace(DIRECTORY_SEPARATOR, '/', $novaTailwindConfigFile),
-            ], package_path('tailwind.config.js'));
-        }
-
-        return $this->installTypeScriptConfiguration($filesystem, $manifest, confirmation: true);
-    }
-
-    /**
-     * Enables Vue DevTool.
-     */
-    protected function enablesVueDevTool(Filesystem $filesystem, PackageManifest $manifest): int
-    {
-        return $this->call('nova:enable-vue-devtool', ['--force' => true]);
-    }
-
-    /**
-     * Disables Vue DevTool.
-     */
-    protected function disablesVueDevTool(Filesystem $filesystem, PackageManifest $manifest): int
-    {
-        return $this->call('nova:disable-vue-devtool', ['--force' => true]);
+        return (new $this->actions[$action]($this, $filesystem, $manifest))->handle();
     }
 
     /**
@@ -181,6 +93,7 @@ class DevToolCommand extends Command implements PromptsForMissingInput
                     'enable-vue-devtool' => 'Enable Vue DevTool',
                     'disable-vue-devtool' => 'Disable Vue DevTool',
                     'tsconfig' => is_file(package_path('tsconfig.json')) ? null : 'Install `tsconfig.json` for Nova',
+                    'migrate-to-vite' => is_file(package_path('webpack.mix.js')) ? 'Migrate from Laravel Mix to Vite' : null,
                 ]),
                 default: 'owner'
             ),
