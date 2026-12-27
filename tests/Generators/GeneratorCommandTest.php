@@ -184,8 +184,8 @@ class GeneratorCommandTest extends TestCase
     #[TestWith(['card', 'src/CardServiceProvider.php'])]
     #[TestWith(['resource-tool', 'src/ToolServiceProvider.php'])]
     #[TestWith(['plugin', 'src/PriceTracker.php'])]
-    #[TestWith(['tool', 'src/ToolServiceProvider.php', ', Authorize::class'])]
-    public function it_protects_the_api_routes_with_the_api_middleware_of_nova(string $type, string $registersRoutes, string $middleware = '')
+    #[TestWith(['tool', 'src/ToolServiceProvider.php', "\n            ->middleware(Authorize::class)"])]
+    public function it_registers_the_api_routes_with_the_router_of_nova(string $type, string $registersRoutes, string $middleware = '')
     {
         $tester = $this->command("component:{$type}");
 
@@ -194,7 +194,7 @@ class GeneratorCommandTest extends TestCase
         $tester->assertCommandIsSuccessful();
 
         $this->assertStringContainsString(
-            "Route::middleware(['nova:api'{$middleware}])\n            ->prefix('nova-vendor/price-tracker')",
+            "Nova::router()\n            ->api('price-tracker', vendor: true){$middleware}\n            ->group(__DIR__.'/../routes/api.php');",
             file_get_contents(join_paths($this->workingPath, 'price-tracker', $registersRoutes))
         );
     }

@@ -2,7 +2,6 @@
 
 namespace {{ namespace }};
 
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Nova\Events\ServingNova;
 use Laravel\Nova\Nova;
@@ -33,11 +32,14 @@ class ToolServiceProvider extends ServiceProvider
             return;
         }
 
-        Nova::router(['nova:api', Authorize::class], '{{ component }}')
+        Nova::router()
+            ->frontend('{{ component }}')
+            ->middleware(Authorize::class)
             ->group(__DIR__.'/../routes/inertia.php');
 
-        Route::middleware(['nova:api', Authorize::class])
-            ->prefix('nova-vendor/{{ component }}')
+        Nova::router()
+            ->api('{{ component }}', vendor: true)
+            ->middleware(Authorize::class)
             ->group(__DIR__.'/../routes/api.php');
     }
 
