@@ -324,6 +324,22 @@ class GeneratorCommandTest extends TestCase
     }
 
     #[Test]
+    public function it_generates_a_field_with_the_methods_nova_requires()
+    {
+        $tester = $this->command('component:field');
+
+        $tester->execute(['name' => 'acme/price-tracker'], ['interactive' => false]);
+
+        $tester->assertCommandIsSuccessful();
+
+        $field = file_get_contents(join_paths($this->workingPath, 'price-tracker', 'src', 'PriceTracker.php'));
+
+        $this->assertStringContainsString("protected function componentName(): string\n    {\n        return 'price-tracker';", $field);
+        $this->assertStringContainsString("public function schemaType(): string\n    {\n        return 'custom';", $field);
+        $this->assertStringNotContainsString('$component', $field);
+    }
+
+    #[Test]
     public function it_generates_a_component_compiled_using_laravel_mix()
     {
         $tester = $this->command('component:field');
