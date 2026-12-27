@@ -194,7 +194,7 @@ class GeneratorCommandTest extends TestCase
         $tester->assertCommandIsSuccessful();
 
         $this->assertStringContainsString(
-            "Nova::router()\n            ->api('price-tracker', vendor: true){$middleware}\n            ->group(__DIR__.'/../routes/api.php');",
+            "Nova::router()\n            ->api('price-tracker'){$middleware}\n            ->group(__DIR__.'/../routes/api.php');",
             file_get_contents(join_paths($this->workingPath, 'price-tracker', $registersRoutes))
         );
     }

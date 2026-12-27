@@ -46,7 +46,7 @@ class {{ class }} extends Plugin
             ->group(__DIR__.'/../routes/inertia.php');
 
         Nova::router()
-            ->api('{{ component }}', vendor: true)
+            ->api('{{ component }}')
             ->group(__DIR__.'/../routes/api.php');
     }
 

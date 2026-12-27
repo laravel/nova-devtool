@@ -32,7 +32,7 @@ class CardServiceProvider extends ServiceProvider
         }
 
         Nova::router()
-            ->api('{{ component }}', vendor: true)
+            ->api('{{ component }}')
             ->group(__DIR__.'/../routes/api.php');
     }
 
