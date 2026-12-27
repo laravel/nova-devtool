@@ -3,9 +3,9 @@
 namespace Workbench\App\Providers;
 
 use Illuminate\Support\Facades\Gate;
-use Laravel\Fortify\Features;
 use Laravel\Nova\DevTool\DevTool as Nova;
 use Laravel\Nova\NovaApplicationServiceProvider;
+use Laravel\Nova\Plugins\Fortify;
 
 class NovaServiceProvider extends NovaApplicationServiceProvider
 {
@@ -16,32 +16,12 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
     {
         parent::boot();
 
-        //
-    }
-
-    /**
-     * Register the configurations for Laravel Fortify.
-     */
-    protected function fortify(): void
-    {
-        Nova::fortify()
-            ->features([
-                Features::updatePasswords(),
-                // Features::emailVerification(),
-                // Features::twoFactorAuthentication(['confirm' => true, 'confirmPassword' => true]),
-            ])
-            ->register();
-    }
-
-    /**
-     * Register the Nova routes.
-     */
-    protected function routes(): void
-    {
-        Nova::routes()
-            ->withAuthenticationRoutes(default: true)
-            ->withPasswordResetRoutes()
-            ->register();
+        Nova::uses(
+            Fortify::make()
+                ->login(default: true)
+                ->passwordReset()
+                ->updatePasswords()
+        );
     }
 
     /**
