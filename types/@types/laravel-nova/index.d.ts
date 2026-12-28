@@ -4,49 +4,50 @@ declare module 'laravel-nova' {
 
   export class Errors extends FormErrors {}
 
-  export namespace PreventsFormAbandonment {
-    function data(): {
+  export const PreventsFormAbandonment: {
+    data(): {
       formInteracted: boolean;
       navigateBackUsingHistory: boolean;
       formAbandonmentId: string;
     };
-    namespace methods {
-      function trackFormInteraction(event: Event): void;
-      function allowLeavingForm(): void;
-      function preventLeavingForm(): void;
-      function updateFormStatus(): void;
-      function onUpdateFormStatus(): void;
+    methods: {
+      trackFormInteraction(event: Event): void;
+      allowLeavingForm(): void;
+      preventLeavingForm(): void;
+      updateFormStatus(): void;
+      onUpdateFormStatus(): void;
       /** @deprecated Nova 6 no longer goes back through the browser's history. */
-      function enableNavigateBackUsingHistory(): void;
+      enableNavigateBackUsingHistory(): void;
       /** @deprecated Nova 6 no longer goes back through the browser's history. */
-      function disableNavigateBackUsingHistory(): void;
-      function handleProceedingToPreviousPage(reset?: boolean): void;
-      function proceedToPreviousPage(url: string): void;
-    }
-    namespace computed {
-      function canLeaveForm(): boolean;
-    }
-  }
-  export namespace PreventsModalAbandonment {
-    function data(): {
+      disableNavigateBackUsingHistory(): void;
+      handleProceedingToPreviousPage(reset?: boolean): void;
+      proceedToPreviousPage(url: string): void;
+    };
+    computed: {
+      canLeaveForm(): boolean;
+    };
+  };
+  export const PreventsModalAbandonment: {
+    data(): {
       formInteracted: boolean;
     };
-    namespace methods {
-      function trackFormInteraction(event: Event): void;
-      function allowLeavingModal(): void;
-      function preventLeavingModal(): void;
-      function updateModalStatus(): void;
-      function onUpdateFormStatus(): void;
-      function handleClose(): void;
-      function handlePreventModalAbandonmentOnClose(event: Event): void;
-      function handlePreventModalAbandonment(proceed: Function, revert: Function): Promise<void>;
-    }
-    namespace computed {
-      function canLeaveModal(): boolean;
-    }
-  }
-  export namespace DependentFormField {
-    export function data(): {
+    methods: {
+      trackFormInteraction(event: Event): void;
+      allowLeavingModal(): void;
+      preventLeavingModal(): void;
+      updateModalStatus(): void;
+      onUpdateFormStatus(): void;
+      handleClose(): void;
+      handlePreventModalAbandonmentOnClose(event: Event): void;
+      handlePreventModalAbandonment(proceed: Function, revert: Function): Promise<void>;
+    };
+    computed: {
+      canLeaveModal(): boolean;
+    };
+  };
+  export const DependentFormField: {
+    extends: typeof FormField;
+    data(): {
       dependentFieldDebouncer: any;
       canceller: any;
       watchedFields: {};
@@ -55,248 +56,248 @@ declare module 'laravel-nova' {
       pivot: boolean;
       editMode: string;
     };
-    export namespace methods {
-      function setInitialValue(): void;
-      function fillIfVisible(formData: FormData, attribute: string, value: any): void;
-      function syncField(): void;
-      function onSyncedField(): void;
-      function emitOnSyncedFieldValueChange(): void;
-      function syncedFieldValueHasNotChanged(): boolean;
-    }
-    export namespace computed {
-      function currentField(): object;
-      function currentlyIsVisible(): boolean;
-      function currentlyIsReadonly(): boolean;
-      function dependsOn(): string[];
-      function currentFieldValues(): {
+    methods: {
+      setInitialValue(): void;
+      fillIfVisible(formData: FormData, attribute: string, value: any): void;
+      syncField(): void;
+      onSyncedField(): void;
+      emitOnSyncedFieldValueChange(): void;
+      syncedFieldValueHasNotChanged(): boolean;
+    };
+    computed: {
+      currentField(): any;
+      currentlyIsVisible(): boolean;
+      currentlyIsReadonly(): boolean;
+      dependsOn(): string[];
+      currentFieldValues(): {
           [key: string]: any;
       };
-      function dependentFieldValues(): {
+      dependentFieldValues(): {
           [key: string]: any;
       };
-      function encodedDependentFieldValues(): string;
-      function syncFieldEndpoint(): string;
-    }
-  }
-  export namespace HandlesFormRequest {
-    function data(): {
+      encodedDependentFieldValues(): string;
+      syncFieldEndpoint(): string;
+    };
+  };
+  export const HandlesFormRequest: {
+    data(): {
       validationErrors: Errors;
     };
-    namespace methods {
-      function handleResponseError(error: HttpResponse): void;
-      function handleOnCreateResponseError(error: HttpResponse): void;
-      function handleOnUpdateResponseError(error: HttpResponse): void;
-      function resetErrors(): void;
-    }
-  }
-  export namespace HandlesUploads {
-    function data(): {
+    methods: {
+      handleResponseError(error: HttpResponse): void;
+      handleOnCreateResponseError(error: HttpResponse): void;
+      handleOnUpdateResponseError(error: HttpResponse): void;
+      resetErrors(): void;
+    };
+  };
+  export const HandlesUploads: {
+    data(): {
       isWorkingOnFileUploads: boolean;
       fileUploadsCount: number;
     };
-    namespace methods {
-      function handleFileUploadFinished(): void;
-      function handleFileUploadStarted(): void;
-      function cancelWorkingOnFileUploads(): void;
-    }
-  }
-  export namespace Localization {
-    namespace methods {
-      function __(key: string, replace: {
+    methods: {
+      handleFileUploadFinished(): void;
+      handleFileUploadStarted(): void;
+      cancelWorkingOnFileUploads(): void;
+    };
+  };
+  export const Localization: {
+    methods: {
+      __(key: string, replace?: {
         [key: string]: string;
       }): string;
-    }
-  }
-  export namespace MetricBehavior {
-    namespace methods {
-      function fetch(): void;
-      function handleFetchCallback(): () => void;
-    }
-    namespace computed {
-      function metricEndpoint(): string;
-      function metricPayload(): {
+    };
+  };
+  export const MetricBehavior: {
+    methods: {
+      fetch(): void;
+      handleFetchCallback(): () => void;
+    };
+    computed: {
+      metricEndpoint(): string;
+      metricPayload(): {
           [key: string]: any;
       };
-    }
-  }
-  export namespace FieldValue {
-    namespace methods {
-      function isEqualsToValue(value: any): boolean;
-    }
-    namespace computed {
-      function fieldAttribute(): string;
-      function fieldHasValue(): boolean;
-      function usesCustomizedDisplay(): boolean;
-      function fieldValue(): string | null;
-      function shouldDisplayAsHtml(): string | null;
-    }
-  }
-  export namespace FormEvents {
-    namespace methods {
-      function emitFieldValue(attribute: string, value: any): void;
-      function emitFieldValueChange(attribute: string, value: any): void;
-      function getFieldAttributeValueEventName(attribute: string): string;
-      function getFieldAttributeChangeEventName(attribute: string): string;
-    }
-    namespace computed {
-        function fieldAttribute(): string;
-        function hasFormUniqueId(): boolean;
-        function fieldAttributeValueEventName(): string;
-        function fieldAttributeChangeEventName(): string;
-    }
-  }
-  export namespace FormField {
-    export { FormEvents as extends };
-    export function data(): {
+    };
+  };
+  export const FieldValue: {
+    methods: {
+      isEqualsToValue(value: any): boolean;
+    };
+    computed: {
+      fieldAttribute(): string;
+      fieldHasValue(): boolean;
+      usesCustomizedDisplay(): boolean;
+      fieldValue(): string | null;
+      shouldDisplayAsHtml(): string | null;
+    };
+  };
+  export const FormEvents: {
+    methods: {
+      emitFieldValue(attribute: string, value: any): void;
+      emitFieldValueChange(attribute: string, value: any): void;
+      getFieldAttributeValueEventName(attribute: string): string;
+      getFieldAttributeChangeEventName(attribute: string): string;
+    };
+    computed: {
+        fieldAttribute(): string;
+        hasFormUniqueId(): boolean;
+        fieldAttributeValueEventName(): string;
+        fieldAttributeChangeEventName(): string;
+    };
+  };
+  export const FormField: {
+    extends: typeof FormEvents;
+    data(): {
       value: any;
     };
-    export namespace methods {
-      function setInitialValue(): void;
-      function fieldDefaultValue(): string;
-      function fill(formData: FormData): void;
-      function fillIfVisible(formData: FormData, attribute: string, value: any): void;
-      function handleChange(event: Event): void;
-      function beforeRemove(): void;
-      function listenToValueChanges(value: any): void;
-    }
-    export namespace computed {
-      function currentField(): object;
-      function placeholder(): string;
-      function isVisible(): boolean;
-      function isReadonly(): boolean;
-      function isActionRequest(): boolean;
-    }
-  }
-  export namespace HandlesFieldAttachments {
-    function data(): {
+    methods: {
+      setInitialValue(): void;
+      fieldDefaultValue(): string;
+      fill(formData: FormData): void;
+      fillIfVisible(formData: FormData, attribute: string, value: any): void;
+      handleChange(event: Event): void;
+      beforeRemove(): void;
+      listenToValueChanges(value: any): void;
+    };
+    computed: {
+      currentField(): any;
+      placeholder(): string;
+      isVisible(): boolean;
+      isReadonly(): boolean;
+      isActionRequest(): boolean;
+    };
+  };
+  export const HandlesFieldAttachments: {
+    data(): {
       draftId: string;
       files: any[];
       filesToRemove: any[];
   };
-  namespace methods {
-      function uploadAttachment(file: any, { onUploadProgress, onCompleted, onFailure }: {
+  methods: {
+      uploadAttachment(file: any, { onUploadProgress, onCompleted, onFailure }: {
           onUploadProgress?: Function;
           onCompleted?: Function;
           onFailure?: Function;
       }): void;
-      function flagFileForRemoval(url: string): void;
-      function unflagFileForRemoval(url: string): void;
-      function clearAttachments(): void;
-      function clearFilesMarkedForRemoval(): void;
-      function fillAttachmentDraftId(formData: FormData): void;
-    }
-  }
-  export namespace HandlesValidationErrors {
-    namespace computed {
-      function errorClasses(): string[];
-      function fieldAttribute(): string;
-      function validationKey(): string;
-      function hasError(): boolean;
-      function firstError(): string;
-      function nestedAttribute(): string | null;
-      function nestedValidationKey(): string | null;
-    }
-  }
-  export namespace HasCards {
-    namespace methods {
-      function fetchCards(): Promise<void>;
-    }
-    namespace computed {
-      function shouldShowCards(): boolean;
-      function hasDetailOnlyCards(): boolean;
-      function extraCardParams(): null;
-    }
-  }
-  export namespace HandlesPanelVisibility {
-    function data(): {
+      flagFileForRemoval(url: string): void;
+      unflagFileForRemoval(url: string): void;
+      clearAttachments(): void;
+      clearFilesMarkedForRemoval(): void;
+      fillAttachmentDraftId(formData: FormData): void;
+    };
+  };
+  export const HandlesValidationErrors: {
+    computed: {
+      errorClasses(): string[];
+      fieldAttribute(): string;
+      validationKey(): string;
+      hasError(): boolean;
+      firstError(): string;
+      nestedAttribute(): string | null;
+      nestedValidationKey(): string | null;
+    };
+  };
+  export const HasCards: {
+    methods: {
+      fetchCards(): Promise<void>;
+    };
+    computed: {
+      shouldShowCards(): boolean;
+      hasDetailOnlyCards(): boolean;
+      extraCardParams(): null;
+    };
+  };
+  export const HandlesPanelVisibility: {
+    data(): {
       visibleFieldsForPanel: {[key: string]: boolean};
     };
-    namespace methods {
-      function handleFieldShown(field: string): void;
-      function handleFieldHidden(field: string): void;
-    }
-    namespace computed {
-      function visibleFieldsCount(): number;
-    }
-  }
-  export namespace CopiesToClipboard {
-    namespace methods {
-      function copyValueToClipboard(value: string): void;
-    }
-  }
+    methods: {
+      handleFieldShown(field: string): void;
+      handleFieldHidden(field: string): void;
+    };
+    computed: {
+      visibleFieldsCount(): number;
+    };
+  };
+  export const CopiesToClipboard: {
+    methods: {
+      copyValueToClipboard(value: string): void;
+    };
+  };
 
-  export namespace BehavesAsPanel {
-    let emits: string[];
-    let props: string[];
-    namespace methods {
-      function actionExecuted(): void;
-    }
-  }
-  export namespace FieldSuggestions {
-    function data(): {
+  export const BehavesAsPanel: {
+    emits: string[];
+    props: string[];
+    methods: {
+      actionExecuted(): void;
+    };
+  };
+  export const FieldSuggestions: {
+    data(): {
       suggestionsUid: number;
     };
-    namespace computed {
-      function suggestionsId(): string;
-      function suggestions(): string[];
-      function suggestionsAttributes(): {[key: string]: any};
-    }
-  }
-  export namespace HandlesFieldAssistance {
-    let props: {[key: string]: any};
-    namespace methods {
-      function fetchAssistance(prompt: string, value: string | null, options?: {
+    computed: {
+      suggestionsId(): string;
+      suggestions(): string[];
+      suggestionsAttributes(): {[key: string]: any};
+    };
+  };
+  export const HandlesFieldAssistance: {
+    props: {[key: string]: any};
+    methods: {
+      fetchAssistance(prompt: string, value: string | null, options?: {
         onDelta?: (suggestion: string) => void;
         signal?: AbortSignal;
       }): Promise<string>;
-    }
-    namespace computed {
-      function assistant(): Function | null;
-    }
-  }
-  export namespace HandlesFieldPreviews {
-    let props: {[key: string]: any};
-    namespace methods {
-      function fetchPreviewContent(value: any): Promise<any>;
-    }
-  }
-  export namespace InteractsWithDates {
-    namespace computed {
-      function userTimezone(): string;
-      function usesTwelveHourTime(): boolean;
-    }
-  }
-  export namespace InteractsWithResourceInformation {
-    namespace computed {
-      function resourceInformation(): object | null;
-      function viaResourceInformation(): object | null;
-      function authorizedToCreate(): boolean;
-    }
-  }
-  export namespace PerformsSearches {
-    function data(): {
+    };
+    computed: {
+      assistant(): Function | null;
+    };
+  };
+  export const HandlesFieldPreviews: {
+    props: {[key: string]: any};
+    methods: {
+      fetchPreviewContent(value: any): Promise<any>;
+    };
+  };
+  export const InteractsWithDates: {
+    computed: {
+      userTimezone(): string;
+      usesTwelveHourTime(): boolean;
+    };
+  };
+  export const InteractsWithResourceInformation: {
+    computed: {
+      resourceInformation(): any;
+      viaResourceInformation(): any;
+      authorizedToCreate(): boolean;
+    };
+  };
+  export const PerformsSearches: {
+    data(): {
       search: string;
       selectedResourceId: any;
       availableResources: any[];
     };
-    namespace methods {
-      function selectResource(resource: object | null): void;
-      function handleSearchCleared(): void;
-      function clearSelection(): void;
-      function performSearch(search: string): void;
-      function searchDebouncer(callback: () => void): void;
-    }
-  }
-  export namespace TogglesTrashed {
-    function data(): {
+    methods: {
+      selectResource(resource: object | null): void;
+      handleSearchCleared(): void;
+      clearSelection(): void;
+      performSearch(search: string): void;
+      searchDebouncer(callback: () => void): void;
+    };
+  };
+  export const TogglesTrashed: {
+    data(): {
       withTrashed: boolean;
     };
-    namespace methods {
-      function toggleWithTrashed(): void;
-      function enableWithTrashed(): void;
-      function disableWithTrashed(): void;
-    }
-  }
+    methods: {
+      toggleWithTrashed(): void;
+      enableWithTrashed(): void;
+      disableWithTrashed(): void;
+    };
+  };
 
   export function mapProps(attributes: Array<string>): {[key: string]: any};
   export function useCopyValueToClipboard(): {copyValueToClipboard: (value: string) => void};

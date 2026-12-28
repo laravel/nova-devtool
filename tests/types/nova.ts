@@ -1,0 +1,35 @@
+import type { HttpResponse, Nova as NovaApp, PaletteContext } from 'laravel-nova-devtool'
+
+declare const Nova: NovaApp
+
+// Without a config, `Nova.request()` is the client. With one, it's the request.
+const listed: Promise<HttpResponse> = Nova.request().get('/users', { params: { search: 'Taylor' } })
+const stored: Promise<HttpResponse> = Nova.request().post('/users', { name: 'Taylor' }, { timeout: 100 })
+const requested: Promise<HttpResponse> = Nova.request({ method: 'get', url: '/users' })
+const called: Promise<HttpResponse> = Nova.request()('/users')
+
+Nova.request().interceptors.response.use((response: HttpResponse) => response)
+
+// @ts-expect-error
+Nova.request().fetch('/users')
+
+const url: string = Nova.url('/resources/users')
+const urlWithQuery: string = Nova.url('/resources/users', { page: 2 })
+
+Nova.addShortcut('ctrl+k', event => event.preventDefault())
+Nova.addShortcut(['ctrl+k', 'command+k'], (event, combo) => combo.toUpperCase())
+Nova.disableShortcut(['ctrl+k', 'command+k'])
+
+const unregister: () => void = Nova.paletteCommand({
+  key: 'acme:sync',
+  label: 'Sync',
+  when: ({ component, resourceName }) => component === 'Nova.Detail' && resourceName === 'invoices',
+  run: async ({ resourceId, selectedResources }: PaletteContext) => [resourceId, selectedResources.length],
+})
+
+Nova.paletteCommands([{ key: 'acme:docs', label: 'Docs', url: ({ lens }) => lens && `/docs/${lens}` }])
+
+// @ts-expect-error
+Nova.paletteCommand({ key: 'acme:unnamed' })
+
+export { called, listed, requested, stored, unregister, url, urlWithQuery }

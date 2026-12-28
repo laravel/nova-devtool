@@ -5,6 +5,8 @@
  * @typedef {import('./bootstrap/http').HttpInstance} HttpInstance
  * @typedef {import('./bootstrap/http').HttpRequestConfig} HttpRequestConfig
  * @typedef {import('./bootstrap/http').HttpResponse} HttpResponse
+ * @typedef {import('./util/paletteCommands').PaletteCommand} PaletteCommand
+ * @typedef {import('./util/paletteCommands').PaletteContext} PaletteContext
  * @typedef {Object<string, any>} AppConfig
  * @typedef {import('./util/FormValidation').Form} Form
  * @typedef {(app: VueApp, store?: object) => void} BootingCallback
@@ -153,18 +155,25 @@ export default class Nova {
      * handle certain response codes. It runs on Inertia's HTTP client and
      * offers the commonly used parts of axios' API.
      *
-     * @param {HttpRequestConfig|null} [options=null]
-     * @returns {HttpInstance|Promise<HttpResponse>}
+     * @overload
+     * @param {null} [options]
+     * @returns {HttpInstance}
      */
-    request(options?: HttpRequestConfig | null): HttpInstance | Promise<HttpResponse>;
+    request(options?: null): HttpInstance;
+    /**
+     * @overload
+     * @param {HttpRequestConfig} options
+     * @returns {Promise<HttpResponse>}
+     */
+    request(options: HttpRequestConfig): Promise<HttpResponse>;
     /**
      * Get the URL from base Nova prefix.
      *
      * @param {string} path
-     * @param {any} parameters
+     * @param {any} [parameters]
      * @returns {string}
      */
-    url(path: string, parameters: any): string;
+    url(path: string, parameters?: any): string;
     /**
      * @returns {boolean}
      */
@@ -208,50 +217,32 @@ export default class Nova {
     /**
      * Register a keyboard shortcut.
      *
-     * @param {string} keys
-     * @param {Function} callback
+     * @param {string|string[]} keys
+     * @param {(event: KeyboardEvent, combo: string) => any} callback
      */
-    addShortcut(keys: string, callback: Function): void;
+    addShortcut(keys: string | string[], callback: (event: KeyboardEvent, combo: string) => any): void;
     /**
      * Unbind a keyboard shortcut.
      *
-     * @param {string} keys
+     * @param {string|string[]} keys
      */
-    disableShortcut(keys: string): void;
+    disableShortcut(keys: string | string[]): void;
     /**
      * Register a command for the search palette's `/` menu. Returns a function
      * that unregisters it. Registering an existing key replaces that command.
      *
-     * @param {{
-     *   key: string,
-     *   label: string,
-     *   keywords?: string[],
-     *   group?: string,
-     *   icon?: string,
-     *   when?: (context: object) => boolean,
-     *   url?: string | ((context: object) => string),
-     *   run?: (context: object) => any,
-     * }} command
+     * @param {PaletteCommand} command
      * @returns {() => void}
      */
-    paletteCommand(command: {
-        key: string;
-        label: string;
-        keywords?: string[];
-        group?: string;
-        icon?: string;
-        when?: (context: object) => boolean;
-        url?: string | ((context: object) => string);
-        run?: (context: object) => any;
-    }): () => void;
+    paletteCommand(command: PaletteCommand): () => void;
     /**
      * Register several commands for the search palette's `/` menu. Returns a
      * function that unregisters them.
      *
-     * @param {Array<object>} commands
+     * @param {PaletteCommand[]} commands
      * @returns {() => void}
      */
-    paletteCommands(commands: Array<object>): () => void;
+    paletteCommands(commands: PaletteCommand[]): () => void;
     /**
      * Pause all keyboard shortcuts.
      */
@@ -459,6 +450,8 @@ export type DefineComponent = import("vue").DefineComponent;
 export type HttpInstance = import("./bootstrap/http").HttpInstance;
 export type HttpRequestConfig = import("./bootstrap/http").HttpRequestConfig;
 export type HttpResponse = import("./bootstrap/http").HttpResponse;
+export type PaletteCommand = import("./util/paletteCommands").PaletteCommand;
+export type PaletteContext = import("./util/paletteCommands").PaletteContext;
 export type AppConfig = {
     [x: string]: any;
 };

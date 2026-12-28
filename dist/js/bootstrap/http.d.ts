@@ -17,15 +17,9 @@ export function cancelSignal(callback: (cancel: () => void) => void): AbortSigna
  * Create an HTTP client instance: Nova's own handling of expired sessions,
  * CSRF tokens and server errors is registered first.
  *
- * @returns {Function & { get: Function, post: Function, request: Function, interceptors: object, defaults: object }}
+ * @returns {HttpInstance}
  */
-export function createHttp(): Function & {
-    get: Function;
-    post: Function;
-    request: Function;
-    interceptors: object;
-    defaults: object;
-};
+export function createHttp(): HttpInstance;
 /**
  * Add the params to the URL's query string, the way axios serializes them:
  * `null` and `undefined` are left out, arrays use `key[]`, and nested objects
@@ -82,4 +76,51 @@ export type HttpResponse = {
     headers: Record<string, string>;
     config: HttpRequestConfig;
 };
-export type HttpInstance = ReturnType<typeof createHttp>;
+export type HttpMethod = (url: string, config?: HttpRequestConfig) => Promise<HttpResponse>;
+export type HttpMethodWithData = (url: string, data?: any, config?: HttpRequestConfig) => Promise<HttpResponse>;
+export type HttpInstance = {
+    (config: HttpRequestConfig): Promise<HttpResponse>;
+    (url: string, config?: HttpRequestConfig): Promise<HttpResponse>;
+    request: (config: HttpRequestConfig) => Promise<HttpResponse>;
+    get: HttpMethod;
+    delete: HttpMethod;
+    head: HttpMethod;
+    options: HttpMethod;
+    post: HttpMethodWithData;
+    put: HttpMethodWithData;
+    patch: HttpMethodWithData;
+    getUri: (config?: HttpRequestConfig) => string;
+    defaults: {
+        baseURL?: string;
+        headers: Record<string, any>;
+    };
+    interceptors: {
+        request: InterceptorManager;
+        response: InterceptorManager;
+    };
+};
+/**
+ * Interceptors, registered with `use()` like axios'.
+ */
+declare class InterceptorManager {
+    handlers: any[];
+    /**
+     * @param {Function} [fulfilled]
+     * @param {Function} [rejected]
+     * @returns {number}
+     */
+    use(fulfilled?: Function, rejected?: Function): number;
+    /**
+     * @param {number} id
+     */
+    eject(id: number): void;
+    clear(): void;
+    /**
+     * @param {(handler: { fulfilled?: Function, rejected?: Function }) => void} callback
+     */
+    forEach(callback: (handler: {
+        fulfilled?: Function;
+        rejected?: Function;
+    }) => void): void;
+}
+export {};
