@@ -1,7 +1,7 @@
 declare namespace _default {
     let emits: string[];
     function data(): {
-        visibleFieldsForPanel: {};
+        visibleFieldsForPanel: any;
     };
     function created(): void;
     namespace methods {
@@ -22,4 +22,3 @@ declare namespace _default {
     }
 }
 export default _default;
-//# sourceMappingURL=HandlesPanelVisibility.d.ts.map

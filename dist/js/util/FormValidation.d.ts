@@ -1,8 +1,8 @@
 /**
- * @typedef {import('axios').AxiosInstance} AxiosInstance
- * @typedef {import('axios').AxiosResponse} AxiosResponse
+ * @typedef {import('../bootstrap/http').HttpInstance} HttpInstance
+ * @typedef {import('../bootstrap/http').HttpResponse} HttpResponse
  * @typedef {{[key: string]: any}} FormPayloads
- * @typedef {{http?: AxiosInstance, resetOnSuccess?: boolean, onSuccess?: Function, onFail?: Function}} FormOptions
+ * @typedef {{http?: HttpInstance, resetOnSuccess?: boolean, onSuccess?: Function, onFail?: Function}} FormOptions
  */
 export class Form {
     static create(data?: {}): Form;
@@ -39,14 +39,14 @@ export class Form {
     /**
      * Handle a failed form submission.
      *
-     * @param {AxiosResponse} error
+     * @param {HttpResponse} error
      */
-    onFail(error: AxiosResponse): void;
+    onFail(error: HttpResponse): void;
     /**
      * @protected
-     * @type {AxiosInstance}
+     * @type {HttpInstance}
      */
-    protected __http: AxiosInstance;
+    protected __http: HttpInstance;
     /**
      * Fetch all relevant data for the form.
      *
@@ -204,13 +204,13 @@ export class Errors {
      */
     clear(field: string | null): void;
 }
-export type AxiosInstance = import("axios").AxiosInstance;
-export type AxiosResponse = import("axios").AxiosResponse;
+export type HttpInstance = import("../bootstrap/http").HttpInstance;
+export type HttpResponse = import("../bootstrap/http").HttpResponse;
 export type FormPayloads = {
     [key: string]: any;
 };
 export type FormOptions = {
-    http?: AxiosInstance;
+    http?: HttpInstance;
     resetOnSuccess?: boolean;
     onSuccess?: Function;
     onFail?: Function;
@@ -218,4 +218,3 @@ export type FormOptions = {
 export type ErrorCollection = {
     [key: string]: string[];
 };
-//# sourceMappingURL=FormValidation.d.ts.map
