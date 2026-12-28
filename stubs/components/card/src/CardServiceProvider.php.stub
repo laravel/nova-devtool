@@ -2,7 +2,6 @@
 
 namespace {{ namespace }};
 
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Nova\Events\ServingNova;
 use Laravel\Nova\Nova;
@@ -32,8 +31,8 @@ class CardServiceProvider extends ServiceProvider
             return;
         }
 
-        Route::middleware(['nova'])
-            ->prefix('nova-vendor/{{ component }}')
+        Nova::router()
+            ->api('{{ component }}')
             ->group(__DIR__.'/../routes/api.php');
     }
 

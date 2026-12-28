@@ -2,12 +2,12 @@
 
 ## Installation
 
-Nova Devtool 2.x requires PHP 8.2+, Laravel 12 or 13, Laravel Nova 5.13+ or 6, and Node.js 22.12+ (or [Bun](https://bun.sh) compatible with it) to compile component assets. The `nova:devtool` commands installing NPM packages (`setup`, `install` and `migrate-to-vite`) and the `component:*` commands refuse to run using an older Node.js.
+Nova Devtool 2.x requires PHP 8.2+, Laravel 12 or 13, Laravel Nova 6, and Node.js 22.12+ (or [Bun](https://bun.sh) compatible with it) to compile component assets. The `nova:devtool` commands installing NPM packages (`setup`, `install` and `migrate-to-vite`) and the `component:*` commands refuse to run using an older Node.js.
 
 You can install the Nova tool via Composer:
 
 ```shell
-composer require --dev laravel/nova-devtool
+composer require --dev laravel/nova-devtool:^2.0
 ```
 
 Once installed, add the NPM package (`laravel-nova-devtool`) shipped with the Composer package to NPM's `package.json`, using the package for the bundler that compiles your component (see [Compiling Assets](#compiling-assets)):
@@ -116,7 +116,7 @@ Nova.booting((app, store) => {
 })
 ```
 
-It reads and updates Nova's Pinia stores, so filters, the current user and notifications stay in sync with Nova. Vuex's map helpers and `registerModule()` work too, but Vuex plugins (`subscribe()` and `subscribeAction()`) don't. It does nothing on Nova 5, which has its own Vuex store. Components importing Vuex's helpers should have `vuex` in their own `package.json`.
+It reads and updates Nova's Pinia stores, so filters, the current user and notifications stay in sync with Nova. Vuex's map helpers and `registerModule()` work too, but Vuex plugins (`subscribe()` and `subscribeAction()`) don't. It does nothing on Nova 5, which has its own Vuex store, so the compiled component works on both. Components importing Vuex's helpers should have `vuex` in their own `package.json`.
 
 The compatibility store is only available with the `mix` package. Before migrating a component to Vite, replace it with Nova's stores:
 
@@ -134,7 +134,7 @@ The compatibility store is only available with the `mix` package. Before migrati
 Nova Devtool can create a new Nova component as a standalone Composer package, without a Laravel application, using [cpx](https://cpx.dev):
 
 ```shell
-cpx laravel/nova-devtool component:tool acme/price-tracker
+cpx laravel/nova-devtool:^2.0 component:tool acme/price-tracker
 ```
 
 The following commands are available, each expecting the component's Composer package name (`vendor/name`):
@@ -149,12 +149,12 @@ The following commands are available, each expecting the component's Composer pa
 | `component:asset`          | An asset        |
 | `component:plugin`         | A plugin        |
 
-A plugin requires Laravel Nova 6: it extends `Laravel\Nova\Plugin`, registers its page and API routes in its `routes()` method, and its scripts and styles in its `serving()` method. Its service provider adds it to Nova with `Nova::uses()`. Plugins are always compiled using Vite.
+A plugin extends `Laravel\Nova\Plugin`, registers its page and API routes in its `routes()` method, and its scripts and styles in its `serving()` method. Its service provider adds it to Nova with `Nova::uses()`. Plugins are always compiled using Vite.
 
 The component is created in a directory named after it in the current directory, unless you pass the `--path` option. Its PHP namespace defaults to its vendor and name (e.g. `Acme\PriceTracker`), unless you pass the `--namespace` option:
 
 ```shell
-cpx laravel/nova-devtool component:field acme/color-picker --path=packages/color-picker --namespace="Acme\\Nova\\ColorPicker"
+cpx laravel/nova-devtool:^2.0 component:field acme/color-picker --path=packages/color-picker --namespace="Acme\\Nova\\ColorPicker"
 ```
 
 The component's class is named after it (e.g. `PriceTracker`). When that name is also used by a class the component imports, such as `Card` for the `acme/card` card, the import is aliased (`use Laravel\Nova\Card as NovaCard;`). Names giving a class name PHP doesn't allow (e.g. `acme/list` or `acme/3d-viewer`) are refused.
@@ -233,7 +233,7 @@ php vendor/bin/testbench nova:devtool migrate-to-vite
 Or, without Testbench, by running [cpx](https://cpx.dev) in the component's directory, once Nova Devtool 2.x is installed in the component (`composer require --dev laravel/nova-devtool:^2.0`):
 
 ```shell
-cpx laravel/nova-devtool migrate-to-vite
+cpx laravel/nova-devtool:^2.0 migrate-to-vite
 ```
 
 The command:
@@ -261,7 +261,15 @@ php vendor/bin/testbench boost:install
 
 ## Upgrading to 2.x
 
-Nova Devtool 2.x requires Laravel 12 or 13 and Laravel Nova 5.13+. Applications on Laravel 10 or 11 should stay on Nova Devtool 1.x.
+Nova Devtool 2.x requires Laravel Nova 6. Which version to use depends on your Laravel Nova version:
+
+| Nova Devtool | Laravel Nova | Laravel |
+| --- | --- | --- |
+| 2.x | 6 | 12 or 13 |
+| 1.12+ | 5.12.3+ | 12 or 13 |
+| 1.11 and earlier | 5 | 10+ |
+
+Components compiled using 2.x read `@inertiajs/vue3` from Nova, which only Nova 6 provides. Components using Vuex should move to Nova's Pinia stores, or import the [compatibility store](#vuex).
 
 Nova Devtool 2.x no longer installs Laravel Mix from its root package. Components compiled using Laravel Mix should install the `mix` package as `laravel-nova-devtool` instead, which installs Laravel Mix and everything it needs:
 

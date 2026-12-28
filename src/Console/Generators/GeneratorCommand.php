@@ -102,7 +102,7 @@ abstract class GeneratorCommand extends Command
      */
     protected function novaVersionConstraint(): string
     {
-        return '^5.13';
+        return '^6.0';
     }
 
     /**

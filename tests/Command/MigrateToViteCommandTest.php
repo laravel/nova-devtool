@@ -188,7 +188,7 @@ class MigrateToViteCommandTest extends TestCase
         // An anonymous class doesn't inherit the `#[AsCommand]` attribute, so it's named explicitly.
         $command = new class extends MigrateToViteCommand
         {
-            public function executeCommand(array|string $command, string $path): void
+            public function executeCommand(array|string $command, string $path, array $env = []): void
             {
                 array_push(MigrateToViteCommandTest::$executedCommands, ...(array) $command);
             }

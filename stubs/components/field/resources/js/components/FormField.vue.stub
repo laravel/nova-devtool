@@ -7,7 +7,8 @@
   >
     <template #field>
       <input
-        :id="field.attribute"
+        :id="field.uniqueKey"
+        :dusk="field.attribute"
         type="text"
         class="w-full form-control form-input form-control-bordered"
         :class="errorClasses"

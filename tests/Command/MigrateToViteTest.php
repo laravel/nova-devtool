@@ -26,7 +26,7 @@ class MigrateToViteTest extends CommandTestCase
         $this->afterApplicationCreated(function () {
             $this->app->bind(DevToolCommand::class, static fn () => new class extends DevToolCommand
             {
-                public function executeCommand(array|string $command, string $path): void
+                public function executeCommand(array|string $command, string $path, array $env = []): void
                 {
                     array_push(MigrateToViteTest::$executedCommands, ...(array) $command);
                 }

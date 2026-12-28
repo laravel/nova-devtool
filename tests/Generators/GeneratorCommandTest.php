@@ -9,6 +9,7 @@ use Laravel\Prompts\Key;
 use Laravel\Prompts\Prompt;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Exception\InvalidOptionException;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -157,7 +158,8 @@ class GeneratorCommandTest extends TestCase
         $this->assertStringStartsWith('Acme\\PriceTracker\\', $composer['extra']['laravel']['providers'][0]);
         $this->assertFileExists(join_paths($path, 'src', class_basename($composer['extra']['laravel']['providers'][0]).'.php'));
         $this->assertArrayHasKey('laravel/nova-devtool', $composer['require-dev']);
-        $this->assertSame($type === 'plugin' ? '^6.0' : '^5.13', $composer['require-dev']['laravel/nova']);
+        $this->assertSame('^2.0', $composer['require-dev']['laravel/nova-devtool']);
+        $this->assertSame('^6.0', $composer['require-dev']['laravel/nova']);
 
         $package = json_decode(file_get_contents(join_paths($path, 'package.json')), true);
 
@@ -176,6 +178,25 @@ class GeneratorCommandTest extends TestCase
         $this->assertStringContainsString('/dist/hot', file_get_contents(join_paths($path, '.gitignore')));
 
         $this->assertValidPhp($path);
+    }
+
+    #[Test]
+    #[TestWith(['card', 'src/CardServiceProvider.php'])]
+    #[TestWith(['resource-tool', 'src/ToolServiceProvider.php'])]
+    #[TestWith(['plugin', 'src/PriceTracker.php'])]
+    #[TestWith(['tool', 'src/ToolServiceProvider.php', "\n            ->middleware(Authorize::class)"])]
+    public function it_registers_the_api_routes_with_the_router_of_nova(string $type, string $registersRoutes, string $middleware = '')
+    {
+        $tester = $this->command("component:{$type}");
+
+        $tester->execute(['name' => 'acme/price-tracker'], ['interactive' => false]);
+
+        $tester->assertCommandIsSuccessful();
+
+        $this->assertStringContainsString(
+            "Nova::router()\n            ->api('price-tracker'){$middleware}\n            ->group(__DIR__.'/../routes/api.php');",
+            file_get_contents(join_paths($this->workingPath, 'price-tracker', $registersRoutes))
+        );
     }
 
     /**
@@ -300,6 +321,22 @@ class GeneratorCommandTest extends TestCase
 
         $this->assertStringContainsString('namespace AcmeInc\\SalesChart;', file_get_contents(join_paths($path, 'src', 'SalesChart.php')));
         $this->assertValidPhp($path);
+    }
+
+    #[Test]
+    public function it_generates_a_field_with_the_methods_nova_requires()
+    {
+        $tester = $this->command('component:field');
+
+        $tester->execute(['name' => 'acme/price-tracker'], ['interactive' => false]);
+
+        $tester->assertCommandIsSuccessful();
+
+        $field = file_get_contents(join_paths($this->workingPath, 'price-tracker', 'src', 'PriceTracker.php'));
+
+        $this->assertStringContainsString("protected function componentName(): string\n    {\n        return 'price-tracker';", $field);
+        $this->assertStringContainsString("public function schemaType(): string\n    {\n        return 'custom';", $field);
+        $this->assertStringNotContainsString('$component', $field);
     }
 
     #[Test]
