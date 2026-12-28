@@ -33,7 +33,7 @@ class ToolServiceProvider extends ServiceProvider
         }
 
         Nova::router()
-            ->inertia('{{ component }}')
+            ->frontend('{{ component }}')
             ->middleware(Authorize::class)
             ->group(__DIR__.'/../routes/inertia.php');
 
