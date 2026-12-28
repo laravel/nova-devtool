@@ -8,15 +8,13 @@ declare namespace _default {
         }
     }
     export function data(): {
-        dependentFieldDebouncer: any;
-        canceller: any;
+        syncRequestId: number;
         watchedFields: {};
         watchedEvents: {};
         syncedField: any;
         pivot: boolean;
         editMode: string;
     };
-    export function created(): void;
     export function mounted(): void;
     export function beforeUnmount(): void;
     export namespace methods {
@@ -29,7 +27,17 @@ declare namespace _default {
          * @param {any} value
          */
         function fillIfVisible(formData: FormData, attribute: string, value: any): void;
+        /**
+         * Queue a sync of the field with the current form values. Fields of the
+         * same form that sync at the same time share a single request.
+         */
         function syncField(): void;
+        /**
+         * Apply the synced field from the server.
+         *
+         * @param {object} field
+         */
+        function applySyncedField(field: object): void;
         function revertSyncedFieldToPreviousValue(field: any): void;
         function onSyncedField(): void;
         function emitOnSyncedFieldValueChange(): void;
