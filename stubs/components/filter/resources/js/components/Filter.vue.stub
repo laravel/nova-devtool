@@ -4,8 +4,7 @@
 
     <template #filter>
       <SelectControl
-        :selected="value"
-        @update:selected="value = $event"
+        v-model="value"
         :options="filter.options"
         size="sm"
         label="label"
