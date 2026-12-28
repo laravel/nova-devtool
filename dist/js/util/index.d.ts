@@ -1,6 +1,22 @@
+export { default as boxHasHeight } from "./boxHasHeight";
+export { default as chartTicks } from "./chartTicks";
+export { default as dataGet } from "./dataGet";
+export { escapeUnicode } from "./escapeUnicode";
 export { default as filled } from "./filled";
 export { default as hourCycle } from "./hourCycle";
 export { default as increaseOrDecrease } from "./increaseOrDecrease";
+export { lazyPage } from "./lazyPage";
 export { default as minimum } from "./minimum";
+export { default as parseEventStream } from "./parseEventStream";
+export { default as pollWhileVisible } from "./pollWhileVisible";
+export { default as prefetchLink } from "./prefetch";
+export { renderSlotFragments } from "./renderSlotFragments";
 export { default as singularOrPlural } from "./singularOrPlural";
-//# sourceMappingURL=index.d.ts.map
+export { default as spanClass } from "./spanClass";
+export { default as tap } from "./tap";
+export { mediaKind, parseContentDisposition } from "./contentDisposition";
+export { formatDate, formatDateTime } from "./formatDate";
+export { opensInNewTab, withQuery } from "./newTab";
+export { isMac, modifierKeyLabel } from "./platform";
+export { cancelled, default as reloadPageProp } from "./reloadPageProp";
+export { hasPageProp, default as waitForPageProp } from "./waitForPageProp";

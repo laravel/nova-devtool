@@ -1,21 +1,11 @@
-declare const _default: import("vue").DefineComponent<import("vue").ExtractPropTypes<{
-    name: {
-        default: string;
-    };
-    type: {
-        default: string;
-    };
-}>, (_ctx: any, _cache: any) => import("vue").VNode<import("vue").RendererNode, import("vue").RendererElement, {
-    [key: string]: any;
-}>, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {}, string, import("vue").PublicProps, Readonly<import("vue").ExtractPropTypes<{
-    name: {
-        default: string;
-    };
-    type: {
-        default: string;
-    };
-}>> & Readonly<{}>, {
-    type: string;
+import type { IconType } from './types';
+type IconProps = {
+    name?: string;
+    type?: IconType;
+};
+declare const __VLS_export: import("vue").DefineComponent<IconProps, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {}, string, import("vue").PublicProps, Readonly<IconProps> & Readonly<{}>, {
+    type: IconType;
     name: string;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, true, {}, any>;
+declare const _default: typeof __VLS_export;
 export default _default;

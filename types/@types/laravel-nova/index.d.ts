@@ -1,44 +1,48 @@
 declare module 'laravel-nova' {
-  export type AxiosResponse = import("axios").AxiosResponse;
+  export type HttpResponse = import("laravel-nova-devtool").HttpResponse;
   import type { Errors as FormErrors } from 'laravel-nova-devtool'
 
   export class Errors extends FormErrors {}
 
   export namespace PreventsFormAbandonment {
     function data(): {
-      removeOnNavigationChangesEvent: any;
-      removeOnBeforeUnloadEvent: any;
+      formInteracted: boolean;
       navigateBackUsingHistory: boolean;
+      formAbandonmentId: string;
     };
     namespace methods {
+      function trackFormInteraction(event: Event): void;
+      function allowLeavingForm(): void;
+      function preventLeavingForm(): void;
       function updateFormStatus(): void;
+      function onUpdateFormStatus(): void;
+      /** @deprecated Nova 6 no longer goes back through the browser's history. */
       function enableNavigateBackUsingHistory(): void;
+      /** @deprecated Nova 6 no longer goes back through the browser's history. */
       function disableNavigateBackUsingHistory(): void;
-      function handlePreventFormAbandonment(proceed: Function, revert: Function): void;
-      function handlePreventFormAbandonmentOnInertia(event: Event): void;
-      function handlePreventFormAbandonmentOnPopState(event: any): void;
       function handleProceedingToPreviousPage(reset?: boolean): void;
-      function handleProceedingToNextPage(): void;
       function proceedToPreviousPage(url: string): void;
-      let allowLeavingForm: import("vuex").MutationMethod;
-      let preventLeavingForm: import("vuex").MutationMethod;
-      let triggerPushState: import("vuex").MutationMethod;
-      let resetPushState: import("vuex").MutationMethod;
     }
     namespace computed {
-      let canLeaveForm: import("vuex").Computed;
-      let canLeaveFormToPreviousPage: import("vuex").Computed;
+      function canLeaveForm(): boolean;
     }
   }
   export namespace PreventsModalAbandonment {
+    function data(): {
+      formInteracted: boolean;
+    };
     namespace methods {
+      function trackFormInteraction(event: Event): void;
+      function allowLeavingModal(): void;
+      function preventLeavingModal(): void;
       function updateModalStatus(): void;
-      function handlePreventModalAbandonment(proceed: Function, revert: Function): void;
-      let allowLeavingModal: import("vuex").MutationMethod;
-      let preventLeavingModal: import("vuex").MutationMethod;
+      function onUpdateFormStatus(): void;
+      function handleClose(): void;
+      function handlePreventModalAbandonmentOnClose(event: Event): void;
+      function handlePreventModalAbandonment(proceed: Function, revert: Function): Promise<void>;
     }
     namespace computed {
-      let canLeaveModal: import("vuex").Computed;
+      function canLeaveModal(): boolean;
     }
   }
   export namespace DependentFormField {
@@ -79,9 +83,9 @@ declare module 'laravel-nova' {
       validationErrors: Errors;
     };
     namespace methods {
-      function handleResponseError(error: AxiosResponse): void;
-      function handleOnCreateResponseError(error: AxiosResponse): void;
-      function handleOnUpdateResponseError(error: AxiosResponse): void;
+      function handleResponseError(error: HttpResponse): void;
+      function handleOnCreateResponseError(error: HttpResponse): void;
+      function handleOnUpdateResponseError(error: HttpResponse): void;
       function resetErrors(): void;
     }
   }

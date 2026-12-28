@@ -1,68 +1,44 @@
-declare const _default: import("vue").DefineComponent<import("vue").ExtractPropTypes<{
-    as: {
-        default: string;
+import type { ButtonPadding, ButtonSize, ButtonState, ButtonVariant, IconName } from './types';
+type ButtonProps = {
+    as?: 'button' | 'div' | 'span';
+    /**
+     * Give the button's styles to the slot's only element, such as a link. The label, icons and loader don't render.
+     */
+    asChild?: boolean;
+    size?: ButtonSize;
+    label?: string | number;
+    variant?: ButtonVariant;
+    state?: ButtonState;
+    padding?: ButtonPadding;
+    loading?: boolean;
+    disabled?: boolean;
+    icon?: IconName;
+    leadingIcon?: IconName;
+    trailingIcon?: IconName;
+};
+declare const __VLS_template: () => {
+    __VLS_Slots: {
+        default?: (props: {}) => any;
+    } & {
+        default?: (props: {}) => any;
     };
-    size: {
-        default: string;
-    };
-    label: {};
-    variant: {
-        default: string;
-    };
-    state: {
-        default: string;
-    };
-    padding: {
-        default: string;
-    };
-    loading: {
-        type: BooleanConstructor;
-        default: boolean;
-    };
-    disabled: {
-        type: BooleanConstructor;
-        default: boolean;
-    };
-    icon: {};
-    leadingIcon: {};
-    trailingIcon: {};
-}>, (_ctx: any, _cache: any) => import("vue").VNode<import("vue").RendererNode, import("vue").RendererElement, {
-    [key: string]: any;
-}>, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {}, string, import("vue").PublicProps, Readonly<import("vue").ExtractPropTypes<{
-    as: {
-        default: string;
-    };
-    size: {
-        default: string;
-    };
-    label: {};
-    variant: {
-        default: string;
-    };
-    state: {
-        default: string;
-    };
-    padding: {
-        default: string;
-    };
-    loading: {
-        type: BooleanConstructor;
-        default: boolean;
-    };
-    disabled: {
-        type: BooleanConstructor;
-        default: boolean;
-    };
-    icon: {};
-    leadingIcon: {};
-    trailingIcon: {};
-}>> & Readonly<{}>, {
-    variant: string;
-    size: string;
-    as: string;
-    state: string;
-    padding: string;
+};
+type __VLS_Slots = ReturnType<typeof __VLS_template>['__VLS_Slots'];
+declare const __VLS_base: import("vue").DefineComponent<ButtonProps, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {}, string, import("vue").PublicProps, Readonly<ButtonProps> & Readonly<{}>, {
+    size: ButtonSize;
     loading: boolean;
     disabled: boolean;
+    asChild: boolean;
+    as: "button" | "div" | "span";
+    state: ButtonState;
+    variant: ButtonVariant;
+    padding: ButtonPadding;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, true, {}, any>;
+declare const __VLS_export: __VLS_WithSlots<typeof __VLS_base, __VLS_Slots>;
+declare const _default: typeof __VLS_export;
 export default _default;
+type __VLS_WithSlots<T, S> = T & {
+    new (): {
+        $slots: S;
+    };
+};

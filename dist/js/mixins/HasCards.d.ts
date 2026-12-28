@@ -5,6 +5,12 @@ declare namespace _default {
             let _default: boolean;
             export { _default as default };
         }
+        namespace cardsProp {
+            let type_1: StringConstructor;
+            export { type_1 as type };
+            let _default_1: any;
+            export { _default_1 as default };
+        }
     }
     function data(): {
         cards: any[];
@@ -41,4 +47,3 @@ declare namespace _default {
     }
 }
 export default _default;
-//# sourceMappingURL=HasCards.d.ts.map

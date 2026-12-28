@@ -2,10 +2,13 @@
 
 namespace {{ namespace }};
 
+use DateInterval;
 use DateTimeInterface;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Laravel\Nova\Metrics\Partition;
 use Laravel\Nova\Metrics\PartitionResult;
+
+use function Illuminate\Support\minutes;
 
 class {{ class }} extends Partition
 {
@@ -22,9 +25,9 @@ class {{ class }} extends Partition
     /**
      * Determine the amount of time the results of the metric should be cached.
      */
-    public function cacheFor(): DateTimeInterface|null
+    public function cacheFor(): DateInterval|DateTimeInterface|null
     {
-        // return now()->addMinutes(5);
+        // return minutes(5);
 
         return null;
     }

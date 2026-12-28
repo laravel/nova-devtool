@@ -20,25 +20,16 @@ $run = function (string $command, string $cwd) {
     );
 };
 
-if (! $files->isFile("{$workingPath}/vendor/laravel/nova/webpack.mix.js")) {
-    $files->copy("{$workingPath}/vendor/laravel/nova/webpack.mix.js.dist", "{$workingPath}/vendor/laravel/nova/webpack.mix.js");
-}
+// Install Laravel Nova's NPM packages, which its sources get their types from.
+$run('npm ci', "{$workingPath}/vendor/laravel/nova");
 
-// Build Laravel Nova, which generates `resources/types` for its UI components.
-Illuminate\Support\Collection::make([
-    'npm ci',
-    'npm run prod',
-])->each(fn ($command) => $run($command, "{$workingPath}/vendor/laravel/nova"));
+// Generate `dist` types from Laravel Nova's JavaScript sources and UI components.
+$files->cleanDirectory("{$workingPath}/dist");
+$run('npx vue-tsc', $workingPath);
 
-// Generate `dist` types from Laravel Nova's JavaScript sources.
-$run('npx -p typescript tsc', $workingPath);
-
-$files->ensureDirectoryExists("{$workingPath}/types/@types/laravel-nova-ui");
-
-Illuminate\Support\Collection::make([
-    ...$files->glob("{$workingPath}/vendor/laravel/nova/resources/types/components/*"),
-])->flatten()
-->filter(fn ($file) => is_file($file))
-->each(function ($file) use ($files, $workingPath) {
-    $files->copy($file, "{$workingPath}/types/@types/laravel-nova-ui".Illuminate\Support\Str::after($file, "{$workingPath}/vendor/laravel/nova/resources/types/components"));
-});
+// The UI components are the `laravel-nova-ui` module, and nothing else in `dist` needs Nova's interface.
+$files->deleteDirectory("{$workingPath}/types/@types/laravel-nova-ui");
+$files->copyDirectory("{$workingPath}/dist/ui/components", "{$workingPath}/types/@types/laravel-nova-ui");
+// TypeScript doesn't emit declarations that are written by hand...
+$files->copy("{$workingPath}/vendor/laravel/nova/resources/ui/components/types.d.ts", "{$workingPath}/types/@types/laravel-nova-ui/types.d.ts");
+$files->deleteDirectory("{$workingPath}/dist/ui");
