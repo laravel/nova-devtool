@@ -2,11 +2,14 @@
 
 namespace {{ namespace }};
 
+use DateInterval;
 use DateTimeInterface;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Laravel\Nova\Metrics\Value;
 use Laravel\Nova\Metrics\ValueResult;
 use Laravel\Nova\Nova;
+
+use function Illuminate\Support\minutes;
 
 class {{ class }} extends Value
 {
@@ -39,9 +42,9 @@ class {{ class }} extends Value
     /**
      * Determine the amount of time the results of the metric should be cached.
      */
-    public function cacheFor(): DateTimeInterface|null
+    public function cacheFor(): DateInterval|DateTimeInterface|null
     {
-        // return now()->addMinutes(5);
+        // return minutes(5);
 
         return null;
     }

@@ -1,7 +1,7 @@
 declare namespace _default {
     export { FormEvents as extends };
     export let props: {
-        [x: string]: any;
+        [key: string]: any;
     };
     export let emits: string[];
     export function data(): {
@@ -25,6 +25,14 @@ declare namespace _default {
          * @param {FormData} formData
          */
         function fill(formData: FormData): void;
+        /**
+         * Provide a function to fills FormData when field.
+         *
+         * @param {FormData} formData
+         * @param {string} attribute
+         * @param {any} value
+         */
+        function fillInto(formData: FormData, attribute: string, value: any): void;
         /**
          * Provide a function to fills FormData when field is visible.
          *
@@ -56,12 +64,6 @@ declare namespace _default {
          */
         function currentField(): object;
         /**
-         * Determine if the field should use all the available white-space.
-         *
-         * @returns {boolean}
-         */
-        function fullWidthContent(): boolean;
-        /**
          * Return the placeholder text for the field.
          *
          * @returns {string}
@@ -80,6 +82,12 @@ declare namespace _default {
          */
         function isReadonly(): boolean;
         /**
+         * Determine if the field is in immutable state.
+         *
+         * @return {boolean}
+         */
+        function isImmutable(): boolean;
+        /**
          * Determine if the field is accessed from Action.
          *
          * @returns {boolean}
@@ -89,4 +97,3 @@ declare namespace _default {
 }
 export default _default;
 import FormEvents from './FormEvents';
-//# sourceMappingURL=FormField.d.ts.map

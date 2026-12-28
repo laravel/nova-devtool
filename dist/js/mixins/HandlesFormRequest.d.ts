@@ -11,21 +11,21 @@ declare namespace _default {
         /**
          * Handle all response error.
          *
-         * @param {AxiosResponse} error
+         * @param {HttpResponse} error
          */
-        function handleResponseError(error: AxiosResponse): void;
+        function handleResponseError(error: HttpResponse): void;
         /**
          * Handle creating response error.
          *
-         * @param {AxiosResponse} error
+         * @param {HttpResponse} error
          */
-        function handleOnCreateResponseError(error: AxiosResponse): void;
+        function handleOnCreateResponseError(error: HttpResponse): void;
         /**
          * Handle updating response error.
          *
-         * @param {AxiosResponse} error
+         * @param {HttpResponse} error
          */
-        function handleOnUpdateResponseError(error: AxiosResponse): void;
+        function handleOnUpdateResponseError(error: HttpResponse): void;
         /**
          * Reset validation errors.
          */
@@ -33,6 +33,5 @@ declare namespace _default {
     }
 }
 export default _default;
-export type AxiosResponse = import("axios").AxiosResponse;
+export type HttpResponse = import("../bootstrap/http").HttpResponse;
 import { Errors } from '../util/FormValidation';
-//# sourceMappingURL=HandlesFormRequest.d.ts.map

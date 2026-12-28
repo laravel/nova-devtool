@@ -1,5 +1,27 @@
-declare namespace _default {
-    function state(): {
+export const useNovaStore: import("pinia").StoreDefinition<"nova", {
+    baseUri: string;
+    currentUser: any;
+    currentUserPasswordConfirmed: any;
+    mainMenu: any[];
+    userMenu: any[];
+    breadcrumbs: any[];
+    resources: any[];
+    version: string;
+    mainMenuShown: boolean;
+    unsavedForms: any[];
+    openModals: any[];
+    unsavedModals: any[];
+    leavePrompt: any;
+    validLicense: boolean;
+    queryStringParams: {};
+    compiledQueryStringParams: string;
+    lastRetrievedAt: any;
+    serverClockOffset: number;
+}, {
+    /**
+     * Determine if the current user recently confirmed their password.
+     */
+    isPasswordConfirmed: (state: {
         baseUri: string;
         currentUser: any;
         currentUserPasswordConfirmed: any;
@@ -9,79 +31,245 @@ declare namespace _default {
         resources: any[];
         version: string;
         mainMenuShown: boolean;
-        canLeaveForm: boolean;
-        canLeaveModal: boolean;
-        pushStateWasTriggered: boolean;
+        unsavedForms: any[];
+        openModals: any[];
+        unsavedModals: any[];
+        leavePrompt: any;
         validLicense: boolean;
         queryStringParams: {};
         compiledQueryStringParams: string;
-    };
-    namespace getters {
-        function currentUser(s: any): any;
-        function currentUserPasswordConfirmed(s: any): any;
-        function currentVersion(s: any): any;
-        function mainMenu(s: any): any;
-        function userMenu(s: any): any;
-        function breadcrumbs(s: any): any;
-        function mainMenuShown(s: any): any;
-        function canLeaveForm(s: any): any;
-        function canLeaveFormToPreviousPage(s: any): boolean;
-        function canLeaveModal(s: any): any;
-        function validLicense(s: any): any;
-        function queryStringParams(s: any): any;
-    }
-    namespace mutations {
-        function allowLeavingForm(state: any): void;
-        function preventLeavingForm(state: any): void;
-        function allowLeavingModal(state: any): void;
-        function preventLeavingModal(state: any): void;
-        function triggerPushState(state: any): void;
-        function resetPushState(state: any): void;
-        function toggleMainMenu(state: any): void;
-    }
-    namespace actions {
-        function login({ commit, dispatch }: {
-            commit: any;
-            dispatch: any;
-        }, { email, password, remember }: {
-            email: any;
-            password: any;
-            remember: any;
-        }): Promise<void>;
-        function logout({ state }: {
-            state: any;
-        }, customLogoutPath: any): Promise<any>;
-        function startImpersonating({}: {}, { resource, resourceId }: {
-            resource: any;
-            resourceId: any;
-        }): Promise<void>;
-        function stopImpersonating({}: {}): Promise<void>;
-        function confirmedPasswordStatus({ state, dispatch }: {
-            state: any;
-            dispatch: any;
-        }): Promise<void>;
-        function passwordConfirmed({ state, dispatch }: {
-            state: any;
-            dispatch: any;
-        }): Promise<void>;
-        function passwordUnconfirmed({ state }: {
-            state: any;
-        }): Promise<void>;
-        function assignPropsFromInertia({ state, dispatch }: {
-            state: any;
-            dispatch: any;
-        }): Promise<void>;
-        function fetchPolicies({ state, dispatch }: {
-            state: any;
-            dispatch: any;
-        }): Promise<void>;
-        function syncQueryString({ state }: {
-            state: any;
-        }): Promise<void>;
-        function updateQueryString({ state }: {
-            state: any;
-        }, value: any): Promise<any>;
-    }
-}
-export default _default;
-//# sourceMappingURL=nova.d.ts.map
+        lastRetrievedAt: any;
+        serverClockOffset: number;
+    } & import("pinia").PiniaCustomStateProperties<{
+        baseUri: string;
+        currentUser: any;
+        currentUserPasswordConfirmed: any;
+        mainMenu: any[];
+        userMenu: any[];
+        breadcrumbs: any[];
+        resources: any[];
+        version: string;
+        mainMenuShown: boolean;
+        unsavedForms: any[];
+        openModals: any[];
+        unsavedModals: any[];
+        leavePrompt: any;
+        validLicense: boolean;
+        queryStringParams: {};
+        compiledQueryStringParams: string;
+        lastRetrievedAt: any;
+        serverClockOffset: number;
+    }>) => any;
+    currentVersion: (state: {
+        baseUri: string;
+        currentUser: any;
+        currentUserPasswordConfirmed: any;
+        mainMenu: any[];
+        userMenu: any[];
+        breadcrumbs: any[];
+        resources: any[];
+        version: string;
+        mainMenuShown: boolean;
+        unsavedForms: any[];
+        openModals: any[];
+        unsavedModals: any[];
+        leavePrompt: any;
+        validLicense: boolean;
+        queryStringParams: {};
+        compiledQueryStringParams: string;
+        lastRetrievedAt: any;
+        serverClockOffset: number;
+    } & import("pinia").PiniaCustomStateProperties<{
+        baseUri: string;
+        currentUser: any;
+        currentUserPasswordConfirmed: any;
+        mainMenu: any[];
+        userMenu: any[];
+        breadcrumbs: any[];
+        resources: any[];
+        version: string;
+        mainMenuShown: boolean;
+        unsavedForms: any[];
+        openModals: any[];
+        unsavedModals: any[];
+        leavePrompt: any;
+        validLicense: boolean;
+        queryStringParams: {};
+        compiledQueryStringParams: string;
+        lastRetrievedAt: any;
+        serverClockOffset: number;
+    }>) => string;
+    /**
+     * Determine if the page can be left without asking about a form's unsaved changes.
+     */
+    canLeaveForm: (state: {
+        baseUri: string;
+        currentUser: any;
+        currentUserPasswordConfirmed: any;
+        mainMenu: any[];
+        userMenu: any[];
+        breadcrumbs: any[];
+        resources: any[];
+        version: string;
+        mainMenuShown: boolean;
+        unsavedForms: any[];
+        openModals: any[];
+        unsavedModals: any[];
+        leavePrompt: any;
+        validLicense: boolean;
+        queryStringParams: {};
+        compiledQueryStringParams: string;
+        lastRetrievedAt: any;
+        serverClockOffset: number;
+    } & import("pinia").PiniaCustomStateProperties<{
+        baseUri: string;
+        currentUser: any;
+        currentUserPasswordConfirmed: any;
+        mainMenu: any[];
+        userMenu: any[];
+        breadcrumbs: any[];
+        resources: any[];
+        version: string;
+        mainMenuShown: boolean;
+        unsavedForms: any[];
+        openModals: any[];
+        unsavedModals: any[];
+        leavePrompt: any;
+        validLicense: boolean;
+        queryStringParams: {};
+        compiledQueryStringParams: string;
+        lastRetrievedAt: any;
+        serverClockOffset: number;
+    }>) => boolean;
+    /**
+     * Get the ID of the topmost modal, or `default` for a modal that doesn't use Nova's `Modal` component.
+     */
+    topmostModal: (state: {
+        baseUri: string;
+        currentUser: any;
+        currentUserPasswordConfirmed: any;
+        mainMenu: any[];
+        userMenu: any[];
+        breadcrumbs: any[];
+        resources: any[];
+        version: string;
+        mainMenuShown: boolean;
+        unsavedForms: any[];
+        openModals: any[];
+        unsavedModals: any[];
+        leavePrompt: any;
+        validLicense: boolean;
+        queryStringParams: {};
+        compiledQueryStringParams: string;
+        lastRetrievedAt: any;
+        serverClockOffset: number;
+    } & import("pinia").PiniaCustomStateProperties<{
+        baseUri: string;
+        currentUser: any;
+        currentUserPasswordConfirmed: any;
+        mainMenu: any[];
+        userMenu: any[];
+        breadcrumbs: any[];
+        resources: any[];
+        version: string;
+        mainMenuShown: boolean;
+        unsavedForms: any[];
+        openModals: any[];
+        unsavedModals: any[];
+        leavePrompt: any;
+        validLicense: boolean;
+        queryStringParams: {};
+        compiledQueryStringParams: string;
+        lastRetrievedAt: any;
+        serverClockOffset: number;
+    }>) => any;
+    /**
+     * Determine if the topmost modal can be closed without asking about its unsaved changes.
+     */
+    canLeaveModal(): boolean;
+}, {
+    /**
+     * Update the timestamp the edit form sends Traffic Cop as `_retrieved_at`.
+     *
+     * Pass the `retrievedAt` the server returned. Without it (a field that
+     * emits `file-deleted` with no payload), estimate the server's time from
+     * the offset measured on the last server timestamp. The browser's clock
+     * can be minutes off, which would reject the user's own saves or miss
+     * real conflicts, so it is never used on its own.
+     *
+     * @param {number|undefined} retrievedAt
+     */
+    updateLastRetrievedAtTimestamp(retrievedAt: number | undefined): void;
+    /**
+     * Leave the page without asking about a form's changes, or about any form's without an ID.
+     *
+     * @param {string|null} [formId=null]
+     */
+    allowLeavingForm(formId?: string | null): void;
+    /**
+     * Ask before leaving the page, until `allowLeavingForm()` is called with the same ID or without one.
+     *
+     * @param {string} [formId='default']
+     */
+    preventLeavingForm(formId?: string): void;
+    /**
+     * Put a modal on top of the open ones.
+     *
+     * @param {string} modalId
+     */
+    openModal(modalId: string): void;
+    /**
+     * Forget a modal and its changes.
+     *
+     * @param {string} modalId
+     */
+    closeModal(modalId: string): void;
+    /**
+     * @param {string} modalId
+     */
+    forgetModalChanges(modalId: string): void;
+    /**
+     * Close the topmost modal without asking. It takes no ID, as the Vuex compatibility store passes it a payload.
+     */
+    allowLeavingModal(): void;
+    /**
+     * Ask before the topmost modal is closed.
+     */
+    preventLeavingModal(): void;
+    /**
+     * Ask the user whether to leave a form or modal with unsaved changes. A new question replaces an unanswered one.
+     *
+     * @param {string|null} [modalId=null]
+     * @returns {Promise<boolean>}
+     */
+    confirmLeaving(modalId?: string | null): Promise<boolean>;
+    /**
+     * Answer the question once its modal is closed, so the modal it's about is the topmost one again.
+     *
+     * @param {boolean} leave
+     */
+    answerLeavePrompt(leave: boolean): Promise<void>;
+    toggleMainMenu(): void;
+    login({ email, password, remember }: {
+        email: any;
+        password: any;
+        remember: any;
+    }): Promise<void>;
+    logout(customLogoutPath: any): Promise<any>;
+    startImpersonating({ resource, resourceId }: {
+        resource: any;
+        resourceId: any;
+    }): Promise<void>;
+    stopImpersonating(): Promise<void>;
+    confirmedPasswordStatus(): Promise<void>;
+    passwordConfirmed(): Promise<void>;
+    passwordUnconfirmed(): Promise<void>;
+    assignPropsFromInertia(): Promise<void>;
+    fetchPolicies(): Promise<void>;
+    syncQueryString(): Promise<void>;
+    updateQueryString(value: any): Promise<{
+        searchParams: URLSearchParams;
+        nextUrl: string;
+        page: import("@inertiajs/core").Page<import("@inertiajs/core").PageProps>;
+    }>;
+}>;

@@ -1,41 +1,29 @@
-declare const _default: import("vue").DefineComponent<import("vue").ExtractPropTypes<{
-    icon: {};
-    rounded: {
-        type: BooleanConstructor;
+type BadgeVariants = 'info' | 'warning' | 'success' | 'danger';
+type BadgeStyles = 'pill' | 'brick';
+type BadgeProps = {
+    icon?: string;
+    rounded?: boolean;
+    variant?: BadgeVariants;
+    type?: BadgeStyles;
+    extraClasses?: string | string[];
+    removable?: boolean;
+};
+declare const __VLS_template: () => {
+    __VLS_Slots: {
+        default?: (props: {}) => any;
     };
-    variant: {
-        default: string;
-    };
-    type: {
-        default: string;
-    };
-    extraClasses: {};
-    removable: {
-        type: BooleanConstructor;
-        default: boolean;
-    };
-}>, (_ctx: any, _cache: any) => import("vue").VNode<import("vue").RendererNode, import("vue").RendererElement, {
-    [key: string]: any;
-}>, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {}, string, import("vue").PublicProps, Readonly<import("vue").ExtractPropTypes<{
-    icon: {};
-    rounded: {
-        type: BooleanConstructor;
-    };
-    variant: {
-        default: string;
-    };
-    type: {
-        default: string;
-    };
-    extraClasses: {};
-    removable: {
-        type: BooleanConstructor;
-        default: boolean;
-    };
-}>> & Readonly<{}>, {
-    type: string;
-    rounded: boolean;
-    variant: string;
+};
+type __VLS_Slots = ReturnType<typeof __VLS_template>['__VLS_Slots'];
+declare const __VLS_base: import("vue").DefineComponent<BadgeProps, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {}, string, import("vue").PublicProps, Readonly<BadgeProps> & Readonly<{}>, {
+    type: BadgeStyles;
+    variant: BadgeVariants;
     removable: boolean;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, true, {}, any>;
+declare const __VLS_export: __VLS_WithSlots<typeof __VLS_base, __VLS_Slots>;
+declare const _default: typeof __VLS_export;
 export default _default;
+type __VLS_WithSlots<T, S> = T & {
+    new (): {
+        $slots: S;
+    };
+};
