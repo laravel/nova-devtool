@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": [],
+    "paths": { "laravel-nova-devtool": ["../../types/index.d.ts"] }
+  },
+  "include": ["./*.ts", "../../types"]
+}
