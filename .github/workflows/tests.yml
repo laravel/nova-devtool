@@ -1,0 +1,103 @@
+name: Tests
+
+on:
+  push:
+    branches:
+      - '2.x'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Change this to main once Laravel Nova 6.0.0 is released: merging the 6.0 branch into main deletes it.
+  NOVA_BRANCH: '6.0'
+
+jobs:
+  tests:
+    name: PHP:${{ matrix.php }} / L:${{ matrix.laravel }}
+
+    runs-on: ubuntu-latest
+
+    # Laravel Nova is private, and pull requests from forks can't read the secret that installs it.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # Nova 6 needs a release of openspout that requires PHP 8.3.
+        php: [8.3, 8.4, 8.5]
+        laravel: [12, 13]
+
+    steps:
+      # A missing secret and a token without access otherwise fail much later, as a 403 or 404 of a download.
+      - name: Check the Laravel Nova token
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Add a NOVA_GITHUB_TOKEN secret: a GitHub token with read access to the contents of laravel/nova."
+            exit 1
+          fi
+
+          if ! gh api "repos/laravel/nova/contents/composer.json?ref=$NOVA_BRANCH" --silent; then
+            echo "::error::The NOVA_GITHUB_TOKEN secret can't read the $NOVA_BRANCH branch of laravel/nova. Check that the branch exists. The token needs read access to its contents, and an organization may have to approve it."
+            exit 1
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.NOVA_GITHUB_TOKEN }}
+
+      - name: Check out repository code
+        uses: actions/checkout@v7
+
+      # Nova's releases are downloaded from nova.laravel.com with a license. Its source comes from GitHub instead.
+      - name: Check out Laravel Nova
+        uses: actions/checkout@v7
+        with:
+          repository: laravel/nova
+          ref: ${{ env.NOVA_BRANCH }}
+          token: ${{ secrets.NOVA_GITHUB_TOKEN }}
+          path: nova
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, curl, libxml, mbstring, zip, intl, sqlite, pdo_sqlite
+          ini-values: error_reporting=E_ALL
+          tools: composer:v2
+          coverage: none
+
+      # Composer refuses versions with a security advisory. Nova ignores the one of openspout, as it doesn't use the
+      # affected classes, but only the root package's configuration counts.
+      - name: Install dependencies
+        run: |
+          composer config repositories.0 '{"type": "path", "url": "nova", "options": {"symlink": false}}'
+          composer config audit.block-insecure false
+          composer require --dev "illuminate/contracts:^${{ matrix.laravel }}" --no-update --no-interaction
+          composer update --prefer-stable --no-interaction --no-progress --no-scripts
+          composer show laravel/nova
+
+      - name: Execute tests
+        run: vendor/bin/pest
+
+  javascript:
+    name: JavaScript
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22.x'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
