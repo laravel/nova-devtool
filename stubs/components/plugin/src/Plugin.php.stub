@@ -42,7 +42,7 @@ class {{ class }} extends Plugin
     public function routes(): void
     {
         Nova::router()
-            ->frontend('{{ component }}')
+            ->inertia('{{ component }}')
             ->group(__DIR__.'/../routes/inertia.php');
 
         Nova::router()
