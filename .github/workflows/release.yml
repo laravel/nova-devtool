@@ -76,9 +76,9 @@ jobs:
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       # The release stays a draft so someone can edit the notes. Publishing it creates
-      # the tag, which Packagist picks up. Notes come from .github/release-drafter.yml
-      # (PR titles only). If a draft release already exists, Release Drafter updates it
-      # instead of adding another.
+      # the tag, which Packagist picks up. Notes come from .github/release-drafter.yml,
+      # in the format of GitHub's generated notes. If a draft release already exists,
+      # Release Drafter updates it instead of adding another.
       - name: Draft GitHub release
         id: drafter
         uses: release-drafter/release-drafter@v7

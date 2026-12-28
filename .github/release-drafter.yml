@@ -1,5 +1,13 @@
+# Same format as GitHub's generated release notes: "* Title by @author in URL".
 template: |
   $CHANGES
-change-template: '* $TITLE'
-exclude-labels:
-  - dependencies
+change-template: '* $TITLE by @$AUTHOR in $URL'
+sort-direction: ascending
+replacers:
+  # Remove the branch prefix from titles, such as "[1.x] "...
+  - target: change-title
+    search: '/^\[\d+\.x\] /'
+    replace: ''
+  # Mention bots like GitHub does, instead of linking to them...
+  - search: '/@\[([^\]]+\[bot\])\]\([^)]*\)/g'
+    replace: '@$1'
