@@ -7,9 +7,18 @@ use Laravel\Nova\Fields\Field;
 class {{ class }} extends Field
 {
     /**
-     * The field's component.
-     *
-     * @var string
+     * Get the name of the field's component.
      */
-    public $component = '{{ component }}';
+    protected function componentName(): string
+    {
+        return '{{ component }}';
+    }
+
+    /**
+     * Get the type of the field's value, such as `text`, `number` or `date`, or `custom` when none fits.
+     */
+    public function schemaType(): string
+    {
+        return 'custom';
+    }
 }

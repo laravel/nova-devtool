@@ -1,13 +1,13 @@
 {
   "name": "laravel-nova-devtool-mix",
-  "version": "2.0.0",
+  "version": "1.11.2",
   "description": "Compile Laravel Nova components using Laravel Mix",
   "private": true,
   "main": "index.js",
   "types": "index.d.ts",
   "peerDependencies": {
-    "@inertiajs/core": "^2.3.29",
-    "@inertiajs/vue3": "^2.3.29",
+    "@inertiajs/core": "^3.0.0",
+    "@inertiajs/vue3": "^3.0.0",
     "@tailwindcss/container-queries": "^0.1.1",
     "@tailwindcss/typography": "^0.5.20",
     "@vue/compiler-sfc": "^3.5.47",

@@ -4,7 +4,8 @@
     "vendor/laravel/nova/resources/js/mixins/packages.js",
     "vendor/laravel/nova/resources/js/util/index.js",
     "vendor/laravel/nova/resources/js/util/FormValidation.js",
-    "vendor/laravel/nova/resources/js/nova.js"
+    "vendor/laravel/nova/resources/js/nova.js",
+    "vendor/laravel/nova/resources/ui/components/index.ts"
   ],
   "exclude": [
     "node_modules",
@@ -14,6 +15,14 @@
     // Tells TypeScript to read JS files, as
     // normally they are ignored as source files
     "allowJs": true,
+    // Nova's sources are compiled using Vite, and import browser and ES2015+ APIs
+    "target": "esnext",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["esnext", "dom", "dom.iterable"],
+    // Only Nova's own sources are of interest, not the types of its dependencies
+    "skipLibCheck": true,
+    "rootDir": "vendor/laravel/nova/resources",
     // Generate d.ts files
     "declaration": true,
     // This compiler run should

@@ -16,27 +16,12 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
     {
         parent::boot();
 
-        // Only use the features below, and not the ones enabled in Fortify's default configuration...
-        Fortify::configuration()->features([]);
-
         Nova::uses(
             Fortify::make()
                 ->login(default: true)
                 ->passwordReset()
                 ->updatePasswords()
-                // ->emailVerification()
-                // ->twoFactorAuthentication(confirm: true, confirmPassword: true)
-                // ->passkeys()
         );
-    }
-
-    /**
-     * Register the Nova routes.
-     */
-    protected function routes(): void
-    {
-        Nova::routes()
-            ->register();
     }
 
     /**
