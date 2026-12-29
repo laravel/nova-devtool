@@ -9,7 +9,7 @@ class {{ class }} extends Field
     /**
      * Get the name of the field's component.
      */
-    protected function componentName(): string
+    public function component(): string
     {
         return '{{ component }}';
     }

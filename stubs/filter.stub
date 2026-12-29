@@ -9,13 +9,6 @@ use Laravel\Nova\Http\Requests\NovaRequest;
 class {{ class }} extends Filter
 {
     /**
-     * The filter's component.
-     *
-     * @var string
-     */
-    public $component = 'select-filter';
-
-    /**
      * Apply the filter to the given query.
      */
     public function apply(NovaRequest $request, Builder $query, mixed $value): Builder
