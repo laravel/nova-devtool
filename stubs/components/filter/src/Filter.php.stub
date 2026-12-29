@@ -9,11 +9,12 @@ use Laravel\Nova\Http\Requests\NovaRequest;
 class {{ class }} extends Filter
 {
     /**
-     * The filter's component.
-     *
-     * @var string
+     * Get the name of the filter's component.
      */
-    public $component = '{{ component }}';
+    public function component(): string
+    {
+        return '{{ component }}';
+    }
 
     /**
      * Apply the filter to the given query.

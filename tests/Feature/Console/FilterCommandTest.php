@@ -26,7 +26,6 @@ it('can generate filter file', function () {
         'use Laravel\Nova\Filters\Filter;',
         'use Laravel\Nova\Http\Requests\NovaRequest;',
         'class Post extends Filter',
-        'public $component = \'select-filter\';',
     ], 'app/Nova/Filters/Post.php');
 });
 

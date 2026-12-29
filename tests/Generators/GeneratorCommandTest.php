@@ -334,9 +334,24 @@ class GeneratorCommandTest extends TestCase
 
         $field = file_get_contents(join_paths($this->workingPath, 'price-tracker', 'src', 'PriceTracker.php'));
 
-        $this->assertStringContainsString("protected function componentName(): string\n    {\n        return 'price-tracker';", $field);
+        $this->assertStringContainsString("public function component(): string\n    {\n        return 'price-tracker';", $field);
         $this->assertStringContainsString("public function schemaType(): string\n    {\n        return 'custom';", $field);
         $this->assertStringNotContainsString('$component', $field);
+    }
+
+    #[Test]
+    public function it_generates_a_filter_that_names_its_component()
+    {
+        $tester = $this->command('component:filter');
+
+        $tester->execute(['name' => 'acme/price-range'], ['interactive' => false]);
+
+        $tester->assertCommandIsSuccessful();
+
+        $filter = file_get_contents(join_paths($this->workingPath, 'price-range', 'src', 'PriceRange.php'));
+
+        $this->assertStringContainsString("public function component(): string\n    {\n        return 'price-range';", $filter);
+        $this->assertStringNotContainsString('$component', $filter);
     }
 
     #[Test]
