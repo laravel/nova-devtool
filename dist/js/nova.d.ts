@@ -1,22 +1,42 @@
 /**
- * @typedef {import('vue').App} VueApp
- * @typedef {import('vue').Component} VueComponent
- * @typedef {import('vue').DefineComponent} DefineComponent
+ * @typedef {any} Component A component of the theme's framework.
  * @typedef {import('./bootstrap/http').HttpInstance} HttpInstance
  * @typedef {import('./bootstrap/http').HttpRequestConfig} HttpRequestConfig
  * @typedef {import('./bootstrap/http').HttpResponse} HttpResponse
- * @typedef {import('./util/paletteCommands').PaletteCommand} PaletteCommand
- * @typedef {import('./util/paletteCommands').PaletteContext} PaletteContext
  * @typedef {Object<string, any>} AppConfig
- * @typedef {import('./util/FormValidation').Form} Form
- * @typedef {(app: VueApp, store?: object) => void} BootingCallback
- * @typedef {(app: VueApp, store?: object) => void} BootedCallback
+ * @typedef {(app: any, store?: object) => void} BootingCallback
+ * @typedef {(app: any, store?: object) => void} BootedCallback
+ */
+/**
+ * The parts of the global `Nova` object that don't depend on a framework: its config, HTTP client, events, shortcuts,
+ * toasts, pages and slots.
  */
 export default class Nova {
     /**
      * @param {AppConfig} config
+     * @param {{
+     *   pages: {[name: string]: Component|LazyPage},
+     *   layout: Component,
+     *   errorPage: Component,
+     *   loadingPage: Component,
+     *   unknownPage?: Component,
+     *   toast: Function,
+     *   slots?: object,
+     *   prepareComponent?: (component: Component) => Component,
+     * }} theme What the theme shows. `unknownPage` is for one that wasn't registered, instead of the error page. `toast` is Sonner's function, from the package for the theme's framework.
      */
-    constructor(config: AppConfig);
+    constructor(config: AppConfig, { pages, layout, errorPage, loadingPage, unknownPage, toast, slots, prepareComponent, }: {
+        pages: {
+            [name: string]: Component | LazyPage;
+        };
+        layout: Component;
+        errorPage: Component;
+        loadingPage: Component;
+        unknownPage?: Component;
+        toast: Function;
+        slots?: object;
+        prepareComponent?: (component: Component) => Component;
+    });
     /**
      * @protected
      * @type {Array<BootingCallback>}
@@ -38,11 +58,21 @@ export default class Nova {
     private useShortcuts;
     /**
      * @protected
-     * @type {{[key: string]: VueComponent|DefineComponent|LazyPage}}
+     * @type {{[key: string]: Component|LazyPage}}
      */
     protected pages: {
-        [key: string]: VueComponent | DefineComponent | LazyPage;
+        [key: string]: Component | LazyPage;
     };
+    /** @protected */
+    protected layout: any;
+    /** @protected */
+    protected errorPage: any;
+    /** @protected */
+    protected loadingPage: any;
+    /** @protected */
+    protected unknownPage: any;
+    /** @protected */
+    protected prepareComponent: (component: Component) => Component;
     /**
      * toastedjs's API on top of Sonner. Prefer `Nova.success()`, `Nova.error()`, `Nova.info()` and `Nova.warning()`.
      *
@@ -69,9 +99,26 @@ export default class Nova {
         clear(): void;
     };
     /** @public */
-    public $progress: any;
+    public $progress: {
+        start: () => void;
+        done: () => void;
+        set: (n: number) => void;
+        inc: (amount?: number) => void;
+        isStarted: () => boolean;
+        remove: () => void;
+        readonly status: number | null;
+    };
     /** @public */
-    public $logger: any;
+    public $logger: {
+        debug: (...messages: any[]) => void;
+        warn: (...messages: any[]) => void;
+        error: (...messages: any[]) => void;
+        deprecated: (feature: string, options?: {
+            since?: string;
+            use?: string;
+            removedIn?: string;
+        }) => void;
+    };
     /** @public */
     public $router: import("@inertiajs/core").Router;
     /** @private */
@@ -81,28 +128,44 @@ export default class Nova {
     /** @private */
     private __liftOff;
     /** @private */
-    private __componentsRegistered;
-    /** @private */
     private slotRegistry;
     /**
-     * The extension callbacks for each global component, keyed by its PascalCase name.
-     *
      * @private
-     * @type {{[name: string]: Array<(component: VueComponent) => VueComponent>}}
-     */
-    private componentExtensions;
-    /**
-     * @private
-     * @type {{[name: string]: Array<(page: VueComponent) => VueComponent>}}
+     * @type {{[name: string]: Array<(page: Component) => Component>}}
      */
     private pageExtensions;
     /**
      * The extended pages, kept until the page or its extensions change.
      *
      * @private
-     * @type {{[name: string]: { base: VueComponent, count: number, page: VueComponent }}}
+     * @type {{[name: string]: { base: Component, count: number, page: Component }}}
      */
     private extendedPages;
+    /**
+     * Create the theme's application, with Inertia.
+     *
+     * @abstract
+     */
+    countdown(): void;
+    /**
+     * Execute the booting callbacks and show the application, once it's created and Nova has lifted off.
+     *
+     * @abstract
+     */
+    boot(): void;
+    /**
+     * Listen for keyboard shortcuts, except while they're paused.
+     *
+     * @protected
+     */
+    protected setupShortcuts(): void;
+    /**
+     * Start the Nova app by calling each of the tool's callbacks and then creating
+     * the underlying application.
+     */
+    liftOff(): void;
+    /** @private */
+    private notificationPolling;
     /**
      * Register booting callback to be called before Nova starts. This is used to bootstrap
      * addons, tools, custom fields, or anything else Nova needs
@@ -117,23 +180,6 @@ export default class Nova {
      * @param {BootedCallback} callback
      */
     booted(callback: BootedCallback): void;
-    /**
-     * Execute all of the booting callbacks.
-     */
-    boot(): void;
-    /** @type {import('pinia').Pinia} */
-    pinia: import("pinia").Pinia;
-    countdown(): void;
-    /** @protected */
-    protected mountTo: HTMLElement;
-    app: import("vue").App<Element>;
-    /**
-     * Start the Nova app by calling each of the tool's callbacks and then creating
-     * the underlying Vue instance.
-     */
-    liftOff(): void;
-    /** @private */
-    private notificationPolling;
     /**
      * Return configuration value from a key.
      *
@@ -228,22 +274,6 @@ export default class Nova {
      */
     disableShortcut(keys: string | string[]): void;
     /**
-     * Register a command for the search palette's `/` menu. Returns a function
-     * that unregisters it. Registering an existing key replaces that command.
-     *
-     * @param {PaletteCommand} command
-     * @returns {() => void}
-     */
-    paletteCommand(command: PaletteCommand): () => void;
-    /**
-     * Register several commands for the search palette's `/` menu. Returns a
-     * function that unregisters them.
-     *
-     * @param {PaletteCommand[]} commands
-     * @returns {() => void}
-     */
-    paletteCommands(commands: PaletteCommand[]): () => void;
-    /**
      * Pause all keyboard shortcuts.
      */
     pauseShortcuts(): void;
@@ -252,55 +282,22 @@ export default class Nova {
      */
     resumeShortcuts(): void;
     /**
-     * Define the filter store for each resource.
-     *
-     * @private
-     */
-    private registerFilterStores;
-    /**
-     * Get Nova's main store: the current user, menus, breadcrumbs and query
-     * string.
-     *
-     * @returns {ReturnType<typeof useNovaStore>}
-     */
-    useNovaStore(): ReturnType<typeof useNovaStore>;
-    /**
-     * Get the store for Nova's notifications.
-     *
-     * @returns {ReturnType<typeof useNotificationsStore>}
-     */
-    useNotificationsStore(): ReturnType<typeof useNotificationsStore>;
-    /**
-     * Get the filter store for a resource's index, named by its URI key.
-     *
-     * @param {string} name
-     * @returns {ReturnType<typeof useFilterStore>}
-     */
-    useFilterStore(name: string): ReturnType<typeof useFilterStore>;
-    /**
      * Register Inertia component.
      *
      * @param {string} name
-     * @param {VueComponent|DefineComponent} component
+     * @param {Component} component
      */
-    inertia(name: string, component: VueComponent | DefineComponent): void;
-    /**
-     * Register a custom Vue component.
-     *
-     * @param {string} name
-     * @param {VueComponent|DefineComponent} component
-     */
-    component(name: string, component: VueComponent | DefineComponent): void;
+    inertia(name: string, component: Component): void;
     /**
      * Add a component to one of Nova's slots, such as `login.after` or `header.end`.
      *
      * Components render by priority, lower first, then in the order they were added.
      *
      * @param {string} name
-     * @param {VueComponent|DefineComponent} component
+     * @param {Component} component
      * @param {{ priority?: number }} [options]
      */
-    slot(name: string, component: VueComponent | DefineComponent, options?: {
+    slot(name: string, component: Component, options?: {
         priority?: number;
     }): void;
     /**
@@ -308,24 +305,13 @@ export default class Nova {
      *
      * @internal
      * @param {string} name
-     * @returns {Array<{ key: number, component: VueComponent, priority: number }>}
+     * @returns {Array<{ key: number, component: Component, priority: number }>}
      */
     slotComponents(name: string): Array<{
         key: number;
-        component: VueComponent;
+        component: Component;
         priority: number;
     }>;
-    /**
-     * Replace a global component with the one the callback returns.
-     *
-     * The callback receives the current component, so it may wrap it. Extensions
-     * from several tools stack. This depends on Nova's internal components, which
-     * may change between releases: prefer slots, cards, fields and tools.
-     *
-     * @param {string} name
-     * @param {(component: VueComponent) => VueComponent} callback
-     */
-    extendComponent(name: string, callback: (component: VueComponent) => VueComponent): void;
     /**
      * Replace an Inertia page with the one the callback returns, such as `Nova.UserSecurity`.
      *
@@ -334,52 +320,9 @@ export default class Nova {
      * on the next visit to the page.
      *
      * @param {string} name
-     * @param {(page: VueComponent) => VueComponent} callback
+     * @param {(page: Component) => Component} callback
      */
-    extendPage(name: string, callback: (page: VueComponent) => VueComponent): void;
-    /**
-     * Replace every registration of the given global component.
-     *
-     * @private
-     * @param {string} key
-     * @param {(component: VueComponent) => VueComponent} replace
-     * @returns {boolean}
-     */
-    private replaceComponent;
-    /**
-     * Get the page registered under the given name, with its extensions applied.
-     *
-     * A page that's loaded on its first visit is resolved once it's loaded, and kept from then on.
-     *
-     * @private
-     * @param {string} name
-     * @returns {VueComponent|undefined|Promise<VueComponent|undefined>}
-     */
-    private resolvePage;
-    /**
-     * Get the page Inertia renders for the given name, with its layout.
-     *
-     * @private
-     * @param {string} name
-     * @param {VueComponent|undefined} page
-     * @returns {VueComponent}
-     */
-    private preparePage;
-    /**
-     * Find a registered component by its name, the way Vue resolves it.
-     *
-     * @internal
-     * @param {string} name
-     * @returns {VueComponent|undefined}
-     */
-    findComponent(name: string): VueComponent | undefined;
-    /**
-     * Check if custom Vue component exists.
-     *
-     * @param {string} name
-     * @returns {boolean}
-     */
-    hasComponent(name: string): boolean;
+    extendPage(name: string, callback: (page: Component) => Component): void;
     /**
      * Show an error message to the user.
      *
@@ -443,21 +386,37 @@ export default class Nova {
         remote: boolean;
     } | string, options?: any): void;
     applyTheme(): void;
+    /**
+     * Get the page registered under the given name, with its extensions applied.
+     *
+     * A page that's loaded on its first visit is resolved once it's loaded, and kept from then on.
+     *
+     * @private
+     * @param {string} name
+     * @returns {Component|undefined|Promise<Component|undefined>}
+     */
+    private resolvePage;
+    /**
+     * Get the page Inertia renders for the given name, with its layout.
+     *
+     * @private
+     * @param {string} name
+     * @param {Component|undefined} page
+     * @returns {Component}
+     */
+    private preparePage;
 }
-export type VueApp = import("vue").App;
-export type VueComponent = import("vue").Component;
-export type DefineComponent = import("vue").DefineComponent;
+/**
+ * A component of the theme's framework.
+ */
+export type Component = any;
 export type HttpInstance = import("./bootstrap/http").HttpInstance;
 export type HttpRequestConfig = import("./bootstrap/http").HttpRequestConfig;
 export type HttpResponse = import("./bootstrap/http").HttpResponse;
-export type PaletteCommand = import("./util/paletteCommands").PaletteCommand;
-export type PaletteContext = import("./util/paletteCommands").PaletteContext;
 export type AppConfig = {
     [x: string]: any;
 };
-export type Form = import("./util/FormValidation").Form;
-export type BootingCallback = (app: VueApp, store?: object) => void;
-export type BootedCallback = (app: VueApp, store?: object) => void;
-import { useNovaStore } from './store';
-import { useNotificationsStore } from './store';
-import { useFilterStore } from './store';
+export type BootingCallback = (app: any, store?: object) => void;
+export type BootedCallback = (app: any, store?: object) => void;
+import { LazyPage } from '../js/util/lazyPage';
+import { Form } from '../js/util/FormValidation';

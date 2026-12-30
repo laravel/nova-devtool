@@ -36,33 +36,6 @@ export function toAttribute(field: any): Attribute;
  */
 export function toLegacyField(attribute: any): object;
 /**
- * Put the given items in the order of the layout. An item that the layout doesn't have, such as a field that only some
- * records show, stays behind the one before it.
- *
- * @template T
- * @param {T[]} items
- * @param {string[]} [order] The names in the layout.
- * @param {(item: T) => string} [nameOf]
- * @returns {T[]}
- */
-export function arrange<T>(items: T[], order?: string[], nameOf?: (item: T) => string): T[];
-/**
- * Put the given cards in the order of the page's layout, which has a card's `uriKey`, or its component without one.
- *
- * @param {object[]} cards
- * @param {object[]|undefined} layout
- * @returns {object[]}
- */
-export function arrangeCards(cards: object[], layout: object[] | undefined): object[];
-/**
- * Put the pivot fields of a form in the order of the page's layout.
- *
- * @param {object[]} fields
- * @param {object[]|undefined} layout
- * @returns {object[]}
- */
-export function arrangePivotFields(fields: object[], layout: object[] | undefined): object[];
-/**
  * Read the document of an index, a relationship index or a lens.
  *
  * @param {object|null} document
@@ -91,14 +64,6 @@ export function readRecord(document: object, layoutPanels?: object[]): {
  * @returns {object}
  */
 export function toLegacyPanel(panel: object): object;
-/**
- * Get a section of a page's layout by its type, such as `panels`.
- *
- * @param {object[]|undefined} layout
- * @param {string} type
- * @returns {object|undefined}
- */
-export function layoutSection(layout: object[] | undefined, type: string): object | undefined;
 /**
  * Get the layout of the record in one of the relationships of the given section, such as a `HasOne`: its panels, and the
  * relationships in them.
@@ -139,3 +104,4 @@ export type Attribute = {
     };
     lines?: Attribute[];
 };
+export { arrange, arrangeCards, arrangePivotFields, layoutSection } from "../../js/util/layout";

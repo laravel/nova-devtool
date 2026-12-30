@@ -1,10 +1,10 @@
 {
   // Change this to match your project
   "include": [
-    "vendor/laravel/nova/resources/js/mixins/packages.js",
-    "vendor/laravel/nova/resources/js/util/index.js",
+    "vendor/laravel/nova/resources/vue/mixins/packages.js",
+    "vendor/laravel/nova/resources/vue/util/index.js",
     "vendor/laravel/nova/resources/js/util/FormValidation.js",
-    "vendor/laravel/nova/resources/js/nova.js",
+    "vendor/laravel/nova/resources/vue/nova.js",
     "vendor/laravel/nova/resources/ui/components/index.ts"
   ],
   "exclude": [
@@ -19,6 +19,11 @@
     "target": "esnext",
     "module": "esnext",
     "moduleResolution": "bundler",
+    // The aliases that Nova's sources import each other with
+    "paths": {
+      "@/*": ["./vendor/laravel/nova/resources/js/*"],
+      "~vue/*": ["./vendor/laravel/nova/resources/vue/*"]
+    },
     "lib": ["esnext", "dom", "dom.iterable"],
     // Only Nova's own sources are of interest, not the types of its dependencies
     "skipLibCheck": true,

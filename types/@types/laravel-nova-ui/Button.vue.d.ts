@@ -27,10 +27,10 @@ type __VLS_Slots = ReturnType<typeof __VLS_template>['__VLS_Slots'];
 declare const __VLS_base: import("vue").DefineComponent<ButtonProps, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {}, string, import("vue").PublicProps, Readonly<ButtonProps> & Readonly<{}>, {
     size: ButtonSize;
     loading: boolean;
+    state: ButtonState;
     disabled: boolean;
     asChild: boolean;
     as: "button" | "div" | "span";
-    state: ButtonState;
     variant: ButtonVariant;
     padding: ButtonPadding;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, true, {}, any>;

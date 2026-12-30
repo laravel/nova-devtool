@@ -1,3 +1,5 @@
+import { lazyPage } from 'laravel-nova-util'
+import { defineComponent } from 'vue'
 import type { HttpResponse, Nova as NovaApp, PaletteContext } from 'laravel-nova-devtool'
 
 declare const Nova: NovaApp
@@ -31,5 +33,21 @@ Nova.paletteCommands([{ key: 'acme:docs', label: 'Docs', url: ({ lens }) => lens
 
 // @ts-expect-error
 Nova.paletteCommand({ key: 'acme:unnamed' })
+
+const Page = defineComponent({ props: ['title'] })
+
+Nova.booting(app => app.component('acme-page', Page))
+Nova.booted((app, store) => [app.version, store])
+Nova.inertia('Acme', Page)
+Nova.inertia('AcmeLater', lazyPage(async () => Page))
+Nova.slot('header.start', Page, { priority: 10 })
+Nova.extendPage('Nova.Detail', page => page ?? Page)
+
+// @ts-expect-error
+Nova.booting(app => app.unknown())
+// @ts-expect-error
+Nova.inertia('Acme', 1)
+// @ts-expect-error
+Nova.slot('header.start', 1)
 
 export { called, listed, requested, stored, unregister, url, urlWithQuery }
