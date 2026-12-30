@@ -21,7 +21,7 @@
  *   Nova::serving(fn () => Nova::vite('custom-field', __DIR__.'/../dist'));
  *
  * Production builds are emitted as a single IIFE script (plus extracted CSS)
- * that reads `vue`, `laravel-nova`, `laravel-nova-ui`, `laravel-nova-util` and
+ * that reads `vue`, `laravel-nova`, `laravel-nova-ui/vue`, `laravel-nova-util` and
  * `@inertiajs/vue3` from the globals exposed by Nova, exactly like the Mix build. While the dev
  * server is running a `hot` file is written to the output directory so
  * `Nova::vite()` loads the entrypoints straight from the dev server.
@@ -36,6 +36,8 @@ import path from 'node:path'
 const NOVA_GLOBALS = {
   vue: 'Vue',
   'laravel-nova': 'LaravelNova',
+  // Nova's name for the components, and the earlier one that existing packages import.
+  'laravel-nova-ui/vue': 'LaravelNovaUi',
   'laravel-nova-ui': 'LaravelNovaUi',
   'laravel-nova-util': 'LaravelNovaUtil',
   // Nova's copy of Inertia, so components use the router and page Nova started.

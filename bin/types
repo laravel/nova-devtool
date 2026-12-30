@@ -27,9 +27,10 @@ $run('npm ci', "{$workingPath}/vendor/laravel/nova");
 $files->cleanDirectory("{$workingPath}/dist");
 $run('npx vue-tsc', $workingPath);
 
-// The UI components are the `laravel-nova-ui` module, and nothing else in `dist` needs Nova's interface.
+// The UI components are the `laravel-nova-ui/vue` module, earlier named `laravel-nova-ui`, and nothing else in `dist` needs Nova's interface.
 $files->deleteDirectory("{$workingPath}/types/@types/laravel-nova-ui");
 $files->copyDirectory("{$workingPath}/dist/ui/components", "{$workingPath}/types/@types/laravel-nova-ui");
 // TypeScript doesn't emit declarations that are written by hand...
 $files->copy("{$workingPath}/vendor/laravel/nova/resources/ui/components/types.d.ts", "{$workingPath}/types/@types/laravel-nova-ui/types.d.ts");
+$files->put("{$workingPath}/types/@types/laravel-nova-ui/vue.d.ts", "export * from './index';\n");
 $files->deleteDirectory("{$workingPath}/dist/ui");
