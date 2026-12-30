@@ -23,6 +23,8 @@ class NovaExtension {
     webpackConfig.externals = {
       vue: 'Vue',
       'laravel-nova': 'LaravelNova',
+      // Nova's name for the components, and the earlier one that existing packages import.
+      'laravel-nova-ui/vue': 'LaravelNovaUi',
       'laravel-nova-ui': 'LaravelNovaUi',
       'laravel-nova-util': 'LaravelNovaUtil',
       // Nova's copy of Inertia, so components use the router and page Nova started.
