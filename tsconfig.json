@@ -21,7 +21,8 @@
     "moduleResolution": "bundler",
     // The aliases that Nova's sources import each other with
     "paths": {
-      "@/*": ["./vendor/laravel/nova/resources/js/*"],
+      "~js/*": ["./vendor/laravel/nova/resources/js/*"],
+      "~ui/*": ["./vendor/laravel/nova/resources/ui/*"],
       "~vue/*": ["./vendor/laravel/nova/resources/vue/*"]
     },
     "lib": ["esnext", "dom", "dom.iterable"],
