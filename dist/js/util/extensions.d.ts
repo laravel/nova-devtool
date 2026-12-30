@@ -33,7 +33,7 @@ export function componentsDefinedByEntries(): {
 /**
  * Create the registry of the components added to Nova's slots.
  *
- * @param {{[name: string]: SlotEntry[]}} [slots] Where they're kept. A theme may pass an object that it can observe, so a
+ * @param {{[name: string]: SlotEntry[]}} [slots] Where they're kept. The interface may pass an object that it can observe, so a
  *   slot already on the page renders a component added later.
  * @param {(component: object) => object} [prepare]
  */

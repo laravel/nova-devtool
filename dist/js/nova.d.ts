@@ -1,5 +1,5 @@
 /**
- * @typedef {any} Component A component of the theme's framework.
+ * @typedef {any} Component A component of the framework that Nova's interface uses.
  * @typedef {import('./bootstrap/http').HttpInstance} HttpInstance
  * @typedef {import('./bootstrap/http').HttpRequestConfig} HttpRequestConfig
  * @typedef {import('./bootstrap/http').HttpResponse} HttpResponse
@@ -23,7 +23,7 @@ export default class Nova {
      *   toast: Function,
      *   slots?: object,
      *   prepareComponent?: (component: Component) => Component,
-     * }} theme What the theme shows. `unknownPage` is for one that wasn't registered, instead of the error page. `toast` is Sonner's function, from the package for the theme's framework.
+     * }} options What the interface shows. `unknownPage` is for one that wasn't registered, instead of the error page. `toast` is Sonner's function, from the package for its framework.
      */
     constructor(config: AppConfig, { pages, layout, errorPage, loadingPage, unknownPage, toast, slots, prepareComponent, }: {
         pages: {
@@ -142,7 +142,7 @@ export default class Nova {
      */
     private extendedPages;
     /**
-     * Create the theme's application, with Inertia.
+     * Create the application, with Inertia.
      *
      * @abstract
      */
@@ -407,7 +407,7 @@ export default class Nova {
     private preparePage;
 }
 /**
- * A component of the theme's framework.
+ * A component of the framework that Nova's interface uses.
  */
 export type Component = any;
 export type HttpInstance = import("./bootstrap/http").HttpInstance;

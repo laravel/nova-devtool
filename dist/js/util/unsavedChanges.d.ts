@@ -15,7 +15,7 @@
  * @param {{ canLeaveForm: boolean, unsavedForms: string[], allowLeavingForm: Function }} options.store
  * @param {{ on: Function, visit: Function }} options.router
  * @param {() => Promise<boolean>} options.confirmLeaving
- * @param {(callback: (canLeave: boolean) => void) => void} options.observe Calls back as soon as `store.canLeaveForm` changes, the way the theme observes its store.
+ * @param {(callback: (canLeave: boolean) => void) => void} options.observe Calls back as soon as `store.canLeaveForm` changes, the way the interface observes its store.
  */
 export function guardUnsavedChanges({ store, router, confirmLeaving, observe, }: {
     store: {
