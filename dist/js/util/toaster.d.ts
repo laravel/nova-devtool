@@ -18,8 +18,10 @@ export function sonnerOptions(options: object, handle: () => {
  * `Nova.info()` and `Nova.warning()` in new code.
  *
  * Messages are shown as text: toastedjs rendered them as HTML.
+ *
+ * @param {Function} toast Sonner's `toast()`, from `vue-sonner` or `sonner`.
  */
-export function createToaster(): {
+export function createToaster(toast: Function): {
     global: {};
     /**
      * Show a toast and return an object whose `goAway(delay)` dismisses it.

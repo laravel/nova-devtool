@@ -1,5 +1,7 @@
 declare namespace _default {
-    let props: string[];
+    let props: {
+        [key: string]: any;
+    };
     namespace methods {
         /**
          * @param {any} value

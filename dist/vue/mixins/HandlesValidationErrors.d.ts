@@ -50,4 +50,4 @@ declare namespace _default {
     }
 }
 export default _default;
-import { Errors } from '../util/FormValidation';
+import { Errors } from '../../js/util/FormValidation';

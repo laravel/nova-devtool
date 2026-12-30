@@ -21,7 +21,7 @@ export { default as HasCards } from "./HasCards";
 export { default as HandlesPanelVisibility } from "./HandlesPanelVisibility";
 export { default as PerformsSearches } from "./PerformsSearches";
 export { default as TogglesTrashed } from "./TogglesTrashed";
-export { Errors } from "../util/FormValidation";
+export { Errors } from "../../js/util/FormValidation";
 export { useDragAndDrop } from "../composables/useDragAndDrop";
 export { useFilePreviews } from "../composables/useFilePreviews";
 export { useLocalization } from "../composables/useLocalization";

@@ -34,3 +34,14 @@ $files->copyDirectory("{$workingPath}/dist/ui/components", "{$workingPath}/types
 $files->copy("{$workingPath}/vendor/laravel/nova/resources/ui/components/types.d.ts", "{$workingPath}/types/@types/laravel-nova-ui/types.d.ts");
 $files->put("{$workingPath}/types/@types/laravel-nova-ui/vue.d.ts", "export * from './index';\n");
 $files->deleteDirectory("{$workingPath}/dist/ui");
+
+// Nova's sources import each other with aliases, which only its own build and this package's `tsconfig.json` know.
+foreach ($files->allFiles("{$workingPath}/dist") as $file) {
+    $root = str_repeat('../', substr_count($file->getRelativePathname(), DIRECTORY_SEPARATOR));
+
+    $files->put($file->getPathname(), preg_replace(
+        '#(from |import\()(["\'])~(js|vue)/#',
+        "$1$2{$root}$3/",
+        $file->getContents()
+    ));
+}
