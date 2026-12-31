@@ -253,7 +253,7 @@ class GeneratorCommandTest extends TestCase
         );
         $this->assertArrayHasKey('@vitejs/plugin-vue', json_decode(file_get_contents(join_paths($path, 'package.json')), true)['devDependencies']);
         $this->assertMatchesRegularExpression(
-            "/^( +)Nova::vite\\('price-tracker', __DIR__\\.'\\/\\.\\.\\/dist\\/vue'\\);\\n\\1Nova::vite\\('price-tracker', __DIR__\\.'\\/\\.\\.\\/dist\\/react'\\)->forTheme\\('react'\\);$/m",
+            "/^( +)Nova::vite\\('price-tracker', \\[\\n\\1    'vue' => __DIR__\\.'\\/\\.\\.\\/dist\\/vue',\\n\\1    'react' => __DIR__\\.'\\/\\.\\.\\/dist\\/react',\\n\\1\\]\\);$/m",
             file_get_contents(join_paths($path, $registersAssets))
         );
         $this->assertStringContainsString("\n/dist/vue/hot\n/dist/react/hot\n", file_get_contents(join_paths($path, '.gitignore')));
@@ -349,7 +349,7 @@ class GeneratorCommandTest extends TestCase
         yield 'tool named nova' => ['tool', 'acme/nova', [
             'src/Nova.php' => [
                 'use Laravel\\Nova\\Nova as LaravelNova;',
-                "LaravelNova::vite('nova', __DIR__.'/../dist/vue');",
+                "LaravelNova::vite('nova', [",
                 "MenuSection::make('Nova')",
             ],
             'src/Http/Middleware/Authorize.php' => [

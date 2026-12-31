@@ -119,11 +119,13 @@ export default defineConfig({
 })
 ```
 
-`vite build` compiles them to `dist/vue` and `dist/react`, and one dev server serves both. Register each from the component's service provider. Assets that don't name a theme are for Vue:
+`vite build` compiles them to `dist/vue` and `dist/react`, and one dev server serves both. Register them together from the component's service provider:
 
 ```php
-Nova::vite('my-field', __DIR__.'/../dist/vue');
-Nova::vite('my-field', __DIR__.'/../dist/react')->forTheme('react');
+Nova::vite('my-field', [
+    'vue' => __DIR__.'/../dist/vue',
+    'react' => __DIR__.'/../dist/react',
+]);
 ```
 
 Add `/dist/vue/hot` and `/dist/react/hot` to `.gitignore`.

@@ -473,7 +473,7 @@ abstract class GeneratorCommand extends Command
     }
 
     /**
-     * Get the statements registering the component's compiled assets.
+     * Get the lines of the statement registering the component's compiled assets.
      *
      * @return array<int, string>
      */
@@ -483,16 +483,21 @@ abstract class GeneratorCommand extends Command
             return ["Nova::mix('{$component->name}', __DIR__.'/../dist/mix-manifest.json');"];
         }
 
-        return array_map(
+        if (count($component->themes) === 1) {
             // Assets that don't name a theme are for Vue.
-            static fn (string $theme) => sprintf(
-                "Nova::vite('%s', __DIR__.'/../%s')%s;",
-                $component->name,
-                $component->outputDirectory($theme),
-                $theme === 'vue' ? '' : "->forTheme('{$theme}')",
+            $theme = $component->supports('vue') ? '' : "->forTheme('{$component->themes[0]}')";
+
+            return ["Nova::vite('{$component->name}', __DIR__.'/../dist'){$theme};"];
+        }
+
+        return [
+            "Nova::vite('{$component->name}', [",
+            ...array_map(
+                static fn (string $theme) => "    '{$theme}' => __DIR__.'/../{$component->outputDirectory($theme)}',",
+                $component->themes,
             ),
-            $component->themes,
-        );
+            ']);',
+        ];
     }
 
     /**
