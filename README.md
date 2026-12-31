@@ -73,6 +73,31 @@ export default defineConfig({
 
 Then register the compiled assets from the component's service provider using `Nova::vite('my-field', __DIR__.'/../dist')`. While `npm run dev` (`vite`) is running, Nova loads the assets from the Vite dev server. Assets imported by the component, such as images and fonts, are loaded from the dev server too: the plugin sets Vite's `server.origin` to the dev server's URL, unless `vite.config.mjs` sets it.
 
+##### Components for Nova's React Theme
+
+A component only works with the theme it was made for. Set the `theme` option to compile one for Nova's React theme, which doesn't need `@vitejs/plugin-vue`:
+
+```js
+// vite.config.mjs
+import { defineConfig } from 'vite'
+import nova from 'laravel-nova-devtool'
+
+export default defineConfig({
+  plugins: [
+    nova({
+      theme: 'react',
+      input: 'resources/react/field.jsx',
+    }),
+  ],
+})
+```
+
+Then name the theme when registering the assets: `Nova::vite('my-field', __DIR__.'/../dist')->forTheme('react')`.
+
+The component imports `react`, `react-dom`, `@inertiajs/react`, `laravel-nova/react` and `laravel-nova-ui/react` from Nova, so it shares Nova's copy of React and doesn't install its own. The page is reloaded when a React component changes.
+
+To support both themes, compile each version with its own configuration, such as `vite.react.config.mjs`, and give the React one another output directory, such as `outDir: 'dist/react'`. Compile Vue first, as it empties `dist`.
+
 ##### Hot Module Replacement
 
 While the Vite dev server is running, changes to the component's styles are applied without reloading the page. Changes to its Vue components are hot-updated, keeping their state, once Nova runs a development build of Vue:

@@ -2,6 +2,7 @@
   "compilerOptions": {
     "target": "ESNext",
     "module": "ESNext",
+    "jsx": "react-jsx",
     "moduleResolution": "Bundler",
     "strict": true,
     "noEmit": true,
@@ -10,5 +11,5 @@
     "typeRoots": ["../../types/@types"],
     "paths": { "laravel-nova-devtool": ["../../types/index.d.ts"] }
   },
-  "include": ["./*.ts", "../../types"]
+  "include": ["./*.ts", "./*.tsx", "../../types"]
 }

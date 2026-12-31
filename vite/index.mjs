@@ -22,18 +22,20 @@
  *
  * Production builds are emitted as a single IIFE script (plus extracted CSS)
  * that reads `vue`, `laravel-nova`, `laravel-nova-ui/vue`, `laravel-nova-util` and
- * `@inertiajs/vue3` from the globals exposed by Nova, exactly like the Mix build. While the dev
+ * `@inertiajs/vue3` from the globals exposed by Nova, exactly like the Mix build. Components for
+ * Nova's React theme use `theme: 'react'`, see `REACT_GLOBALS` for their modules. While the dev
  * server is running a `hot` file is written to the output directory so
  * `Nova::vite()` loads the entrypoints straight from the dev server.
  *
  * Vue components are hot-updated when Nova runs a development build of Vue
  * (`php vendor/bin/testbench nova:devtool enable-vue-devtool`), otherwise
- * the page is reloaded when they change. Styles are always hot-swapped.
+ * the page is reloaded when they change, as it is for React components. Styles are always
+ * hot-swapped.
  */
 import fs from 'node:fs'
 import path from 'node:path'
 
-const NOVA_GLOBALS = {
+const VUE_GLOBALS = {
   vue: 'Vue',
   'laravel-nova': 'LaravelNova',
   // Nova's name for the components, and the earlier one that existing packages import.
@@ -43,6 +45,19 @@ const NOVA_GLOBALS = {
   // Nova's copy of Inertia, so components use the router and page Nova started.
   '@inertiajs/vue3': 'InertiaVue',
 }
+
+// Only for components of the React theme: one for Vue may have its own copy of React.
+const REACT_GLOBALS = {
+  react: 'React',
+  'react-dom': 'ReactDOM',
+  'react-dom/client': 'ReactDOM',
+  'react/jsx-runtime': 'ReactJSXRuntime',
+  'laravel-nova/react': 'LaravelNova',
+  'laravel-nova-ui/react': 'LaravelNovaUi',
+  '@inertiajs/react': 'InertiaReact',
+}
+
+const THEME_GLOBALS = { vue: VUE_GLOBALS, react: REACT_GLOBALS }
 
 const CSS_EXTENSIONS = /\.(css|less|sass|scss|styl|stylus|pcss|postcss)$/
 
@@ -55,6 +70,7 @@ const RESOLVED_HMR_RUNTIME_ID = '\0' + HMR_RUNTIME_ID
 /**
  * @param {object} options
  * @param {string|string[]} options.input Entrypoint(s), relative to the project root.
+ * @param {'vue'|'react'} [options.theme] The Nova theme the component is for, defaults to `vue`.
  * @param {string} [options.outDir] Output directory, defaults to `dist`.
  * @param {Record<string, string>} [options.globals] Additional `module => window global` mappings.
  * @returns {import('vite').Plugin[]}
@@ -68,7 +84,13 @@ export default function nova(options) {
 
   const input = [].concat(config.input)
   const outDir = config.outDir ?? 'dist'
-  const globals = { ...NOVA_GLOBALS, ...(config.globals ?? {}) }
+  const theme = config.theme ?? 'vue'
+
+  if (!Object.hasOwn(THEME_GLOBALS, theme)) {
+    throw new Error(`laravel-nova-devtool: the "theme" must be "vue" or "react", "${theme}" given.`)
+  }
+
+  const globals = { ...THEME_GLOBALS[theme], ...(config.globals ?? {}) }
   const scriptInput = input.filter(entry => !CSS_EXTENSIONS.test(entry))
 
   if (scriptInput.length !== 1) {
@@ -78,16 +100,23 @@ export default function nova(options) {
   }
 
   return [
-    buildPlugin({ input, scriptInput, outDir, globals }),
+    buildPlugin({ input, scriptInput, outDir, globals, theme }),
     globalsPlugin({ globals }),
-    hmrPlugin({ scriptInput }),
+    ...(theme === 'vue' ? [hmrPlugin({ scriptInput })] : []),
   ]
+}
+
+/**
+ * The directory of the `@` alias: `resources/js`, or the one with the sources for a theme that has the entrypoint.
+ */
+function sourceDirectory([entry]) {
+  return entry.match(/^(?:\.\/)?(resources\/(?:vue|react))\//)?.[1] ?? 'resources/js'
 }
 
 /**
  * Configure Vite, and manage the `hot` file used by `Nova::vite()`.
  */
-function buildPlugin({ input, scriptInput, outDir, globals }) {
+function buildPlugin({ input, scriptInput, outDir, globals, theme }) {
   let resolvedConfig
   let hotFile
 
@@ -100,10 +129,12 @@ function buildPlugin({ input, scriptInput, outDir, globals }) {
 
       return {
         base: command === 'build' ? './' : (userConfig.base ?? '/'),
+        // The dev server would otherwise import `react/jsx-dev-runtime`, which Nova doesn't have.
+        ...(theme === 'react' && { oxc: { jsx: { runtime: 'automatic', development: false } } }),
         resolve: {
           // Laravel Mix resolved `.vue` files without the extension.
           extensions: ['.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json', '.vue'],
-          alias: { '@': path.resolve(root, 'resources/js') },
+          alias: { '@': path.resolve(root, sourceDirectory(scriptInput)) },
         },
         build: {
           outDir,

@@ -33,6 +33,18 @@ $files->copyDirectory("{$workingPath}/dist/ui/components", "{$workingPath}/types
 // TypeScript doesn't emit declarations that are written by hand...
 $files->copy("{$workingPath}/vendor/laravel/nova/resources/ui/components/types.d.ts", "{$workingPath}/types/@types/laravel-nova-ui/types.d.ts");
 $files->put("{$workingPath}/types/@types/laravel-nova-ui/vue.d.ts", "export * from './index';\n");
+
+// The same components for Nova's React theme are the `laravel-nova-ui/react` module.
+$files->copyDirectory("{$workingPath}/dist/ui/react", "{$workingPath}/types/@types/laravel-nova-ui/react");
+$files->copy("{$workingPath}/vendor/laravel/nova/resources/ui/react/ui.d.ts", "{$workingPath}/types/@types/laravel-nova-ui/react/ui.d.ts");
+$files->prepend("{$workingPath}/types/@types/laravel-nova-ui/react/index.d.ts", "import './ui';\n");
+$files->ensureDirectoryExists("{$workingPath}/types/@types/laravel-nova-ui/shared");
+$files->copy("{$workingPath}/dist/ui/shared/badge.d.ts", "{$workingPath}/types/@types/laravel-nova-ui/shared/badge.d.ts");
+
+foreach ($files->files("{$workingPath}/types/@types/laravel-nova-ui/react") as $file) {
+    $files->put($file->getPathname(), str_replace("'../components/types'", "'../types'", $file->getContents()));
+}
+
 $files->deleteDirectory("{$workingPath}/dist/ui");
 
 // Nova's sources import each other with aliases, which only its own build and this package's `tsconfig.json` know.
