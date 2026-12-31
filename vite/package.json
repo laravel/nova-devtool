@@ -6,11 +6,21 @@
   "type": "module",
   "types": "./index.d.ts",
   "exports": {
-    ".": {
+    "./vite": {
       "types": "./index.d.ts",
       "default": "./index.mjs"
     },
-    "./unique": "./unique.cjs"
+    "./unique": "./unique.cjs",
+    "./types": {
+      "types": "./types.d.ts"
+    },
+    "./api": {
+      "types": "./api.d.ts"
+    },
+    "./api/pages": {
+      "types": "./api-pages.d.ts"
+    },
+    "./package.json": "./package.json"
   },
   "peerDependencies": {
     "@inertiajs/core": "^3.0.0",

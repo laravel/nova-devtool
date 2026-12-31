@@ -164,7 +164,7 @@ class GeneratorCommandTest extends TestCase
         $package = json_decode(file_get_contents(join_paths($path, 'package.json')), true);
 
         $this->assertSame('vite build', $package['scripts']['build']);
-        $this->assertSame('file:vendor/laravel/nova-devtool/vite', $package['devDependencies']['laravel-nova-devtool']);
+        $this->assertSame('file:vendor/laravel/nova-devtool/vite', $package['devDependencies']['laravel-nova']);
         $this->assertArrayHasKey('vite', $package['devDependencies']);
         $this->assertArrayHasKey('@vitejs/plugin-vue', $package['devDependencies']);
         $this->assertArrayNotHasKey('laravel-mix', $package['devDependencies']);
@@ -218,7 +218,7 @@ class GeneratorCommandTest extends TestCase
 
         $package = json_decode(file_get_contents(join_paths($path, 'package.json')), true);
 
-        $this->assertSame(['autoprefixer', 'laravel-nova-devtool', 'postcss', 'postcss-import', 'vite'], array_keys($package['devDependencies']));
+        $this->assertSame(['autoprefixer', 'laravel-nova', 'postcss', 'postcss-import', 'vite'], array_keys($package['devDependencies']));
         $this->assertStringContainsString("Nova::vite('price-tracker', __DIR__.'/../dist')->forTheme('react');", file_get_contents(join_paths($path, $registersAssets)));
         $this->assertStringStartsWith("import '../css/{$entrypoint}.css'\n", file_get_contents(join_paths($path, 'resources', 'react', "{$entrypoint}.jsx")));
         $this->assertStringContainsString("\n/dist/hot\n", file_get_contents(join_paths($path, '.gitignore')));
@@ -481,7 +481,7 @@ class GeneratorCommandTest extends TestCase
         $package = json_decode(file_get_contents(join_paths($path, 'package.json')), true);
 
         $this->assertSame('mix --production', $package['scripts']['production']);
-        $this->assertSame('file:vendor/laravel/nova-devtool/mix', $package['devDependencies']['laravel-nova-devtool']);
+        $this->assertSame('file:vendor/laravel/nova-devtool/mix', $package['devDependencies']['laravel-nova']);
         $this->assertArrayHasKey('laravel-mix', $package['devDependencies']);
         $this->assertArrayNotHasKey('vite', $package['devDependencies']);
         $this->assertStringContainsString(

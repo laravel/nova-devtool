@@ -1,5 +1,5 @@
 import { __ } from 'laravel-nova/react'
-import { Badge, Button, Checkbox, Icon, Loader, buttonClass, type ButtonProps } from 'laravel-nova-ui/react'
+import { Badge, Button, Checkbox, Icon, Loader, buttonClass, type ButtonProps } from 'laravel-nova/ui/react'
 
 const variant: ButtonProps['variant'] = 'outline'
 

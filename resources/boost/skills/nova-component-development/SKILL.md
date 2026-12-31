@@ -49,14 +49,14 @@ Available generators: `nova:resource`, `nova:base-resource`, `nova:action`, `nov
 
 ## Compiling assets
 
-Install exactly one bundler package as `laravel-nova-devtool`. It is installed from Composer's `vendor` directory, so it always matches the installed Nova Devtool:
+Install exactly one bundler package as `laravel-nova`. It is installed from Composer's `vendor` directory, so it always matches the installed Nova Devtool:
 
 ```shell
 # Vite (recommended)
-npm install --save-dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/vite"
+npm install --save-dev "laravel-nova@file:vendor/laravel/nova-devtool/vite"
 
 # Laravel Mix
-npm install --save-dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/mix"
+npm install --save-dev "laravel-nova@file:vendor/laravel/nova-devtool/mix"
 ```
 
 `php vendor/bin/testbench nova:devtool install` installs the right one, detecting the bundler from `vite.config.*` or `webpack.mix.js`. For pnpm, Yarn or Bun, pass `--package-manager=pnpm|yarn|bun`, or let the `nova:devtool` commands detect it from `package.json` or the lockfile. When installing manually, also install the required peers listed in the package's `package.json` (the bundler and its plugins): Yarn doesn't install peer dependencies, pnpm keeps them out of the component's reach, and NPM skips them when `vendor/laravel/nova-devtool` is a symlink. The `nova:devtool` commands install them for you. Compiling assets requires Node.js 22.12+ (or Bun compatible with it).
@@ -67,7 +67,7 @@ npm install --save-dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/mi
 // vite.config.mjs
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import nova from 'laravel-nova-devtool'
+import nova from 'laravel-nova/vite'
 
 export default defineConfig({
   plugins: [
@@ -94,7 +94,7 @@ Rules for the Vite plugin:
 
 - Use exactly one JavaScript entrypoint. Import the component's CSS from it rather than adding a CSS entry.
 - `outDir` defaults to `dist`. Commit the compiled `dist` assets, and add `/dist/hot` to `.gitignore`.
-- `vue`, `laravel-nova`, `laravel-nova-ui/vue`, `laravel-nova-util` and `@inertiajs/vue3` are read from the globals Nova exposes. Don't bundle another copy of Vue or Inertia: import `router`, `usePage()` and `useForm()` from `@inertiajs/vue3` and they use Nova's router and page. Map extra modules to window globals with the `globals` option.
+- `vue`, `laravel-nova`, `laravel-nova/ui/vue`, `laravel-nova/util` and `@inertiajs/vue3` are read from the globals Nova exposes. Don't bundle another copy of Vue or Inertia: import `router`, `usePage()` and `useForm()` from `@inertiajs/vue3` and they use Nova's router and page. Map extra modules to window globals with the `globals` option.
 - While `npm run dev` (`vite`) is running, Nova loads the assets from the Vite dev server. Run `npm run build` before committing.
 
 ### Vue and React themes
@@ -117,7 +117,7 @@ Nova::vite('my-field', [
 ]);
 ```
 
-- `react`, `react-dom`, `@inertiajs/react`, `laravel-nova/react` and `laravel-nova-ui/react` are read from Nova. Don't install or bundle React.
+- `react`, `react-dom`, `@inertiajs/react`, `laravel-nova/react` and `laravel-nova/ui/react` are read from Nova. Don't install or bundle React.
 - React components receive props instead of using Nova's mixins, such as `value`, `schema` and `onChange` for a form field.
 - The `component:*` generators create components for both themes. Pass `--theme=vue` or `--theme=react` for one, or `--mix` for Vue only.
 - To preview the React version in the workbench, add `NOVA_THEME=react` under `env` in `testbench.yaml`.
@@ -128,12 +128,12 @@ Nova::vite('my-field', [
 // webpack.mix.js
 let mix = require('laravel-mix')
 
-mix.extend('nova', new require('laravel-nova-devtool'))
+mix.extend('nova', new require('laravel-nova/mix'))
 ```
 
-Register the assets with `Nova::mix('my-field', __DIR__.'/../dist/mix-manifest.json')`. While `mix watch --hot` is running, Nova loads them from webpack's dev server. It writes the dev server's URL to `dist/hot` and fails if the `dist` directory doesn't exist, so create `dist` first. Components using the `unique` PostCSS plugin require it from `laravel-nova-devtool/unique`.
+Register the assets with `Nova::mix('my-field', __DIR__.'/../dist/mix-manifest.json')`. While `mix watch --hot` is running, Nova loads them from webpack's dev server. It writes the dev server's URL to `dist/hot` and fails if the `dist` directory doesn't exist, so create `dist` first. Components using the `unique` PostCSS plugin require it from `laravel-nova/unique`.
 
-Nova 6 has no Vuex store. A Mix component that must keep using `$store`, `Nova.store` or Vuex's helpers can `import 'laravel-nova-devtool/vuex'` at the top of its JavaScript entrypoint. It isn't available with Vite: use `Nova.useNovaStore()`, `Nova.useNotificationsStore()` and `Nova.useFilterStore(name)` in new code, and before migrating to Vite.
+Nova 6 has no Vuex store. A Mix component that must keep using `$store`, `Nova.store` or Vuex's helpers can `import 'laravel-nova/vuex'` at the top of its JavaScript entrypoint. It isn't available with Vite: use `Nova.useNovaStore()`, `Nova.useNotificationsStore()` and `Nova.useFilterStore(name)` in new code, and before migrating to Vite.
 
 ### Migrating from Laravel Mix to Vite
 

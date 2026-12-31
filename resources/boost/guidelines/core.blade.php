@@ -12,7 +12,7 @@ php vendor/bin/testbench nova:resource Post --preset=workbench
 </code-snippet>
 @endverbatim
 
-- Compile assets with the `laravel-nova-devtool` NPM package, installed from `vendor/laravel/nova-devtool/vite` (preferred) or `vendor/laravel/nova-devtool/mix`; never both. Register the compiled assets from the component's service provider:
+- Compile assets with the `laravel-nova` NPM package, installed from `vendor/laravel/nova-devtool/vite` (preferred) or `vendor/laravel/nova-devtool/mix`; never both. Register the compiled assets from the component's service provider:
 
 @verbatim
 <code-snippet name="Register a component's Vite assets" lang="php">
@@ -22,5 +22,5 @@ Nova::serving(function (ServingNova $event) {
 </code-snippet>
 @endverbatim
 
-- Don't bundle `vue`, `laravel-nova`, `laravel-nova-ui/vue`, `laravel-nova-util` or `@inertiajs/vue3`: they are read from the globals Nova exposes. Run `npm run build` and commit `dist` before releasing.
+- Don't bundle `vue`, `laravel-nova`, `laravel-nova/ui/vue`, `laravel-nova/util` or `@inertiajs/vue3`: they are read from the globals Nova exposes. Run `npm run build` and commit `dist` before releasing.
 - Use the `nova-component-development` skill for workbench setup, bundler configuration, migrating from Laravel Mix to Vite, Vue DevTool and hot module replacement.

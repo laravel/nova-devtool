@@ -1,4 +1,4 @@
-declare module 'laravel-nova-util' {
+declare module 'laravel-nova/util' {
   import type { Component, ComponentPublicInstance, VNode } from 'vue';
 
   export type LazyPage = { load(): Promise<Component> };

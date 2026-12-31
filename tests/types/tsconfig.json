@@ -9,7 +9,7 @@
     "skipLibCheck": true,
     "types": [],
     "typeRoots": ["../../types/@types"],
-    "paths": { "laravel-nova-devtool": ["../../types/index.d.ts"] }
+    "paths": { "laravel-nova/types": ["../../types/index.d.ts"] }
   },
   "include": ["./*.ts", "./*.tsx", "../../types"]
 }

@@ -1,6 +1,6 @@
-import { lazyPage } from 'laravel-nova-util'
+import { lazyPage } from 'laravel-nova/util'
 import { defineComponent } from 'vue'
-import type { HttpResponse, Nova as NovaApp, PaletteContext } from 'laravel-nova-devtool'
+import type { HttpResponse, Nova as NovaApp, PaletteContext } from 'laravel-nova/types'
 
 declare const Nova: NovaApp
 
