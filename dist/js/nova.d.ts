@@ -1,8 +1,8 @@
 /**
  * @typedef {any} Component A component of the framework that Nova's interface uses.
- * @typedef {import('./bootstrap/http').HttpInstance} HttpInstance
- * @typedef {import('./bootstrap/http').HttpRequestConfig} HttpRequestConfig
- * @typedef {import('./bootstrap/http').HttpResponse} HttpResponse
+ * @typedef {import('./types/http').HttpInstance} HttpInstance
+ * @typedef {import('./types/http').HttpRequestConfig} HttpRequestConfig
+ * @typedef {import('./types/http').HttpResponse} HttpResponse
  * @typedef {Object<string, any>} AppConfig
  * @typedef {(app: any, store?: object) => void} BootingCallback
  * @typedef {(app: any, store?: object) => void} BootedCallback
@@ -80,26 +80,9 @@ export default class Nova {
      */
     protected $toasted: import("../js/util/toaster").Toaster;
     /** @public */
-    public $progress: {
-        start: () => void;
-        done: () => void;
-        set: (n: number) => void;
-        inc: (amount?: number) => void;
-        isStarted: () => boolean;
-        remove: () => void;
-        readonly status: number | null;
-    };
+    public $progress: import("./types/nova").NovaProgress;
     /** @public */
-    public $logger: {
-        debug: (...messages: any[]) => void;
-        warn: (...messages: any[]) => void;
-        error: (...messages: any[]) => void;
-        deprecated: (feature: string, options?: {
-            since?: string;
-            use?: string;
-            removedIn?: string;
-        }) => void;
-    };
+    public $logger: import("./types/nova").NovaLogger;
     /** @public */
     public $router: import("@inertiajs/core").Router;
     /** @private */
@@ -391,9 +374,9 @@ export default class Nova {
  * A component of the framework that Nova's interface uses.
  */
 export type Component = any;
-export type HttpInstance = import("./bootstrap/http").HttpInstance;
-export type HttpRequestConfig = import("./bootstrap/http").HttpRequestConfig;
-export type HttpResponse = import("./bootstrap/http").HttpResponse;
+export type HttpInstance = import("./types/http").HttpInstance;
+export type HttpRequestConfig = import("./types/http").HttpRequestConfig;
+export type HttpResponse = import("./types/http").HttpResponse;
 export type AppConfig = {
     [x: string]: any;
 };
