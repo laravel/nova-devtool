@@ -8,8 +8,6 @@ const configure = (options, command = 'build') =>
 
 const globals = options => configure(options).build.rolldownOptions.output.globals
 
-const alias = options => configure(options).resolve.alias['@']
-
 test('it uses the modules of the Vue theme by default', () => {
   for (const options of ['resources/js/field.js', { input: 'resources/vue/field.js', theme: 'vue' }]) {
     assert.equal(globals(options).vue, 'Vue')
@@ -55,21 +53,13 @@ test('it refuses an unknown theme', () => {
   assert.throws(() => nova({ input: 'resources/js/field.js', theme: 'constructor' }), /"vue" or "react"/)
 })
 
-test('it points the @ alias to the sources of the component', () => {
-  const directories = {
-    'resources/js/field.js': 'resources/js',
-    './resources/vue/field.js': 'resources/vue',
-    'resources/react/field.jsx': 'resources/react',
-    'resources/js/vue/field.js': 'resources/js',
-    'src/field.js': 'resources/js',
+test('it has an alias for each directory with sources', () => {
+  for (const options of ['resources/js/field.js', { input: 'resources/react/field.jsx', theme: 'react' }]) {
+    assert.deepEqual(configure(options).resolve.alias, {
+      '@': path.resolve('/component', 'resources/js'),
+      '~js': path.resolve('/component', 'resources/js'),
+      '~vue': path.resolve('/component', 'resources/vue'),
+      '~react': path.resolve('/component', 'resources/react'),
+    })
   }
-
-  for (const [input, directory] of Object.entries(directories)) {
-    assert.equal(alias({ input }), path.resolve('/component', directory))
-  }
-
-  assert.equal(
-    alias({ input: ['resources/css/field.css', 'resources/react/field.jsx'], theme: 'react' }),
-    path.resolve('/component', 'resources/react')
-  )
 })

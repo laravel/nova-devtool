@@ -96,6 +96,8 @@ Then name the theme when registering the assets: `Nova::vite('my-field', __DIR__
 
 The component imports `react`, `react-dom`, `@inertiajs/react`, `laravel-nova/react` and `laravel-nova-ui/react` from Nova, so it shares Nova's copy of React and doesn't install its own. The page is reloaded when a React component changes.
 
+Components may import from their own sources with `~vue/` for `resources/vue`, `~react/` for `resources/react`, and `~js/` for `resources/js`, such as code that both versions share. `@/` is `resources/js` too.
+
 To support both themes, compile each version with its own configuration, such as `vite.react.config.mjs`, and give the React one another output directory, such as `outDir: 'dist/react'`. Compile Vue first, as it empties `dist`.
 
 ##### Hot Module Replacement

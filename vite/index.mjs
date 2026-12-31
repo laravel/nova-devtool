@@ -107,13 +107,6 @@ export default function nova(options) {
 }
 
 /**
- * The directory of the `@` alias: `resources/js`, or the one with the sources for a theme that has the entrypoint.
- */
-function sourceDirectory([entry]) {
-  return entry.match(/^(?:\.\/)?(resources\/(?:vue|react))\//)?.[1] ?? 'resources/js'
-}
-
-/**
  * Configure Vite, and manage the `hot` file used by `Nova::vite()`.
  */
 function buildPlugin({ input, scriptInput, outDir, globals, theme }) {
@@ -134,7 +127,13 @@ function buildPlugin({ input, scriptInput, outDir, globals, theme }) {
         resolve: {
           // Laravel Mix resolved `.vue` files without the extension.
           extensions: ['.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json', '.vue'],
-          alias: { '@': path.resolve(root, sourceDirectory(scriptInput)) },
+          alias: {
+            '@': path.resolve(root, 'resources/js'),
+            // The same names as in Nova's own sources.
+            '~js': path.resolve(root, 'resources/js'),
+            '~vue': path.resolve(root, 'resources/vue'),
+            '~react': path.resolve(root, 'resources/react'),
+          },
         },
         build: {
           outDir,
