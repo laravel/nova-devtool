@@ -503,7 +503,7 @@ abstract class GeneratorCommand extends Command
     /**
      * Get the NPM packages the component is compiled with.
      *
-     * Nova Devtool's package for the asset bundler is installed as `laravel-nova`, along with its required peer
+     * Nova Devtool's package for the asset bundler is installed, along with its required peer
      * dependencies: Yarn doesn't install peer dependencies, pnpm keeps them out of the component's reach, and NPM skips
      * them when `vendor/laravel/nova-devtool` is a symlink, while `vite.config.mjs` or `webpack.mix.js` imports them.
      *
@@ -512,7 +512,7 @@ abstract class GeneratorCommand extends Command
     protected function packageDevDependencies(Component $component): array
     {
         $dependencies = [
-            'laravel-nova' => "file:vendor/laravel/nova-devtool/{$component->bundler}",
+            "@laravel-nova/{$component->bundler}" => "file:vendor/laravel/nova-devtool/{$component->bundler}",
             ...InstallNovaDevtoolPackage::requiredPeerDependenciesOf($component->bundler),
             ...$this->devDependencies($component),
         ];

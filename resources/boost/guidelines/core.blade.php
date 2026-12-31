@@ -12,7 +12,7 @@ php vendor/bin/testbench nova:resource Post --preset=workbench
 </code-snippet>
 @endverbatim
 
-- Compile assets with the `laravel-nova` NPM package, installed from `vendor/laravel/nova-devtool/vite` (preferred) or `vendor/laravel/nova-devtool/mix`; never both. Register the compiled assets from the component's service provider:
+- Compile assets with the `@laravel-nova/vite` NPM package (preferred), installed from `vendor/laravel/nova-devtool/vite`, or `@laravel-nova/mix`, from `vendor/laravel/nova-devtool/mix`. Register the compiled assets from the component's service provider:
 
 @verbatim
 <code-snippet name="Register a component's Vite assets" lang="php">

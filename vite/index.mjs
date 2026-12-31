@@ -2,15 +2,14 @@
  * Vite plugin for building Laravel Nova components.
  *
  * This is the Vite counterpart of the `NovaExtension` Laravel Mix extension
- * (the `mix` package), and requires Vite 8. Install it, with Vite, as
- * `laravel-nova`:
+ * (the `mix` package), and requires Vite 8. Install it, with Vite:
  *
- *   npm install --save-dev "laravel-nova@file:vendor/laravel/nova-devtool/vite"
+ *   npm install --save-dev "@laravel-nova/vite@file:vendor/laravel/nova-devtool/vite"
  *
  *   // vite.config.mjs
  *   import { defineConfig } from 'vite'
  *   import vue from '@vitejs/plugin-vue'
- *   import nova from 'laravel-nova/vite'
+ *   import nova from '@laravel-nova/vite'
  *
  *   export default defineConfig({
  *     plugins: [vue(), nova({ input: 'resources/js/field.js' })],

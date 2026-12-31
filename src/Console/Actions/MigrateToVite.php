@@ -17,9 +17,9 @@ class MigrateToVite extends Action
      * @var array<int, string>
      */
     protected static array $laravelMixPackages = [
+        '@laravel-nova/mix',
         '@vue/compiler-sfc',
         'laravel-mix',
-        'laravel-nova',
         'laravel-nova-devtool',
         'vue-loader',
         'webpack',
@@ -98,8 +98,8 @@ class MigrateToVite extends Action
             $blockers[] = sprintf('`%s` uses `process.env.MIX_*` variables: replace them with `import.meta.env.VITE_*`.', $file);
         }
 
-        foreach ($this->filesMatching('resources', '/[\'"]laravel-nova(?:-devtool)?\/vuex[\'"]/', ['js', 'ts', 'vue']) as $file) {
-            $blockers[] = sprintf('`%s` imports `laravel-nova/vuex`, which is only available using Laravel Mix: use Nova\'s Pinia stores instead, such as `Nova.useFilterStore()`.', $file);
+        foreach ($this->filesMatching('resources', '/[\'"](?:@laravel-nova\/mix|laravel-nova-devtool)\/vuex[\'"]/', ['js', 'ts', 'vue']) as $file) {
+            $blockers[] = sprintf('`%s` imports `@laravel-nova/mix/vuex`, which is only available using Laravel Mix: use Nova\'s Pinia stores instead, such as `Nova.useFilterStore()`.', $file);
         }
 
         foreach ($this->filesMatching('src', '/Nova::mix\([^;]*,[^;]*,[^;]*\)\s*;/', ['php']) as $file) {

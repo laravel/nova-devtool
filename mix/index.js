@@ -1,4 +1,4 @@
-// Install as `laravel-nova` using `npm install --save-dev "laravel-nova@file:vendor/laravel/nova-devtool/mix"`.
+// Install using `npm install --save-dev "@laravel-nova/mix@file:vendor/laravel/nova-devtool/mix"`.
 class NovaExtension {
   name() {
     return 'nova-extension'
