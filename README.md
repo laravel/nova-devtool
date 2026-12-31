@@ -65,7 +65,7 @@ export default defineConfig({
   plugins: [
     vue(),
     nova({
-      input: 'resources/js/field.js',
+      input: 'resources/vue/field.js',
     }),
   ],
 })
@@ -98,7 +98,38 @@ The component imports `react`, `react-dom`, `@inertiajs/react`, `laravel-nova/re
 
 Components may import from their own sources with `~vue/` for `resources/vue`, `~react/` for `resources/react`, and `~js/` for `resources/js`, such as code that both versions share. `@/` is `resources/js` too.
 
-To support both themes, compile each version with its own configuration, such as `vite.react.config.mjs`, and give the React one another output directory, such as `outDir: 'dist/react'`. Compile Vue first, as it empties `dist`.
+##### Components for Both Themes
+
+Give the plugin an entrypoint for each theme, instead of `input` and `theme`:
+
+```js
+// vite.config.mjs
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import nova from 'laravel-nova-devtool'
+
+export default defineConfig({
+  plugins: [
+    vue(),
+    nova({
+      vue: 'resources/vue/field.js',
+      react: 'resources/react/field.jsx',
+    }),
+  ],
+})
+```
+
+`vite build` compiles them to `dist/vue` and `dist/react`, and one dev server serves both. Register each from the component's service provider. Assets that don't name a theme are for Vue:
+
+```php
+Nova::vite('my-field', __DIR__.'/../dist/vue');
+Nova::vite('my-field', __DIR__.'/../dist/react')->forTheme('react');
+```
+
+Add `/dist/vue/hot` and `/dist/react/hot` to `.gitignore`.
+
+> [!NOTE]
+> The dev server can't load the Vue version of such a component when it bundles its own copy of React. Compile each version with its own Vite configuration instead, using `input` and `theme`, with `outDir: 'dist/vue'` and `outDir: 'dist/react'`.
 
 ##### Hot Module Replacement
 
@@ -185,6 +216,20 @@ cpx laravel/nova-devtool:^2.0 component:field acme/color-picker --path=packages/
 ```
 
 The component's class is named after it (e.g. `PriceTracker`). When that name is also used by a class the component imports, such as `Card` for the `acme/card` card, the import is aliased (`use Laravel\Nova\Card as NovaCard;`). Names giving a class name PHP doesn't allow (e.g. `acme/list` or `acme/3d-viewer`) are refused.
+
+Components support both of Nova's themes, Vue and React (see [Components for Both Themes](#components-for-both-themes)). Pass the `--theme` option to create one for a single theme:
+
+```shell
+cpx laravel/nova-devtool:^2.0 component:field acme/color-picker --theme=vue
+cpx laravel/nova-devtool:^2.0 component:field acme/color-picker --theme=react
+```
+
+The sources for each theme are in `resources/vue` and `resources/react`. Components for React are always compiled using Vite, so the `--mix` option creates a component for Vue only. To preview the React version in Nova Workbench, set the theme in `testbench.yaml` once it's created:
+
+```yaml
+env:
+  - NOVA_THEME=react
+```
 
 Components are compiled using Vite, or using Laravel Mix when you pass the `--mix` option. The component's `package.json` installs Nova Devtool's package for the bundler as `laravel-nova-devtool`, along with its required peer dependencies. The command refuses to create a component in a directory that isn't empty, unless you pass the `--force` option. When Nova Devtool is already installed, you may also run the commands using `vendor/bin/nova-devtool`.
 

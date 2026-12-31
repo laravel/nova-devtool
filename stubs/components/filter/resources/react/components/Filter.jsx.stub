@@ -1,0 +1,20 @@
+/** Nova shows the name of the filter above it, and filters the resources when `onChange` is called. */
+export default function Filter({ filter, value, onChange }) {
+  const { label, options = [] } = filter.attributes
+
+  return (
+    <select
+      aria-label={label}
+      className="form-control form-input form-control-bordered form-select w-full"
+      value={value ?? ''}
+      onChange={event => onChange(event.target.value)}
+    >
+      <option value="">—</option>
+      {options.map(option => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  )
+}

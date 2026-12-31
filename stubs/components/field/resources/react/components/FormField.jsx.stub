@@ -1,0 +1,21 @@
+/** Nova keeps the value, and shows the label, the help text and the errors of the field around it. */
+export default function FormField({ id, name, value, schema, errors, describedBy, onChange }) {
+  const invalid = errors[name] !== undefined
+
+  return (
+    <input
+      id={id}
+      type="text"
+      dusk={name}
+      className={`w-full form-control form-input form-control-bordered ${
+        invalid ? 'form-control-bordered-error' : ''
+      }`}
+      aria-invalid={invalid || undefined}
+      aria-describedby={describedBy}
+      disabled={schema.readonly}
+      placeholder={schema.label}
+      value={value ?? ''}
+      onChange={event => onChange(event.target.value)}
+    />
+  )
+}

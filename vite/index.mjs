@@ -27,6 +27,10 @@
  * server is running a `hot` file is written to the output directory so
  * `Nova::vite()` loads the entrypoints straight from the dev server.
  *
+ * A component for both themes has an entrypoint for each, compiled to `dist/vue` and `dist/react`:
+ *
+ *   nova({ vue: 'resources/vue/field.js', react: 'resources/react/field.jsx' })
+ *
  * Vue components are hot-updated when Nova runs a development build of Vue
  * (`php vendor/bin/testbench nova:devtool enable-vue-devtool`), otherwise
  * the page is reloaded when they change, as it is for React components. Styles are always
@@ -63,34 +67,73 @@ const CSS_EXTENSIONS = /\.(css|less|sass|scss|styl|stylus|pcss|postcss)$/
 
 const SHIM_PREFIX = '\0nova-global:'
 
+const normalizePath = file => file.split(path.sep).join('/')
+
 const HMR_RUNTIME_ID = 'virtual:laravel-nova-devtool/hmr-runtime'
 
 const RESOLVED_HMR_RUNTIME_ID = '\0' + HMR_RUNTIME_ID
 
 /**
  * @param {object} options
- * @param {string|string[]} options.input Entrypoint(s), relative to the project root.
- * @param {'vue'|'react'} [options.theme] The Nova theme the component is for, defaults to `vue`.
- * @param {string} [options.outDir] Output directory, defaults to `dist`.
+ * @param {string|string[]} [options.input] Entrypoint(s), relative to the project root.
+ * @param {'vue'|'react'} [options.theme] The Nova theme that `input` is for, defaults to `vue`.
+ * @param {string|string[]} [options.vue] Entrypoint(s) for the Vue theme, instead of `input`.
+ * @param {string|string[]} [options.react] Entrypoint(s) for the React theme, instead of `input`.
+ * @param {string} [options.outDir] Output directory, defaults to `dist`. A component for both themes has a directory
+ *   for each in it: `dist/vue` and `dist/react`.
  * @param {Record<string, string>} [options.globals] Additional `module => window global` mappings.
  * @returns {import('vite').Plugin[]}
  */
 export default function nova(options) {
-  const config = typeof options === 'string' ? { input: options } : { ...options }
+  const targets = resolveTargets(typeof options === 'string' ? { input: options } : { ...options })
+  const vue = targets.find(({ theme }) => theme === 'vue')
 
-  if (!config.input) {
-    throw new Error('laravel-nova-devtool: missing configuration for "input".')
-  }
+  return [
+    buildPlugin({ targets }),
+    globalsPlugin({ targets }),
+    ...(vue ? [hmrPlugin(vue)] : []),
+  ]
+}
 
-  const input = [].concat(config.input)
+/**
+ * Get what to compile for each theme.
+ */
+function resolveTargets(config) {
+  const themes = Object.keys(THEME_GLOBALS).filter(theme => config[theme])
   const outDir = config.outDir ?? 'dist'
-  const theme = config.theme ?? 'vue'
 
-  if (!Object.hasOwn(THEME_GLOBALS, theme)) {
-    throw new Error(`laravel-nova-devtool: the "theme" must be "vue" or "react", "${theme}" given.`)
+  if (themes.length === 0) {
+    if (!config.input) {
+      throw new Error('laravel-nova-devtool: missing configuration for "input".')
+    }
+
+    const theme = config.theme ?? 'vue'
+
+    if (!Object.hasOwn(THEME_GLOBALS, theme)) {
+      throw new Error(`laravel-nova-devtool: the "theme" must be "vue" or "react", "${theme}" given.`)
+    }
+
+    return [resolveTarget(theme, config.input, outDir, config.globals)]
   }
 
-  const globals = { ...THEME_GLOBALS[theme], ...(config.globals ?? {}) }
+  if (config.input || config.theme) {
+    throw new Error(
+      'laravel-nova-devtool: "input" and "theme" can\'t be used together with "vue" or "react".'
+    )
+  }
+
+  return themes.map(theme =>
+    resolveTarget(
+      theme,
+      config[theme],
+      themes.length === 1 ? outDir : path.posix.join(outDir, theme),
+      config.globals
+    )
+  )
+}
+
+function resolveTarget(theme, entries, outDir, globals = {}) {
+  const input = [].concat(entries)
   const scriptInput = input.filter(entry => !CSS_EXTENSIONS.test(entry))
 
   if (scriptInput.length !== 1) {
@@ -99,19 +142,61 @@ export default function nova(options) {
     )
   }
 
-  return [
-    buildPlugin({ input, scriptInput, outDir, globals, theme }),
-    globalsPlugin({ globals }),
-    ...(theme === 'vue' ? [hmrPlugin({ scriptInput })] : []),
-  ]
+  return { theme, input, scriptInput, outDir, globals: { ...THEME_GLOBALS[theme], ...globals } }
+}
+
+const buildOptions = ({ scriptInput, outDir, globals }) => ({
+  outDir,
+  emptyOutDir: true,
+  manifest: 'manifest.json',
+  // Extract CSS into a single stylesheet served by Nova instead of
+  // injecting it at runtime from the IIFE bundle.
+  cssCodeSplit: false,
+  rolldownOptions: {
+    input: scriptInput,
+    external: Object.keys(globals),
+    output: {
+      format: 'iife',
+      globals,
+      entryFileNames: 'js/[name]-[hash].js',
+      assetFileNames: 'assets/[name]-[hash][extname]',
+    },
+  },
+})
+
+/**
+ * Compile each theme in an environment of its own, as they differ in the modules that come from Nova.
+ *
+ * Vite always has the `client` environment, so the first theme uses that one.
+ */
+function buildEnvironments(targets) {
+  const names = targets.map(({ theme }, index) => (index === 0 ? 'client' : theme))
+
+  return {
+    environments: Object.fromEntries(
+      targets.map((target, index) => [
+        names[index],
+        { consumer: 'client', build: buildOptions(target) },
+      ])
+    ),
+    builder: {
+      async buildApp(builder) {
+        for (const name of names) {
+          await builder.build(builder.environments[name])
+        }
+      },
+    },
+  }
 }
 
 /**
- * Configure Vite, and manage the `hot` file used by `Nova::vite()`.
+ * Configure Vite, and manage the `hot` files used by `Nova::vite()`.
  */
-function buildPlugin({ input, scriptInput, outDir, globals, theme }) {
+function buildPlugin({ targets }) {
+  // The dev server has one environment for every theme, `globalsPlugin()` tells their modules apart.
+  const globals = Object.assign({}, ...targets.map(target => target.globals))
   let resolvedConfig
-  let hotFile
+  let hotFiles
 
   return {
     name: 'laravel-nova-devtool',
@@ -123,7 +208,9 @@ function buildPlugin({ input, scriptInput, outDir, globals, theme }) {
       return {
         base: command === 'build' ? './' : (userConfig.base ?? '/'),
         // The dev server would otherwise import `react/jsx-dev-runtime`, which Nova doesn't have.
-        ...(theme === 'react' && { oxc: { jsx: { runtime: 'automatic', development: false } } }),
+        ...(targets.some(({ theme }) => theme === 'react') && {
+          oxc: { jsx: { runtime: 'automatic', development: false } },
+        }),
         resolve: {
           // Laravel Mix resolved `.vue` files without the extension.
           extensions: ['.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json', '.vue'],
@@ -135,24 +222,9 @@ function buildPlugin({ input, scriptInput, outDir, globals, theme }) {
             '~react': path.resolve(root, 'resources/react'),
           },
         },
-        build: {
-          outDir,
-          emptyOutDir: true,
-          manifest: 'manifest.json',
-          // Extract CSS into a single stylesheet served by Nova instead of
-          // injecting it at runtime from the IIFE bundle.
-          cssCodeSplit: false,
-          rolldownOptions: {
-            input: scriptInput,
-            external: Object.keys(globals),
-            output: {
-              format: 'iife',
-              globals,
-              entryFileNames: 'js/[name]-[hash].js',
-              assetFileNames: 'assets/[name]-[hash][extname]',
-            },
-          },
-        },
+        ...(targets.length > 1 && command === 'build'
+          ? buildEnvironments(targets)
+          : { build: buildOptions(targets[0]) }),
         optimizeDeps: {
           // Dependencies importing Vue / Nova must share Nova's instances.
           exclude: Object.keys(globals),
@@ -173,7 +245,10 @@ function buildPlugin({ input, scriptInput, outDir, globals, theme }) {
 
     configResolved(config) {
       resolvedConfig = config
-      hotFile = path.resolve(config.root, outDir, 'hot')
+      hotFiles = targets.map(({ input, outDir }) => ({
+        input,
+        file: path.resolve(config.root, outDir, 'hot'),
+      }))
     },
 
     configureServer(server) {
@@ -189,19 +264,23 @@ function buildPlugin({ input, scriptInput, outDir, globals, theme }) {
         // server rather than being relative to Nova's origin.
         server.config.server.origin ??= url
 
-        fs.mkdirSync(path.dirname(hotFile), { recursive: true })
-        fs.writeFileSync(hotFile, JSON.stringify({ url, input }, null, 2))
+        for (const { input, file } of hotFiles) {
+          fs.mkdirSync(path.dirname(file), { recursive: true })
+          fs.writeFileSync(file, JSON.stringify({ url, input }, null, 2))
+        }
 
         setTimeout(() => {
+          const files = hotFiles.map(({ file }) => path.relative(resolvedConfig.root, file))
+
           resolvedConfig.logger.info(
-            `\n  Nova component assets are served from the dev server (${path.relative(resolvedConfig.root, hotFile)}).`
+            `\n  Nova component assets are served from the dev server (${files.join(', ')}).`
           )
         }, 100)
       })
 
       const clean = () => {
-        if (fs.existsSync(hotFile)) {
-          fs.rmSync(hotFile)
+        for (const { file } of hotFiles) {
+          fs.rmSync(file, { force: true })
         }
       }
 
@@ -218,17 +297,36 @@ function buildPlugin({ input, scriptInput, outDir, globals, theme }) {
  * packages) to read from the globals exposed by Nova, so components share
  * the same Vue instance as Nova itself. Production builds use Rolldown's
  * `external` + `output.globals` instead.
+ *
+ * In a component for both themes, a file next to the entrypoint of a theme, or in a directory
+ * there, only gets the modules of that theme. Files elsewhere, such as in `resources/js`, get
+ * those of both.
  */
-function globalsPlugin({ globals }) {
-  const specifiers = Object.keys(globals)
+function globalsPlugin({ targets }) {
+  const all = Object.assign({}, ...targets.map(target => target.globals))
+  let directories = []
+
+  const targetOf = id => directories.find(({ directory }) => id.startsWith(directory))?.target
 
   return {
     name: 'laravel-nova-devtool:globals',
     apply: 'serve',
     enforce: 'post',
 
+    configResolved(config) {
+      if (targets.length > 1) {
+        directories = targets.map(target => ({
+          target,
+          directory: normalizePath(path.dirname(path.resolve(config.root, target.scriptInput[0]))) + '/',
+        }))
+      }
+    },
+
     transform(code, id) {
-      if (id.includes('/node_modules/') || !specifiers.some(s => code.includes(s))) {
+      const target = targetOf(id)
+      const globals = target?.globals ?? all
+
+      if (id.includes('/node_modules/') || !Object.keys(all).some(s => code.includes(s))) {
         return null
       }
 
@@ -238,8 +336,14 @@ function globalsPlugin({ globals }) {
       for (const node of ast.body) {
         const source = node.source?.value
 
-        if (!source || !(source in globals)) {
+        if (!source || !Object.hasOwn(all, source)) {
           continue
+        }
+
+        if (!Object.hasOwn(globals, source)) {
+          this.error(
+            `"${source}" comes from Nova in the other theme, so the dev server can't load another copy of it for the ${target.theme} theme (${id}). Use a Vite configuration for each theme instead.`
+          )
         }
 
         if (node.type !== 'ImportDeclaration') {

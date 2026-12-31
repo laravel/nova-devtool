@@ -37,11 +37,11 @@ class FilterCommand extends GeneratorCommand
 
     /** {@inheritDoc} */
     #[\Override]
-    protected function devDependencies(): array
+    protected function devDependencies(Component $component): array
     {
-        return [
+        return $component->supports('vue') ? [
             'es-toolkit' => '^1.54.0',
-        ];
+        ] : [];
     }
 
     /** {@inheritDoc} */
