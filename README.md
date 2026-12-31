@@ -217,14 +217,14 @@ cpx laravel/nova-devtool:^2.0 component:field acme/color-picker --path=packages/
 
 The component's class is named after it (e.g. `PriceTracker`). When that name is also used by a class the component imports, such as `Card` for the `acme/card` card, the import is aliased (`use Laravel\Nova\Card as NovaCard;`). Names giving a class name PHP doesn't allow (e.g. `acme/list` or `acme/3d-viewer`) are refused.
 
-Components are for Nova's Vue theme, unless you pass the `--theme` option. Repeat it to support both themes (see [Components for Both Themes](#components-for-both-themes)):
+Components support both of Nova's themes, Vue and React (see [Components for Both Themes](#components-for-both-themes)). Pass the `--theme` option to create one for a single theme:
 
 ```shell
+cpx laravel/nova-devtool:^2.0 component:field acme/color-picker --theme=vue
 cpx laravel/nova-devtool:^2.0 component:field acme/color-picker --theme=react
-cpx laravel/nova-devtool:^2.0 component:field acme/color-picker --theme=vue --theme=react
 ```
 
-The sources for each theme are in `resources/vue` and `resources/react`. Components for React are always compiled using Vite. To preview one in Nova Workbench, set the theme in `testbench.yaml` once it's created:
+The sources for each theme are in `resources/vue` and `resources/react`. Components for React are always compiled using Vite, so the `--mix` option creates a component for Vue only. To preview the React version in Nova Workbench, set the theme in `testbench.yaml` once it's created:
 
 ```yaml
 env:

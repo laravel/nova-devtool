@@ -140,7 +140,7 @@ abstract class GeneratorCommand extends Command
             ->addArgument('name', InputArgument::REQUIRED, sprintf('The %s\'s Composer package name (e.g. acme/price-tracker)', $this->type()))
             ->addOption('path', null, InputOption::VALUE_REQUIRED, sprintf('The directory to create the %s in, defaults to its name in the current directory', $this->type()))
             ->addOption('namespace', null, InputOption::VALUE_REQUIRED, sprintf('The %s\'s PHP namespace, defaults to its vendor and name (e.g. Acme\\PriceTracker)', $this->type()))
-            ->addOption('theme', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'The Nova theme to create the component for: vue or react. Repeat it for both', ['vue'])
+            ->addOption('theme', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'The Nova theme to create the component for: vue or react, defaults to both')
             ->addOption('force', 'f', InputOption::VALUE_NONE, 'Create the component even if the directory is not empty');
 
         // A component compiled using Vite only has no choice of bundler to make.
@@ -254,7 +254,7 @@ abstract class GeneratorCommand extends Command
             throw new InvalidArgumentException('The `--vite` and `--mix` options cannot be used together.');
         }
 
-        $themes = $this->resolveThemes($input->getOption('theme'));
+        $themes = $this->resolveThemes($input->getOption('theme'), $mix);
 
         if ($mix && $themes !== ['vue']) {
             throw new InvalidArgumentException('Components for React are only compiled using Vite, remove the `--mix` option.');
@@ -275,23 +275,27 @@ abstract class GeneratorCommand extends Command
     /**
      * Resolve the themes to create the component for, always in the same order.
      *
+     * It's for both by default, except using Laravel Mix, which only compiles components for Vue.
+     *
      * @param  array<int, string>  $themes
      * @return non-empty-array<int, 'vue'|'react'>
      *
      * @throws InvalidArgumentException
      */
-    protected function resolveThemes(array $themes): array
+    protected function resolveThemes(array $themes, bool $mix): array
     {
+        if ($themes === []) {
+            return $mix ? ['vue'] : ['vue', 'react'];
+        }
+
         foreach ($themes as $theme) {
             if (! array_key_exists($theme, self::THEMES)) {
                 throw new InvalidArgumentException(sprintf('The theme must be `vue` or `react`, [%s] given.', $theme));
             }
         }
 
-        /** @var array<int, 'vue'|'react'> $resolved */
-        $resolved = array_values(array_intersect(array_keys(self::THEMES), $themes));
-
-        return $resolved === [] ? ['vue'] : $resolved;
+        /** @var non-empty-array<int, 'vue'|'react'> */
+        return array_values(array_intersect(array_keys(self::THEMES), $themes));
     }
 
     /**

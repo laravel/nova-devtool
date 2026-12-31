@@ -132,11 +132,11 @@ class GeneratorCommandTest extends TestCase
 
     #[Test]
     #[DataProvider('componentTypes')]
-    public function it_generates_a_component_compiled_using_vite(string $type, array $files, string $registersAssets)
+    public function it_generates_a_component_for_vue(string $type, array $files, string $registersAssets)
     {
         $tester = $this->command("component:{$type}");
 
-        $tester->execute(['name' => 'acme/price-tracker'], ['interactive' => false]);
+        $tester->execute(['name' => 'acme/price-tracker', '--theme' => ['vue']], ['interactive' => false]);
 
         $tester->assertCommandIsSuccessful();
         $this->assertStringContainsString('cd price-tracker', $tester->getDisplay());
@@ -230,14 +230,13 @@ class GeneratorCommandTest extends TestCase
     {
         $path = join_paths($this->workingPath, 'price-tracker');
 
-        $this->command("component:{$type}")->execute(['name' => 'acme/price-tracker'], ['interactive' => false]);
+        $this->command("component:{$type}")->execute(['name' => 'acme/price-tracker', '--theme' => ['vue']], ['interactive' => false]);
 
         $vue = $this->files(join_paths($path, 'resources', 'vue'));
 
         $tester = $this->command("component:{$type}");
 
-        // The order of the themes makes no difference...
-        $tester->execute(['name' => 'acme/price-tracker', '--path' => 'both', '--theme' => ['react', 'vue']], ['interactive' => false]);
+        $tester->execute(['name' => 'acme/price-tracker', '--path' => 'both'], ['interactive' => false]);
 
         $tester->assertCommandIsSuccessful();
 
@@ -264,6 +263,23 @@ class GeneratorCommandTest extends TestCase
                 "import '../css/{$entrypoint}.css'\n",
                 file_get_contents(join_paths($path, 'resources', $theme, "{$entrypoint}.{$extension}"))
             );
+        }
+    }
+
+    #[Test]
+    public function it_generates_the_same_component_when_both_themes_are_given()
+    {
+        $tester = $this->command('component:field');
+
+        $tester->execute(['name' => 'acme/price-tracker'], ['interactive' => false]);
+
+        // The order of the themes makes no difference...
+        $tester->execute(['name' => 'acme/price-tracker', '--path' => 'both', '--theme' => ['react', 'vue']], ['interactive' => false]);
+
+        $this->assertSame($files = $this->files(join_paths($this->workingPath, 'price-tracker')), $this->files(join_paths($this->workingPath, 'both')));
+
+        foreach ($files as $file) {
+            $this->assertFileEquals(join_paths($this->workingPath, 'price-tracker', $file), join_paths($this->workingPath, 'both', $file));
         }
     }
 
@@ -333,7 +349,7 @@ class GeneratorCommandTest extends TestCase
         yield 'tool named nova' => ['tool', 'acme/nova', [
             'src/Nova.php' => [
                 'use Laravel\\Nova\\Nova as LaravelNova;',
-                "LaravelNova::vite('nova', __DIR__.'/../dist');",
+                "LaravelNova::vite('nova', __DIR__.'/../dist/vue');",
                 "MenuSection::make('Nova')",
             ],
             'src/Http/Middleware/Authorize.php' => [
@@ -453,6 +469,7 @@ class GeneratorCommandTest extends TestCase
         $path = join_paths($this->workingPath, 'color-picker');
 
         $this->assertFileDoesNotExist(join_paths($path, 'vite.config.mjs'));
+        $this->assertDirectoryDoesNotExist(join_paths($path, 'resources', 'react'));
         $this->assertNoPlaceholdersIn($path);
 
         $mix = file_get_contents(join_paths($path, 'webpack.mix.js'));

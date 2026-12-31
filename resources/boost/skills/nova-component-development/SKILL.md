@@ -117,7 +117,7 @@ Nova::vite('my-field', __DIR__.'/../dist/react')->forTheme('react');
 
 - `react`, `react-dom`, `@inertiajs/react`, `laravel-nova/react` and `laravel-nova-ui/react` are read from Nova. Don't install or bundle React.
 - React components receive props instead of using Nova's mixins, such as `value`, `schema` and `onChange` for a form field.
-- The `component:*` generators take `--theme=react`, or `--theme=vue --theme=react` for both.
+- The `component:*` generators create components for both themes. Pass `--theme=vue` or `--theme=react` for one, or `--mix` for Vue only.
 - To preview the React version in the workbench, add `NOVA_THEME=react` under `env` in `testbench.yaml`.
 
 ### Laravel Mix
