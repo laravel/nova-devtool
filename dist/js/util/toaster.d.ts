@@ -26,7 +26,7 @@ interface SonnerOptions {
 type ToastId = string | number;
 type ShowToast = (message: string, options?: SonnerOptions) => ToastId;
 /** Sonner's `toast()`, from `vue-sonner` or `sonner`. */
-type SonnerToast = ShowToast & Record<ToastType, ShowToast> & {
+export type SonnerToast = ShowToast & Record<ToastType, ShowToast> & {
     dismiss: (id?: ToastId) => unknown;
 };
 export interface Toaster {

@@ -1,5 +1,4 @@
-import type { Router } from '@inertiajs/core';
-import type { HttpInstance, HttpRequestConfig, HttpResponse } from './http';
+import type Nova from '../nova';
 /** The console logger, `Nova.$logger`. */
 export interface NovaLogger {
     /** Log a debugging message. */
@@ -29,24 +28,7 @@ export interface NovaProgress {
     remove(): void;
     readonly status: number | null;
 }
-/** The parts of the global `Nova` object that the code in `resources/js` uses. */
-export interface NovaInstance {
-    readonly $router: Router;
-    readonly $logger: NovaLogger;
-    readonly $progress: NovaProgress;
-    $emit(event: string, ...payload: any[]): void;
-    config(key: string): any;
-    request(options?: null): HttpInstance;
-    request(options: HttpRequestConfig): Promise<HttpResponse>;
-    url(path: string, parameters?: any): string;
-    visit(path: string | {
-        url: string;
-        remote: boolean;
-    }, options?: any): void;
-    redirectToLogin(): void;
-    success(message: string): void;
-    error(message: string): void;
-    info(message: string): void;
-    warning(message: string): void;
-    formatNumber(number: number | string, format?: any): string;
-}
+/**
+ * The global `Nova` object in the code that Vue and React share. What each of them has its own version of is left out.
+ */
+export type NovaInstance = Omit<Nova, 'app' | 'countdown' | 'boot' | 'slot'>;
