@@ -111,8 +111,10 @@ nova({
 They compile to `dist/vue` and `dist/react`, so register both:
 
 ```php
-Nova::vite('my-field', __DIR__.'/../dist/vue');
-Nova::vite('my-field', __DIR__.'/../dist/react')->forTheme('react');
+Nova::vite('my-field', [
+    'vue' => __DIR__.'/../dist/vue',
+    'react' => __DIR__.'/../dist/react',
+]);
 ```
 
 - `react`, `react-dom`, `@inertiajs/react`, `laravel-nova/react` and `laravel-nova-ui/react` are read from Nova. Don't install or bundle React.
