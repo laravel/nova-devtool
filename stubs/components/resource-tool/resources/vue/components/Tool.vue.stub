@@ -14,7 +14,7 @@
       <code
         class="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground"
       >
-        resources/js/components/Tool.vue
+        resources/vue/components/Tool.vue
       </code>
     </p>
   </Card>

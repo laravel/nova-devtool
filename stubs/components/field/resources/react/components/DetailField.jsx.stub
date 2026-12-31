@@ -1,0 +1,4 @@
+/** Nova shows the label of the field next to it. */
+export default function DetailField({ value }) {
+  return <span>{value ?? '—'}</span>
+}

@@ -1,0 +1,9 @@
+import DetailField from './components/DetailField'
+import FormField from './components/FormField'
+import IndexField from './components/IndexField'
+
+Nova.booting(() => {
+  Nova.component('index-{{ component }}', IndexField)
+  Nova.component('detail-{{ component }}', DetailField)
+  Nova.component('form-{{ component }}', FormField)
+})

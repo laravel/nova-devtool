@@ -22,6 +22,7 @@
     "types": "php bin/types"
   },
   "devDependencies": {
+    "@types/react": "^19.3.4",
     "pinia": "^4.1.1",
     "typescript": "^5.9.3",
     "vue-tsc": "^3.0.0",

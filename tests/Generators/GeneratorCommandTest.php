@@ -65,9 +65,9 @@ class GeneratorCommandTest extends TestCase
     {
         yield 'tool' => ['tool', [
             'resources/css/tool.css',
-            'resources/js/components/.gitkeep',
-            'resources/js/pages/Tool.vue',
-            'resources/js/tool.js',
+            'resources/vue/components/.gitkeep',
+            'resources/vue/pages/Tool.vue',
+            'resources/vue/tool.js',
             'routes/api.php',
             'routes/inertia.php',
             'src/Http/Middleware/Authorize.php',
@@ -77,9 +77,9 @@ class GeneratorCommandTest extends TestCase
 
         yield 'plugin' => ['plugin', [
             'resources/css/plugin.css',
-            'resources/js/components/.gitkeep',
-            'resources/js/pages/Plugin.vue',
-            'resources/js/plugin.js',
+            'resources/vue/components/.gitkeep',
+            'resources/vue/pages/Plugin.vue',
+            'resources/vue/plugin.js',
             'routes/api.php',
             'routes/inertia.php',
             'src/PluginServiceProvider.php',
@@ -88,8 +88,8 @@ class GeneratorCommandTest extends TestCase
 
         yield 'resource-tool' => ['resource-tool', [
             'resources/css/tool.css',
-            'resources/js/components/Tool.vue',
-            'resources/js/tool.js',
+            'resources/vue/components/Tool.vue',
+            'resources/vue/tool.js',
             'routes/api.php',
             'src/PriceTracker.php',
             'src/ToolServiceProvider.php',
@@ -97,27 +97,27 @@ class GeneratorCommandTest extends TestCase
 
         yield 'field' => ['field', [
             'resources/css/field.css',
-            'resources/js/components/DetailField.vue',
-            'resources/js/components/FormField.vue',
-            'resources/js/components/IndexField.vue',
-            'resources/js/components/PreviewField.vue',
-            'resources/js/field.js',
+            'resources/vue/components/DetailField.vue',
+            'resources/vue/components/FormField.vue',
+            'resources/vue/components/IndexField.vue',
+            'resources/vue/components/PreviewField.vue',
+            'resources/vue/field.js',
             'src/FieldServiceProvider.php',
             'src/PriceTracker.php',
         ], 'src/FieldServiceProvider.php'];
 
         yield 'filter' => ['filter', [
             'resources/css/filter.css',
-            'resources/js/components/Filter.vue',
-            'resources/js/filter.js',
+            'resources/vue/components/Filter.vue',
+            'resources/vue/filter.js',
             'src/FilterServiceProvider.php',
             'src/PriceTracker.php',
         ], 'src/FilterServiceProvider.php'];
 
         yield 'card' => ['card', [
             'resources/css/card.css',
-            'resources/js/card.js',
-            'resources/js/components/Card.vue',
+            'resources/vue/card.js',
+            'resources/vue/components/Card.vue',
             'routes/api.php',
             'src/CardServiceProvider.php',
             'src/PriceTracker.php',
@@ -125,18 +125,18 @@ class GeneratorCommandTest extends TestCase
 
         yield 'asset' => ['asset', [
             'resources/css/asset.css',
-            'resources/js/asset.js',
+            'resources/vue/asset.js',
             'src/AssetServiceProvider.php',
         ], 'src/AssetServiceProvider.php'];
     }
 
     #[Test]
     #[DataProvider('componentTypes')]
-    public function it_generates_a_component_compiled_using_vite(string $type, array $files, string $registersAssets)
+    public function it_generates_a_component_for_vue(string $type, array $files, string $registersAssets)
     {
         $tester = $this->command("component:{$type}");
 
-        $tester->execute(['name' => 'acme/price-tracker'], ['interactive' => false]);
+        $tester->execute(['name' => 'acme/price-tracker', '--theme' => ['vue']], ['interactive' => false]);
 
         $tester->assertCommandIsSuccessful();
         $this->assertStringContainsString('cd price-tracker', $tester->getDisplay());
@@ -173,11 +173,114 @@ class GeneratorCommandTest extends TestCase
 
         $entrypoint = $type === 'resource-tool' ? 'tool' : $type;
 
-        $this->assertStringContainsString("input: 'resources/js/{$entrypoint}.js',", file_get_contents(join_paths($path, 'vite.config.mjs')));
-        $this->assertStringStartsWith("import '../css/{$entrypoint}.css'\n", file_get_contents(join_paths($path, 'resources', 'js', "{$entrypoint}.js")));
+        $this->assertStringContainsString("input: 'resources/vue/{$entrypoint}.js',", file_get_contents(join_paths($path, 'vite.config.mjs')));
+        $this->assertStringStartsWith("import '../css/{$entrypoint}.css'\n", file_get_contents(join_paths($path, 'resources', 'vue', "{$entrypoint}.js")));
         $this->assertStringContainsString('/dist/hot', file_get_contents(join_paths($path, '.gitignore')));
 
         $this->assertValidPhp($path);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1: string, 2: array<int, string>, 3: string}>
+     */
+    public static function reactComponentTypes(): iterable
+    {
+        yield 'tool' => ['tool', 'tool', ['components/.gitkeep', 'pages/Tool.jsx', 'tool.jsx'], 'src/PriceTracker.php'];
+        yield 'plugin' => ['plugin', 'plugin', ['components/.gitkeep', 'pages/Plugin.jsx', 'plugin.jsx'], 'src/PriceTracker.php'];
+        yield 'resource-tool' => ['resource-tool', 'tool', ['components/Tool.jsx', 'tool.jsx'], 'src/ToolServiceProvider.php'];
+        yield 'field' => ['field', 'field', ['components/DetailField.jsx', 'components/FormField.jsx', 'components/IndexField.jsx', 'field.jsx'], 'src/FieldServiceProvider.php'];
+        yield 'filter' => ['filter', 'filter', ['components/Filter.jsx', 'filter.jsx'], 'src/FilterServiceProvider.php'];
+        yield 'card' => ['card', 'card', ['card.jsx', 'components/Card.jsx'], 'src/CardServiceProvider.php'];
+        yield 'asset' => ['asset', 'asset', ['asset.jsx'], 'src/AssetServiceProvider.php'];
+    }
+
+    #[Test]
+    #[DataProvider('reactComponentTypes')]
+    public function it_generates_a_component_for_react(string $type, string $entrypoint, array $files, string $registersAssets)
+    {
+        $tester = $this->command("component:{$type}");
+
+        $tester->execute(['name' => 'acme/price-tracker', '--theme' => ['react']], ['interactive' => false]);
+
+        $tester->assertCommandIsSuccessful();
+
+        $path = join_paths($this->workingPath, 'price-tracker');
+
+        $this->assertSame($files, $this->files(join_paths($path, 'resources', 'react')));
+        $this->assertDirectoryDoesNotExist(join_paths($path, 'resources', 'vue'));
+        $this->assertNoPlaceholdersIn($path);
+        $this->assertValidPhp($path);
+
+        $config = file_get_contents(join_paths($path, 'vite.config.mjs'));
+
+        $this->assertStringContainsString("theme: 'react',\n      input: 'resources/react/{$entrypoint}.jsx',", $config);
+        $this->assertStringNotContainsString('vue', $config);
+
+        $package = json_decode(file_get_contents(join_paths($path, 'package.json')), true);
+
+        $this->assertSame(['autoprefixer', 'laravel-nova-devtool', 'postcss', 'postcss-import', 'vite'], array_keys($package['devDependencies']));
+        $this->assertStringContainsString("Nova::vite('price-tracker', __DIR__.'/../dist')->forTheme('react');", file_get_contents(join_paths($path, $registersAssets)));
+        $this->assertStringStartsWith("import '../css/{$entrypoint}.css'\n", file_get_contents(join_paths($path, 'resources', 'react', "{$entrypoint}.jsx")));
+        $this->assertStringContainsString("\n/dist/hot\n", file_get_contents(join_paths($path, '.gitignore')));
+    }
+
+    #[Test]
+    #[DataProvider('reactComponentTypes')]
+    public function it_generates_a_component_for_both_themes(string $type, string $entrypoint, array $files, string $registersAssets)
+    {
+        $path = join_paths($this->workingPath, 'price-tracker');
+
+        $this->command("component:{$type}")->execute(['name' => 'acme/price-tracker', '--theme' => ['vue']], ['interactive' => false]);
+
+        $vue = $this->files(join_paths($path, 'resources', 'vue'));
+
+        $tester = $this->command("component:{$type}");
+
+        $tester->execute(['name' => 'acme/price-tracker', '--path' => 'both'], ['interactive' => false]);
+
+        $tester->assertCommandIsSuccessful();
+
+        $path = join_paths($this->workingPath, 'both');
+
+        $this->assertSame($vue, $this->files(join_paths($path, 'resources', 'vue')));
+        $this->assertSame($files, $this->files(join_paths($path, 'resources', 'react')));
+        $this->assertNoPlaceholdersIn($path);
+        $this->assertValidPhp($path);
+
+        $this->assertStringContainsString(
+            "vue: 'resources/vue/{$entrypoint}.js',\n      react: 'resources/react/{$entrypoint}.jsx',",
+            file_get_contents(join_paths($path, 'vite.config.mjs'))
+        );
+        $this->assertArrayHasKey('@vitejs/plugin-vue', json_decode(file_get_contents(join_paths($path, 'package.json')), true)['devDependencies']);
+        $this->assertMatchesRegularExpression(
+            "/^( +)Nova::vite\\('price-tracker', __DIR__\\.'\\/\\.\\.\\/dist\\/vue'\\);\\n\\1Nova::vite\\('price-tracker', __DIR__\\.'\\/\\.\\.\\/dist\\/react'\\)->forTheme\\('react'\\);$/m",
+            file_get_contents(join_paths($path, $registersAssets))
+        );
+        $this->assertStringContainsString("\n/dist/vue/hot\n/dist/react/hot\n", file_get_contents(join_paths($path, '.gitignore')));
+
+        foreach ([['vue', 'js'], ['react', 'jsx']] as [$theme, $extension]) {
+            $this->assertStringStartsWith(
+                "import '../css/{$entrypoint}.css'\n",
+                file_get_contents(join_paths($path, 'resources', $theme, "{$entrypoint}.{$extension}"))
+            );
+        }
+    }
+
+    #[Test]
+    public function it_generates_the_same_component_when_both_themes_are_given()
+    {
+        $tester = $this->command('component:field');
+
+        $tester->execute(['name' => 'acme/price-tracker'], ['interactive' => false]);
+
+        // The order of the themes makes no difference...
+        $tester->execute(['name' => 'acme/price-tracker', '--path' => 'both', '--theme' => ['react', 'vue']], ['interactive' => false]);
+
+        $this->assertSame($files = $this->files(join_paths($this->workingPath, 'price-tracker')), $this->files(join_paths($this->workingPath, 'both')));
+
+        foreach ($files as $file) {
+            $this->assertFileEquals(join_paths($this->workingPath, 'price-tracker', $file), join_paths($this->workingPath, 'both', $file));
+        }
     }
 
     #[Test]
@@ -246,7 +349,7 @@ class GeneratorCommandTest extends TestCase
         yield 'tool named nova' => ['tool', 'acme/nova', [
             'src/Nova.php' => [
                 'use Laravel\\Nova\\Nova as LaravelNova;',
-                "LaravelNova::vite('nova', __DIR__.'/../dist');",
+                "LaravelNova::vite('nova', __DIR__.'/../dist/vue');",
                 "MenuSection::make('Nova')",
             ],
             'src/Http/Middleware/Authorize.php' => [
@@ -366,11 +469,12 @@ class GeneratorCommandTest extends TestCase
         $path = join_paths($this->workingPath, 'color-picker');
 
         $this->assertFileDoesNotExist(join_paths($path, 'vite.config.mjs'));
+        $this->assertDirectoryDoesNotExist(join_paths($path, 'resources', 'react'));
         $this->assertNoPlaceholdersIn($path);
 
         $mix = file_get_contents(join_paths($path, 'webpack.mix.js'));
 
-        $this->assertStringContainsString(".js('resources/js/field.js', 'js')", $mix);
+        $this->assertStringContainsString(".js('resources/vue/field.js', 'js')", $mix);
         $this->assertStringContainsString(".css('resources/css/field.css', 'css')", $mix);
         $this->assertStringContainsString(".nova('acme/color-picker')", $mix);
 
@@ -384,10 +488,10 @@ class GeneratorCommandTest extends TestCase
             "Nova::mix('color-picker', __DIR__.'/../dist/mix-manifest.json');",
             file_get_contents(join_paths($path, 'src', 'FieldServiceProvider.php'))
         );
-        $this->assertStringStartsWith('import IndexField', file_get_contents(join_paths($path, 'resources', 'js', 'field.js')));
+        $this->assertStringStartsWith('import IndexField', file_get_contents(join_paths($path, 'resources', 'vue', 'field.js')));
 
         // Vue's own mustache syntax is kept as it is.
-        $this->assertStringContainsString('{{ fieldValue }}', file_get_contents(join_paths($path, 'resources', 'js', 'components', 'IndexField.vue')));
+        $this->assertStringContainsString('{{ fieldValue }}', file_get_contents(join_paths($path, 'resources', 'vue', 'components', 'IndexField.vue')));
     }
 
     #[Test]
@@ -477,6 +581,8 @@ class GeneratorCommandTest extends TestCase
         yield 'name starting with a digit' => [['name' => 'acme/3d-viewer'], 'gives the [3dViewer] class name, which PHP doesn\'t allow'];
         yield 'service provider name' => [['name' => 'acme/tool-service-provider'], 'gives the [ToolServiceProvider] class name, which is the tool\'s service provider'];
         yield 'plugin service provider name' => [['name' => 'acme/plugin-service-provider'], 'gives the [PluginServiceProvider] class name, which is the plugin\'s service provider', 'plugin'];
+        yield 'unknown theme' => [['name' => 'acme/price-tracker', '--theme' => ['svelte']], 'The theme must be `vue` or `react`, [svelte] given.'];
+        yield 'react with laravel mix' => [['name' => 'acme/price-tracker', '--theme' => ['vue', 'react'], '--mix' => true], 'Components for React are only compiled using Vite'];
         yield 'both bundlers' => [['name' => 'acme/price-tracker', '--vite' => true, '--mix' => true], 'cannot be used together'];
     }
 
@@ -553,7 +659,7 @@ class GeneratorCommandTest extends TestCase
     {
         foreach ((new Filesystem)->allFiles($path, true) as $file) {
             $this->assertDoesNotMatchRegularExpression(
-                '/\{\{ (package|component|class|title|namespace|escapedNamespace|type|provider|entry|nova|assets|input) \}\}/',
+                '/\{\{ (package|component|class|title|namespace|escapedNamespace|type|provider|entry|nova|assets|input|hot|vue|react) \}\}/',
                 $file->getContents(),
                 $file->getRelativePathname(),
             );

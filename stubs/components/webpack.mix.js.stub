@@ -5,7 +5,7 @@ mix.extend('nova', new NovaExtension())
 
 mix
   .setPublicPath('dist')
-  .js('resources/js/{{ entry }}.js', 'js')
+  .js('resources/vue/{{ entry }}.js', 'js')
   .vue({ version: 3 })
   .css('resources/css/{{ entry }}.css', 'css')
   .nova('{{ package }}')

@@ -5,7 +5,9 @@
     "vendor/laravel/nova/resources/vue/util/index.js",
     "vendor/laravel/nova/resources/js/util/FormValidation.js",
     "vendor/laravel/nova/resources/vue/nova.js",
-    "vendor/laravel/nova/resources/ui/components/index.ts"
+    "vendor/laravel/nova/resources/ui/components/index.ts",
+    "vendor/laravel/nova/resources/ui/react/index.ts",
+    "vendor/laravel/nova/resources/ui/react/ui.d.ts"
   ],
   "exclude": [
     "node_modules",
@@ -15,6 +17,7 @@
     // Tells TypeScript to read JS files, as
     // normally they are ignored as source files
     "allowJs": true,
+    "jsx": "react-jsx",
     // Nova's sources are compiled using Vite, and import browser and ES2015+ APIs
     "target": "esnext",
     "module": "esnext",

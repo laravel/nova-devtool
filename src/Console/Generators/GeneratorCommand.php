@@ -43,6 +43,23 @@ abstract class GeneratorCommand extends Command
     ];
 
     /**
+     * The themes of Nova that a component may be for, with the extension of their JavaScript entrypoint.
+     *
+     * @var array<string, string>
+     */
+    public const THEMES = [
+        'vue' => 'js',
+        'react' => 'jsx',
+    ];
+
+    /**
+     * The NPM packages that only the components for Vue are compiled with.
+     *
+     * @var array<int, string>
+     */
+    public const VUE_PACKAGES = ['@vitejs/plugin-vue', '@vue/compiler-sfc', 'vue'];
+
+    /**
      * The filesystem instance.
      */
     protected Filesystem $filesystem;
@@ -68,7 +85,7 @@ abstract class GeneratorCommand extends Command
     abstract protected function stubDirectory(): string;
 
     /**
-     * The base name of the component's JavaScript and CSS entrypoints, in `resources/js` and `resources/css`.
+     * The base name of the component's JavaScript and CSS entrypoints, in the directory of each theme and `resources/css`.
      */
     abstract protected function entrypoint(): string;
 
@@ -92,7 +109,7 @@ abstract class GeneratorCommand extends Command
      *
      * @return array<string, string>
      */
-    protected function devDependencies(): array
+    protected function devDependencies(Component $component): array
     {
         return [];
     }
@@ -123,6 +140,7 @@ abstract class GeneratorCommand extends Command
             ->addArgument('name', InputArgument::REQUIRED, sprintf('The %s\'s Composer package name (e.g. acme/price-tracker)', $this->type()))
             ->addOption('path', null, InputOption::VALUE_REQUIRED, sprintf('The directory to create the %s in, defaults to its name in the current directory', $this->type()))
             ->addOption('namespace', null, InputOption::VALUE_REQUIRED, sprintf('The %s\'s PHP namespace, defaults to its vendor and name (e.g. Acme\\PriceTracker)', $this->type()))
+            ->addOption('theme', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'The Nova theme to create the component for: vue or react, defaults to both')
             ->addOption('force', 'f', InputOption::VALUE_NONE, 'Create the component even if the directory is not empty');
 
         // A component compiled using Vite only has no choice of bundler to make.
@@ -236,6 +254,12 @@ abstract class GeneratorCommand extends Command
             throw new InvalidArgumentException('The `--vite` and `--mix` options cannot be used together.');
         }
 
+        $themes = $this->resolveThemes($input->getOption('theme'), $mix);
+
+        if ($mix && $themes !== ['vue']) {
+            throw new InvalidArgumentException('Components for React are only compiled using Vite, remove the `--mix` option.');
+        }
+
         return new Component(
             package: $package,
             name: $name,
@@ -244,7 +268,34 @@ abstract class GeneratorCommand extends Command
             namespace: $namespace,
             path: $this->resolvePath($input->getOption('path') ?? $name),
             bundler: $mix ? 'mix' : 'vite',
+            themes: $themes,
         );
+    }
+
+    /**
+     * Resolve the themes to create the component for, always in the same order.
+     *
+     * It's for both by default, except using Laravel Mix, which only compiles components for Vue.
+     *
+     * @param  array<int, string>  $themes
+     * @return non-empty-array<int, 'vue'|'react'>
+     *
+     * @throws InvalidArgumentException
+     */
+    protected function resolveThemes(array $themes, bool $mix): array
+    {
+        if ($themes === []) {
+            return $mix ? ['vue'] : ['vue', 'react'];
+        }
+
+        foreach ($themes as $theme) {
+            if (! array_key_exists($theme, self::THEMES)) {
+                throw new InvalidArgumentException(sprintf('The theme must be `vue` or `react`, [%s] given.', $theme));
+            }
+        }
+
+        /** @var non-empty-array<int, 'vue'|'react'> */
+        return array_values(array_intersect(array_keys(self::THEMES), $themes));
     }
 
     /**
@@ -328,7 +379,13 @@ abstract class GeneratorCommand extends Command
         ];
 
         foreach ($this->filesystem->allFiles(join_paths($this->stubPath(), $this->stubDirectory()), true) as $file) {
-            $stubs[str_replace(DIRECTORY_SEPARATOR, '/', $file->getRelativePathname())] = $file->getPathname();
+            $relativePath = str_replace(DIRECTORY_SEPARATOR, '/', $file->getRelativePathname());
+
+            if (preg_match('#^resources/(vue|react)/#', $relativePath, $matches) === 1 && ! $component->supports($matches[1])) {
+                continue;
+            }
+
+            $stubs[$relativePath] = $file->getPathname();
         }
 
         foreach ($stubs as $relativePath => $stub) {
@@ -340,7 +397,7 @@ abstract class GeneratorCommand extends Command
             if (str_ends_with($relativePath, '.php')) {
                 // The code registering the assets references imports, so they're aliased along with the stub's own code.
                 $content = $this->resolveImportConflicts(
-                    str_replace('{{ assets }}', $replacements['{{ assets }}'], $content),
+                    $this->replaceAssets($content, $component),
                     $component->class,
                 );
             }
@@ -368,22 +425,74 @@ abstract class GeneratorCommand extends Command
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES).PHP_EOL);
 
         if ($component->bundler === 'vite') {
-            $this->put($component, 'vite.config.mjs', str_replace(
-                '{{ input }}',
-                "resources/js/{$this->entrypoint()}.js",
-                $this->filesystem->get(join_paths(__DIR__, '..', 'stubs', 'vite.config.mjs')),
+            $this->put($component, 'vite.config.mjs', strtr(
+                $this->filesystem->get(join_paths(__DIR__, '..', 'stubs', match ($component->themes) {
+                    ['vue'] => 'vite.config.mjs',
+                    ['react'] => 'vite.config.react.mjs',
+                    default => 'vite.config.themes.mjs',
+                })),
+                [
+                    '{{ input }}' => $this->themeEntrypoint('vue'),
+                    '{{ vue }}' => $this->themeEntrypoint('vue'),
+                    '{{ react }}' => $this->themeEntrypoint('react'),
+                ],
             ));
 
             // Vite compiles the stylesheet imported by the JavaScript entrypoint.
-            $entrypoint = join_paths($component->path, 'resources', 'js', "{$this->entrypoint()}.js");
+            foreach ($component->themes as $theme) {
+                $entrypoint = join_paths($component->path, ...explode('/', $this->themeEntrypoint($theme)));
 
-            $this->filesystem->put($entrypoint, "import '../css/{$this->entrypoint()}.css'\n".$this->filesystem->get($entrypoint));
+                $this->filesystem->put($entrypoint, "import '../css/{$this->entrypoint()}.css'\n".$this->filesystem->get($entrypoint));
+            }
         } else {
             $this->put($component, 'webpack.mix.js', strtr(
                 $this->filesystem->get(join_paths($this->stubPath(), 'webpack.mix.js.stub')),
                 $replacements,
             ));
         }
+    }
+
+    /**
+     * Get the JavaScript entrypoint for the given theme, relative to the component.
+     */
+    protected function themeEntrypoint(string $theme): string
+    {
+        return "resources/{$theme}/{$this->entrypoint()}.".self::THEMES[$theme];
+    }
+
+    /**
+     * Replace the `{{ assets }}` placeholder with the code registering the assets, indented as the placeholder is.
+     */
+    protected function replaceAssets(string $stub, Component $component): string
+    {
+        return (string) preg_replace_callback(
+            '/^( *)\{\{ assets \}\}$/m',
+            fn (array $matches) => $matches[1].implode("\n{$matches[1]}", $this->registersAssets($component)),
+            $stub,
+        );
+    }
+
+    /**
+     * Get the statements registering the component's compiled assets.
+     *
+     * @return array<int, string>
+     */
+    protected function registersAssets(Component $component): array
+    {
+        if ($component->bundler === 'mix') {
+            return ["Nova::mix('{$component->name}', __DIR__.'/../dist/mix-manifest.json');"];
+        }
+
+        return array_map(
+            // Assets that don't name a theme are for Vue.
+            static fn (string $theme) => sprintf(
+                "Nova::vite('%s', __DIR__.'/../%s')%s;",
+                $component->name,
+                $component->outputDirectory($theme),
+                $theme === 'vue' ? '' : "->forTheme('{$theme}')",
+            ),
+            $component->themes,
+        );
     }
 
     /**
@@ -400,8 +509,12 @@ abstract class GeneratorCommand extends Command
         $dependencies = [
             'laravel-nova-devtool' => "file:vendor/laravel/nova-devtool/{$component->bundler}",
             ...InstallNovaDevtoolPackage::requiredPeerDependenciesOf($component->bundler),
-            ...$this->devDependencies(),
+            ...$this->devDependencies($component),
         ];
+
+        if (! $component->supports('vue')) {
+            $dependencies = array_diff_key($dependencies, array_flip(self::VUE_PACKAGES));
+        }
 
         ksort($dependencies);
 
@@ -521,9 +634,10 @@ abstract class GeneratorCommand extends Command
             '{{ provider }}' => $this->serviceProvider(),
             '{{ entry }}' => $this->entrypoint(),
             '{{ nova }}' => $this->novaVersionConstraint(),
-            '{{ assets }}' => $component->bundler === 'vite'
-                ? "Nova::vite('{$component->name}', __DIR__.'/../dist');"
-                : "Nova::mix('{$component->name}', __DIR__.'/../dist/mix-manifest.json');",
+            '{{ hot }}' => implode("\n", array_map(
+                static fn (string $theme) => "/{$component->outputDirectory($theme)}/hot",
+                $component->themes,
+            )),
         ];
     }
 
