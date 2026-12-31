@@ -30,7 +30,7 @@
         <code
           class="ml-1 border border-gray-100 dark:border-gray-900 text-sm font-mono text-white bg-black rounded px-2 py-1"
         >
-          resources/js/pages/Plugin.vue
+          resources/vue/pages/Plugin.vue
         </code>
       </p>
     </Card>

@@ -73,7 +73,7 @@ export default defineConfig({
   plugins: [
     vue(),
     nova({
-      input: 'resources/js/field.js',
+      input: 'resources/vue/field.js',
     }),
   ],
 })
@@ -96,6 +96,29 @@ Rules for the Vite plugin:
 - `outDir` defaults to `dist`. Commit the compiled `dist` assets, and add `/dist/hot` to `.gitignore`.
 - `vue`, `laravel-nova`, `laravel-nova-ui/vue`, `laravel-nova-util` and `@inertiajs/vue3` are read from the globals Nova exposes. Don't bundle another copy of Vue or Inertia: import `router`, `usePage()` and `useForm()` from `@inertiajs/vue3` and they use Nova's router and page. Map extra modules to window globals with the `globals` option.
 - While `npm run dev` (`vite`) is running, Nova loads the assets from the Vite dev server. Run `npm run build` before committing.
+
+### Vue and React themes
+
+Nova has its interface in Vue, the default, and in React (`NOVA_THEME=react`). A component only works with the theme it was made for. For a component for React only, use `nova({ theme: 'react', input: 'resources/react/field.jsx' })` without `@vitejs/plugin-vue`, and register it with `Nova::vite('my-field', __DIR__.'/../dist')->forTheme('react')`. For both, give the plugin an entrypoint for each:
+
+```js
+nova({
+  vue: 'resources/vue/field.js',
+  react: 'resources/react/field.jsx',
+})
+```
+
+They compile to `dist/vue` and `dist/react`, so register both:
+
+```php
+Nova::vite('my-field', __DIR__.'/../dist/vue');
+Nova::vite('my-field', __DIR__.'/../dist/react')->forTheme('react');
+```
+
+- `react`, `react-dom`, `@inertiajs/react`, `laravel-nova/react` and `laravel-nova-ui/react` are read from Nova. Don't install or bundle React.
+- React components receive props instead of using Nova's mixins, such as `value`, `schema` and `onChange` for a form field.
+- The `component:*` generators take `--theme=react`, or `--theme=vue --theme=react` for both.
+- To preview the React version in the workbench, add `NOVA_THEME=react` under `env` in `testbench.yaml`.
 
 ### Laravel Mix
 

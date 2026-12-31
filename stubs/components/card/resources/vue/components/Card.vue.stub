@@ -8,7 +8,7 @@
         <code
           class="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground"
         >
-          resources/js/components/Card.vue
+          resources/vue/components/Card.vue
         </code>
       </p>
     </div>

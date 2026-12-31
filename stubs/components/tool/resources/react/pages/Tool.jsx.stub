@@ -1,0 +1,31 @@
+import { Head } from '@inertiajs/react'
+import { Icon } from 'laravel-nova-ui/react'
+
+export default function Tool() {
+  return (
+    <div>
+      <Head title="{{ title }}" />
+
+      <h1 className="mb-6 text-2xl font-bold tracking-tight text-foreground">
+        {{ title }}
+      </h1>
+
+      <div className="flex min-h-48 flex-col items-center justify-center gap-2 rounded-xl bg-card p-6 text-center text-card-foreground ring-1 ring-foreground/10 md:p-12">
+        <div className="mb-2 flex size-10 items-center justify-center rounded-lg bg-muted text-foreground">
+          <Icon name="wrench-screwdriver" />
+        </div>
+
+        <h2 className="text-lg font-medium tracking-tight text-foreground">
+          We&apos;re in a black hole.
+        </h2>
+
+        <p className="max-w-sm text-sm text-muted-foreground">
+          You can edit this tool&apos;s component at{' '}
+          <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
+            resources/react/pages/Tool.jsx
+          </code>
+        </p>
+      </div>
+    </div>
+  )
+}
