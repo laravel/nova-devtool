@@ -52,7 +52,7 @@ class InstallNovaDevtoolPackage extends Action
     }
 
     /**
-     * Install the asset bundler's package as `laravel-nova`, using the given package manager.
+     * Install the asset bundler's package (`@laravel-nova/vite` or `@laravel-nova/mix`), using the given package manager.
      *
      * @param  'vite'|'mix'  $bundler
      */
@@ -60,7 +60,7 @@ class InstallNovaDevtoolPackage extends Action
     {
         $packageManager ??= $this->packageManager();
 
-        $packages = [sprintf('laravel-nova@file:vendor/laravel/nova-devtool/%s', $bundler)];
+        $packages = [sprintf('@laravel-nova/%1$s@file:vendor/laravel/nova-devtool/%1$s', $bundler)];
 
         // The component's own `vite.config.*` or `webpack.mix.js` imports the bundler and its plugins, so they must be resolvable
         // from the component: they're installed explicitly. Yarn doesn't install peer dependencies, pnpm keeps them out of the
@@ -124,9 +124,9 @@ class InstallNovaDevtoolPackage extends Action
     }
 
     /**
-     * Get the asset bundler `laravel-nova` is installed from (the `vite` or `mix` package).
+     * Get the asset bundler whose package is installed, `@laravel-nova/vite` or `@laravel-nova/mix`.
      *
-     * Nova Devtool's root package (installed by 1.x) doesn't install a bundler, and is replaced.
+     * Nova Devtool's root package (installed by 1.x) doesn't install a bundler.
      *
      * @return 'vite'|'mix'|null
      */
@@ -140,15 +140,13 @@ class InstallNovaDevtoolPackage extends Action
 
         $package = json_decode($this->filesystem->get($packageJson), true);
 
-        $constraint = $package['devDependencies']['laravel-nova']
-            ?? $package['dependencies']['laravel-nova']
-            ?? null;
+        $dependencies = [...($package['dependencies'] ?? []), ...($package['devDependencies'] ?? [])];
 
-        if (is_string($constraint) && preg_match('#nova-devtool/(vite|mix)/?$#', $constraint, $matches) === 1) {
-            return $matches[1];
-        }
-
-        return null;
+        return match (true) {
+            isset($dependencies['@laravel-nova/vite']) => 'vite',
+            isset($dependencies['@laravel-nova/mix']) => 'mix',
+            default => null,
+        };
     }
 
     /**

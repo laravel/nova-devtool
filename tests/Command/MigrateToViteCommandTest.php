@@ -117,7 +117,7 @@ class MigrateToViteCommandTest extends TestCase
 
         $this->assertCount(1, static::$executedCommands);
         $this->assertStringStartsWith(
-            'npm install --no-progress --save-dev laravel-nova@file:vendor/laravel/nova-devtool/vite ',
+            'npm install --no-progress --save-dev @laravel-nova/vite@file:vendor/laravel/nova-devtool/vite ',
             static::$executedCommands[0],
         );
     }
@@ -132,7 +132,7 @@ class MigrateToViteCommandTest extends TestCase
         $tester->assertCommandIsSuccessful();
         $this->assertCount(1, static::$executedCommands);
         $this->assertStringStartsWith(
-            'yarn add --dev laravel-nova@file:vendor/laravel/nova-devtool/vite ',
+            'yarn add --dev @laravel-nova/vite@file:vendor/laravel/nova-devtool/vite ',
             static::$executedCommands[0],
         );
     }
@@ -214,7 +214,7 @@ class MigrateToViteCommandTest extends TestCase
 
         file_put_contents($this->path('webpack.mix.js'), <<<'JS'
 let mix = require('laravel-mix')
-mix.extend('nova', new require('laravel-nova/mix'))
+mix.extend('nova', new require('@laravel-nova/mix'))
 
 mix
   .setPublicPath('dist')
@@ -237,7 +237,7 @@ JS);
             ],
             'devDependencies' => [
                 'laravel-mix' => '^6.0.49',
-                'laravel-nova' => 'file:vendor/laravel/nova-devtool/mix',
+                '@laravel-nova/mix' => 'file:vendor/laravel/nova-devtool/mix',
                 'lodash' => '^4.17.21',
             ],
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));

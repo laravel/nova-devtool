@@ -8,8 +8,7 @@
     "noEmit": true,
     "skipLibCheck": true,
     "types": [],
-    "typeRoots": ["../../types/@types"],
-    "paths": { "laravel-nova/types": ["../../types/index.d.ts"] }
+    "typeRoots": ["../../types/@types"]
   },
   "include": ["./*.ts", "./*.tsx", "../../types"]
 }

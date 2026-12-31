@@ -1,11 +1,11 @@
 {
-  "name": "laravel-nova-devtool-mix",
+  "name": "@laravel-nova/mix",
   "version": "1.11.2",
   "description": "Compile Laravel Nova components using Laravel Mix",
   "private": true,
   "types": "index.d.ts",
   "exports": {
-    "./mix": {
+    ".": {
       "types": "./index.d.ts",
       "default": "./index.js"
     },
@@ -13,15 +13,6 @@
     "./vuex": {
       "types": "./vuex.d.ts",
       "default": "./vuex.js"
-    },
-    "./types": {
-      "types": "./types.d.ts"
-    },
-    "./api": {
-      "types": "./api.d.ts"
-    },
-    "./api/pages": {
-      "types": "./api-pages.d.ts"
     },
     "./package.json": "./package.json"
   },

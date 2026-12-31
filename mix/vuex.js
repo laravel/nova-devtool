@@ -1,7 +1,7 @@
 // Nova 6 replaced Vuex with Pinia. Import this file from the entrypoint of a component compiled
 // using Laravel Mix to keep using `$store`, `Nova.store` and Vuex's helpers:
 //
-//   import 'laravel-nova/vuex'
+//   import '@laravel-nova/mix/vuex'
 //
 // On Nova 5, which has its own Vuex store, it does nothing.
 import { computed, effectScope, reactive, watch } from 'vue'
@@ -568,7 +568,7 @@ export class VuexCompatStore {
     this.warned = true
 
     console.warn(
-      "[laravel-nova-devtool] Nova 6 replaced its Vuex store with Pinia. `laravel-nova/vuex` keeps $store, Nova.store and Vuex's useStore() working, but use Nova.useNovaStore(), Nova.useNotificationsStore() and Nova.useFilterStore(name) instead."
+      "[laravel-nova-devtool] Nova 6 replaced its Vuex store with Pinia. `@laravel-nova/mix/vuex` keeps $store, Nova.store and Vuex's useStore() working, but use Nova.useNovaStore(), Nova.useNotificationsStore() and Nova.useFilterStore(name) instead."
     )
   }
 
