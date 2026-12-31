@@ -13,3 +13,21 @@ export interface ResourceInformation {
     promptableFilters?: boolean;
     [key: string]: unknown;
 }
+/** A record to choose in a relationship field or filter. Empty values are left out. */
+export interface RelatableResource {
+    value?: string | number;
+    display?: string;
+    subtitle?: string;
+    avatar?: string;
+    [key: string]: unknown;
+}
+/** The records to choose from in a relationship field or filter. */
+export interface AvailableResources {
+    resources: RelatableResource[];
+    softDeletes: boolean;
+    withTrashed: boolean;
+}
+/** Whether the records of a resource can be trashed. */
+export interface SoftDeleteStatus {
+    softDeletes: boolean;
+}
