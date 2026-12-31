@@ -1,3 +1,18 @@
+import type { MenuBadge, MenuItem } from '../../js/types/menu';
+import type { ResourceInformation } from '../../js/types/resource';
+/** What `Nova.config()` reads. */
+export type NovaConfig = Record<string, any>;
+/** The props of a page that Nova's config is made of. */
+interface ConfigProps {
+    novaConfig?: Record<string, any>;
+    novaRequestConfig?: {
+        /** By the resource's URI key. */
+        resourceRequestInformation?: Record<string, Partial<ResourceInformation>>;
+        [key: string]: any;
+    };
+    novaMainMenu?: MenuItem[] | null;
+    novaMenuBadges?: Record<string, MenuBadge | null>;
+}
 /**
  * Build Nova's config from an Inertia page's props.
  *
@@ -11,21 +26,12 @@
  * without the rest of the page; its deferred badges come in `novaMenuBadges`.
  * Both end up in `mainMenu`.
  *
- * @param {{ novaConfig?: object, novaRequestConfig?: object, novaMainMenu?: Array<object>, novaMenuBadges?: object }} props
- * @param {object} [previous] The current config, for props a page leaves out.
- * @returns {object}
+ * @param previous The current config, for props a page leaves out.
  */
-export default function novaConfig(props: {
-    novaConfig?: object;
-    novaRequestConfig?: object;
-    novaMainMenu?: Array<object>;
-    novaMenuBadges?: object;
-}, previous?: object): object;
+export default function novaConfig(props: ConfigProps, previous?: NovaConfig): NovaConfig;
 /**
  * Build Nova's config from the first page, which Inertia's `@inertia`
  * directive puts in the document as JSON.
- *
- * @param {Document} [doc]
- * @returns {object}
  */
-export function initialNovaConfig(doc?: Document): object;
+export declare function initialNovaConfig(doc?: Document): NovaConfig;
+export {};

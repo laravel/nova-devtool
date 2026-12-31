@@ -1,3 +1,21 @@
+import type { ReloadOptions, Router } from '@inertiajs/core';
+interface ReloadPropOptions {
+    data?: ReloadOptions['data'];
+    /** The other props of the page to load in the same request. */
+    with?: string[];
+    onCancelToken?: (token: {
+        cancel: () => void;
+    }) => void;
+}
+interface ReloadPropCallbacks extends ReloadPropOptions {
+    onCancel?: () => void;
+    onSuccess: (value: any) => void;
+    onError: (error: Error) => void;
+}
+/**
+ * What a cancelled reload resolves with.
+ */
+export declare const cancelled: unique symbol;
 /**
  * Reload one prop of the current Inertia page and resolve with its value.
  *
@@ -11,17 +29,11 @@
  * Pass the component's router (`this.$inertia`), so this module doesn't load
  * Inertia itself: mixins that third-party packages import use it.
  *
- * @param {string} prop A dotted prop path, like `relationships.posts`.
- * @param {{ router?: object, data?: object, with?: string[], onCancelToken?: (token: { cancel: () => void }) => void }} options
- * @returns {Promise<any>} The prop's value, or `cancelled`.
+ * @param prop A dotted prop path, like `relationships.posts`.
+ * @returns The prop's value, or `cancelled`.
  */
-export default function reloadPageProp(prop: string, { router, data, with: extraProps, onCancelToken }?: {
-    router?: object;
-    data?: object;
-    with?: string[];
-    onCancelToken?: (token: {
-        cancel: () => void;
-    }) => void;
+export default function reloadPageProp(prop: string, { router, data, with: extraProps, onCancelToken, }?: ReloadPropOptions & {
+    router?: Pick<Router, 'reload'>;
 }): Promise<any>;
 /**
  * Build the visit options that reload one prop of the current Inertia page,
@@ -36,30 +48,21 @@ export default function reloadPageProp(prop: string, { router, data, with: extra
  *
  * `with` names the page's other props to reload in the same request.
  *
- * @param {string} prop A dotted prop path, like `relationships.posts`.
- * @param {{ data?: object, with?: string[], onCancelToken?: Function, onCancel?: Function, onSuccess: (value: any) => void, onError: (error: Error) => void }} options
- * @returns {object}
+ * @param prop A dotted prop path, like `relationships.posts`.
  */
-export function reloadPagePropOptions(prop: string, { data, with: extraProps, onCancelToken, onCancel, onSuccess, onError }: {
-    data?: object;
-    with?: string[];
-    onCancelToken?: Function;
-    onCancel?: Function;
-    onSuccess: (value: any) => void;
-    onError: (error: Error) => void;
-}): object;
+export declare function reloadPagePropOptions(prop: string, { data, with: extraProps, onCancelToken, onCancel, onSuccess, onError, }: ReloadPropCallbacks): ReloadOptions;
 /**
  * Create an axios-like error from a failed Inertia response.
- *
- * @param {{ status: number, data: string|object, headers: object }} response
- * @returns {Error}
  */
-export function responseError(response: {
+export declare function responseError(response: {
     status: number;
-    data: string | object;
-    headers: object;
-}): Error;
-/**
- * What a cancelled reload resolves with.
- */
-export const cancelled: unique symbol;
+    data: any;
+    headers?: object;
+}): Error & {
+    response: {
+        status: number;
+        data: any;
+        headers: any;
+    };
+};
+export {};

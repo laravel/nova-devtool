@@ -1,3 +1,16 @@
+import type { Router } from '@inertiajs/core';
+export interface UnsavedChangesOptions {
+    store: {
+        readonly canLeaveForm: boolean;
+        readonly unsavedForms: string[];
+        /** Every form, without a name. */
+        allowLeavingForm: (form?: string) => void;
+    };
+    router: Pick<Router, 'on' | 'visit'>;
+    confirmLeaving: () => Promise<boolean>;
+    /** Calls back as soon as `store.canLeaveForm` changes, the way the interface observes its store. */
+    observe: (callback: (canLeave: boolean) => void) => void;
+}
 /**
  * Ask before leaving a page whose form has unsaved changes, while `store.canLeaveForm` is false:
  *
@@ -10,23 +23,5 @@
  *
  * Once the user agrees to a visit, the changes only stop counting when another page is shown: the user stays on the form
  * when the visit fails or is cancelled, and is asked again the next time.
- *
- * @param {object} options
- * @param {{ canLeaveForm: boolean, unsavedForms: string[], allowLeavingForm: Function }} options.store
- * @param {{ on: Function, visit: Function }} options.router
- * @param {() => Promise<boolean>} options.confirmLeaving
- * @param {(callback: (canLeave: boolean) => void) => void} options.observe Calls back as soon as `store.canLeaveForm` changes, the way the interface observes its store.
  */
-export function guardUnsavedChanges({ store, router, confirmLeaving, observe, }: {
-    store: {
-        canLeaveForm: boolean;
-        unsavedForms: string[];
-        allowLeavingForm: Function;
-    };
-    router: {
-        on: Function;
-        visit: Function;
-    };
-    confirmLeaving: () => Promise<boolean>;
-    observe: (callback: (canLeave: boolean) => void) => void;
-}): void;
+export declare function guardUnsavedChanges({ store, router, confirmLeaving, observe, }: UnsavedChangesOptions): void;

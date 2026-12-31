@@ -2,8 +2,11 @@
   // Change this to match your project
   "include": [
     "vendor/laravel/nova/resources/vue/mixins/packages.js",
-    "vendor/laravel/nova/resources/vue/util/index.js",
-    "vendor/laravel/nova/resources/js/util/FormValidation.js",
+    "vendor/laravel/nova/resources/vue/util/index.ts",
+    "vendor/laravel/nova/resources/js/util/FormValidation.ts",
+    // The global `Nova` object that these sources use, and the packages without types
+    "vendor/laravel/nova/resources/js/**/*.d.ts",
+    "vendor/laravel/nova/resources/vue/globals.d.ts",
     "vendor/laravel/nova/resources/vue/nova.js",
     "vendor/laravel/nova/resources/ui/components/index.ts",
     "vendor/laravel/nova/resources/ui/react/index.ts",

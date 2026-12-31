@@ -78,26 +78,7 @@ export default class Nova {
      *
      * @protected
      */
-    protected $toasted: {
-        global: {};
-        show(message: string, options?: object): {
-            goAway: (delay?: number) => number;
-        };
-        success(message: any, options?: {}): {
-            goAway: (delay?: number) => number;
-        };
-        error(message: any, options?: {}): {
-            goAway: (delay?: number) => number;
-        };
-        info(message: any, options?: {}): {
-            goAway: (delay?: number) => number;
-        };
-        warning(message: any, options?: {}): {
-            goAway: (delay?: number) => number;
-        };
-        register(name: any, message: any, options?: {}): void;
-        clear(): void;
-    };
+    protected $toasted: import("../js/util/toaster").Toaster;
     /** @public */
     public $progress: {
         start: () => void;

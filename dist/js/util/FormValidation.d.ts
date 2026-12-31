@@ -1,78 +1,47 @@
+import type { HttpError, HttpInstance } from '../../js/types/http';
 /**
- * @typedef {import('../bootstrap/http').HttpInstance} HttpInstance
- * @typedef {import('../bootstrap/http').HttpResponse} HttpResponse
- * @typedef {{[key: string]: any}} FormPayloads
- * @typedef {{http?: HttpInstance, resetOnSuccess?: boolean, onSuccess?: Function, onFail?: Function}} FormOptions
+ * Class extracted from https://github.com/spatie/form-backend-validation
  */
-export class Form {
-    static create(data?: {}): Form;
-    /**
-     * Create a new Form instance.
-     *
-     * @param {FormPayloads} data
-     * @param {FormOptions} options
-     */
-    constructor(data?: FormPayloads, options?: FormOptions);
+/** The values of a form, by the names of its fields. */
+export type FormPayloads = Record<string, any>;
+/** The messages of the fields that aren't valid, by their names. */
+export type ErrorCollection = Record<string, string[]>;
+export interface FormOptions {
+    http?: HttpInstance;
+    resetOnSuccess?: boolean;
+    onSuccess?: (data: any) => void;
+    onFail?: (error: HttpError) => void;
+}
+type RequestType = 'get' | 'delete' | 'head' | 'post' | 'put' | 'patch';
+export declare class Form {
     processing: boolean;
     successful: boolean;
-    /**
-     * @param {FormPayloads} data
-     */
-    withData(data: FormPayloads): this;
     errors: Errors;
-    /**
-     * @param {ErrorCollection} errors
-     */
-    withErrors(errors: ErrorCollection): this;
-    /**
-     * @param {FormOptions} options
-     */
-    withOptions(options: FormOptions): this;
-    /** @private */
-    private __options;
-    /**
-     * Handle a successful form submission.
-     *
-     * @param {any} data
-     */
-    onSuccess(data: any): void;
-    /**
-     * Handle a failed form submission.
-     *
-     * @param {HttpResponse} error
-     */
-    onFail(error: HttpResponse): void;
-    /**
-     * @protected
-     * @type {HttpInstance}
-     */
     protected __http: HttpInstance;
+    private __options;
+    private initial;
+    /** The fields of the form. */
+    [field: string]: any;
+    /**
+     * Create a new Form instance.
+     */
+    constructor(data?: FormPayloads, options?: FormOptions);
+    withData(data: FormPayloads | string[]): this;
+    withErrors(errors: ErrorCollection): this;
+    withOptions(options: FormOptions): this;
     /**
      * Fetch all relevant data for the form.
-     *
-     * @returns {FormPayloads}
      */
     data(): FormPayloads;
     /**
      * Fetch specific data for the form.
-     *
-     * @param {string[]} fields
-     * @returns {FormPayloads}
      */
     only(fields: string[]): FormPayloads;
     /**
      * Reset the form fields.
      */
     reset(): void;
-    /**
-     * @param {FormPayloads} values
-     */
     setInitialValues(values: FormPayloads): void;
-    /** @private */
-    private initial;
-    /**
-     * @param {FormPayloads} data
-     */
     populate(data: FormPayloads): this;
     /**
      * Clear the form fields.
@@ -80,141 +49,83 @@ export class Form {
     clear(): void;
     /**
      * Send a POST request to the given URL.
-     *
-     * @param {string} url
      */
     post(url: string): Promise<any>;
     /**
      * Send a PUT request to the given URL.
-     *
-     * @param {string} url
      */
     put(url: string): Promise<any>;
     /**
      * Send a PATCH request to the given URL.
-     *
-     * @param {string} url
      */
     patch(url: string): Promise<any>;
     /**
      * Send a DELETE request to the given URL.
-     *
-     * @param {string} url
      */
     delete(url: string): Promise<any>;
     /**
      * Submit the form.
-     *
-     * @param {string} requestType
-     * @param {string} url
      */
-    submit(requestType: string, url: string): Promise<any>;
-    /**
-     * @returns {boolean}
-     */
+    submit(requestType: RequestType, url: string): Promise<any>;
     hasFiles(): boolean;
+    hasFilesDeep(object: any): boolean;
     /**
-     * @param {Object|Array} object
-     * @returns {boolean}
+     * Handle a successful form submission.
      */
-    hasFilesDeep(object: any | any[]): boolean;
+    onSuccess(_data: any): void;
+    /**
+     * Handle a failed form submission.
+     */
+    onFail(error: HttpError): void;
     /**
      * Get the error message(s) for the given field.
-     *
-     * @param {string} field
-     * @returns {boolean}
      */
     hasError(field: string): boolean;
     /**
      * Get the first error message for the given field.
-     *
-     * @param {string} field
-     * @returns {string|null}
      */
-    getError(field: string): string | null;
+    getError(field: string): string | undefined;
     /**
      * Get the error messages for the given field.
-     *
-     * @param {string} field
-     * @returns {string[]}
      */
     getErrors(field: string): string[];
-    /**
-     * @param {string} requestType
-     */
     __validateRequestType(requestType: string): void;
+    static create(data?: FormPayloads): Form;
 }
-/**
- * @typedef {{[key: string]: string[]}} ErrorCollection
- */
-export class Errors {
+export declare class Errors {
+    errors: ErrorCollection;
     /**
      * Create a new Errors instance.
-     *
-     * @param {ErrorCollection} [errors={}]
      */
     constructor(errors?: ErrorCollection);
     /**
      * Get all the errors.
-     *
-     * @returns {ErrorCollection}
      */
     all(): ErrorCollection;
     /**
      * Determine if any errors exists for the given field or object.
-     *
-     * @param {string} field
-     * @returns {boolean}
      */
     has(field: string): boolean;
     /**
      * Get the first error for the given field or object.
-     *
-     * @param {string} field
-     * @returns {string|null}
      */
-    first(field: string): string | null;
+    first(field: string): string | undefined;
     /**
      * Get the errors for the given field or object.
-     *
-     * @param {string} field
-     * @returns {string[]}
      */
     get(field: string): string[];
     /**
      * Determine if we have any errors.
      * Or return errors for the given keys.
-     *
-     * @param {string[]} [keys=[]]
-     * @returns {ErrorCollection}
      */
-    any(keys?: string[]): ErrorCollection;
+    any(keys?: string[]): boolean | ErrorCollection;
     /**
      * Record the new errors.
-     *
-     * @param {ErrorCollection} [errors={}]
      */
     record(errors?: ErrorCollection): void;
-    /** @type {ErrorCollection} */
-    errors: ErrorCollection;
     /**
      * Clear a specific field, object or all error fields.
-     *
-     * @param {string|null} field
      */
-    clear(field: string | null): void;
+    clear(field?: string | null): void;
 }
-export type HttpInstance = import("../bootstrap/http").HttpInstance;
-export type HttpResponse = import("../bootstrap/http").HttpResponse;
-export type FormPayloads = {
-    [key: string]: any;
-};
-export type FormOptions = {
-    http?: HttpInstance;
-    resetOnSuccess?: boolean;
-    onSuccess?: Function;
-    onFail?: Function;
-};
-export type ErrorCollection = {
-    [key: string]: string[];
-};
+export {};

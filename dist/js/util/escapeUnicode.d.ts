@@ -1,5 +1,1 @@
-/**
- * @param {string} str
- * @returns {string}
- */
-export function escapeUnicode(str: string): string;
+export declare function escapeUnicode(str: string): string;
