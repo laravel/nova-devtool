@@ -3,14 +3,14 @@
  *
  * This is the Vite counterpart of the `NovaExtension` Laravel Mix extension
  * (the `mix` package), and requires Vite 8. Install it, with Vite, as
- * `laravel-nova-devtool`:
+ * `laravel-nova`:
  *
- *   npm install --save-dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/vite"
+ *   npm install --save-dev "laravel-nova@file:vendor/laravel/nova-devtool/vite"
  *
  *   // vite.config.mjs
  *   import { defineConfig } from 'vite'
  *   import vue from '@vitejs/plugin-vue'
- *   import nova from 'laravel-nova-devtool'
+ *   import nova from 'laravel-nova/vite'
  *
  *   export default defineConfig({
  *     plugins: [vue(), nova({ input: 'resources/js/field.js' })],
@@ -21,7 +21,7 @@
  *   Nova::serving(fn () => Nova::vite('custom-field', __DIR__.'/../dist'));
  *
  * Production builds are emitted as a single IIFE script (plus extracted CSS)
- * that reads `vue`, `laravel-nova`, `laravel-nova-ui/vue`, `laravel-nova-util` and
+ * that reads `vue`, `laravel-nova`, `laravel-nova/ui/vue`, `laravel-nova/util` and
  * `@inertiajs/vue3` from the globals exposed by Nova, exactly like the Mix build. Components for
  * Nova's React theme use `theme: 'react'`, see `REACT_GLOBALS` for their modules. While the dev
  * server is running a `hot` file is written to the output directory so
@@ -42,10 +42,8 @@ import path from 'node:path'
 const VUE_GLOBALS = {
   vue: 'Vue',
   'laravel-nova': 'LaravelNova',
-  // Nova's name for the components, and the earlier one that existing packages import.
-  'laravel-nova-ui/vue': 'LaravelNovaUi',
-  'laravel-nova-ui': 'LaravelNovaUi',
-  'laravel-nova-util': 'LaravelNovaUtil',
+  'laravel-nova/ui/vue': 'LaravelNovaUi',
+  'laravel-nova/util': 'LaravelNovaUtil',
   // Nova's copy of Inertia, so components use the router and page Nova started.
   '@inertiajs/vue3': 'InertiaVue',
 }
@@ -57,7 +55,7 @@ const REACT_GLOBALS = {
   'react-dom/client': 'ReactDOM',
   'react/jsx-runtime': 'ReactJSXRuntime',
   'laravel-nova/react': 'LaravelNova',
-  'laravel-nova-ui/react': 'LaravelNovaUi',
+  'laravel-nova/ui/react': 'LaravelNovaUi',
   '@inertiajs/react': 'InertiaReact',
 }
 

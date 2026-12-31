@@ -1,4 +1,4 @@
-// Install as `laravel-nova-devtool` using `npm install --save-dev "laravel-nova-devtool@file:vendor/laravel/nova-devtool/mix"`.
+// Install as `laravel-nova` using `npm install --save-dev "laravel-nova@file:vendor/laravel/nova-devtool/mix"`.
 class NovaExtension {
   name() {
     return 'nova-extension'
@@ -23,10 +23,8 @@ class NovaExtension {
     webpackConfig.externals = {
       vue: 'Vue',
       'laravel-nova': 'LaravelNova',
-      // Nova's name for the components, and the earlier one that existing packages import.
-      'laravel-nova-ui/vue': 'LaravelNovaUi',
-      'laravel-nova-ui': 'LaravelNovaUi',
-      'laravel-nova-util': 'LaravelNovaUtil',
+      'laravel-nova/ui/vue': 'LaravelNovaUi',
+      'laravel-nova/util': 'LaravelNovaUtil',
       // Nova's copy of Inertia, so components use the router and page Nova started.
       '@inertiajs/vue3': 'InertiaVue',
     }

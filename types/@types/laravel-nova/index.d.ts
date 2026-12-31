@@ -1,6 +1,6 @@
 declare module 'laravel-nova' {
-  export type HttpResponse = import("laravel-nova-devtool").HttpResponse;
-  import type { Errors as FormErrors } from 'laravel-nova-devtool'
+  export type HttpResponse = import("laravel-nova/types").HttpResponse;
+  import type { Errors as FormErrors } from 'laravel-nova/types'
 
   export class Errors extends FormErrors {}
 

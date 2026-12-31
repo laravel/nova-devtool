@@ -11,7 +11,8 @@ const globals = options => configure(options).build.rolldownOptions.output.globa
 test('it uses the modules of the Vue theme by default', () => {
   for (const options of ['resources/js/field.js', { input: 'resources/vue/field.js', theme: 'vue' }]) {
     assert.equal(globals(options).vue, 'Vue')
-    assert.equal(globals(options)['laravel-nova-ui/vue'], 'LaravelNovaUi')
+    assert.equal(globals(options)['laravel-nova/ui/vue'], 'LaravelNovaUi')
+    assert.equal(globals(options)['laravel-nova/util'], 'LaravelNovaUtil')
     // A component for Vue may have its own copy of React...
     assert.equal(globals(options).react, undefined)
     assert.equal(configure(options).oxc, undefined)
@@ -27,7 +28,7 @@ test('it uses the modules of the React theme', () => {
     'react-dom/client': 'ReactDOM',
     'react/jsx-runtime': 'ReactJSXRuntime',
     'laravel-nova/react': 'LaravelNova',
-    'laravel-nova-ui/react': 'LaravelNovaUi',
+    'laravel-nova/ui/react': 'LaravelNovaUi',
     '@inertiajs/react': 'InertiaReact',
   })
   assert.deepEqual(configure(options).build.rolldownOptions.external, Object.keys(globals(options)))

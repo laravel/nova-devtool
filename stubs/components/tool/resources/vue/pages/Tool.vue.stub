@@ -37,7 +37,7 @@
 </template>
 
 <script>
-import { Icon } from 'laravel-nova-ui/vue'
+import { Icon } from 'laravel-nova/ui/vue'
 
 export default {
   components: { Icon },

@@ -29,10 +29,10 @@ class AssetBundlerPackageTest extends CommandTestCase
     {
         yield 'no package.json' => [null, null];
         yield 'not installed' => [['devDependencies' => []], null];
-        yield 'root package' => [['devDependencies' => ['laravel-nova-devtool' => 'file:vendor/laravel/nova-devtool']], null];
-        yield 'vite package' => [['devDependencies' => ['laravel-nova-devtool' => 'file:vendor/laravel/nova-devtool/vite']], 'vite'];
-        yield 'mix package' => [['devDependencies' => ['laravel-nova-devtool' => 'file:vendor/laravel/nova-devtool/mix']], 'mix'];
-        yield 'mix package as a dependency' => [['dependencies' => ['laravel-nova-devtool' => 'file:../../vendor/laravel/nova-devtool/mix/']], 'mix'];
+        yield 'root package' => [['devDependencies' => ['laravel-nova' => 'file:vendor/laravel/nova-devtool']], null];
+        yield 'vite package' => [['devDependencies' => ['laravel-nova' => 'file:vendor/laravel/nova-devtool/vite']], 'vite'];
+        yield 'mix package' => [['devDependencies' => ['laravel-nova' => 'file:vendor/laravel/nova-devtool/mix']], 'mix'];
+        yield 'mix package as a dependency' => [['dependencies' => ['laravel-nova' => 'file:../../vendor/laravel/nova-devtool/mix/']], 'mix'];
     }
 
     #[Test]

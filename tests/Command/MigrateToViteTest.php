@@ -48,7 +48,7 @@ class MigrateToViteTest extends CommandTestCase
         $this->assertFileDoesNotExist($this->path('webpack.mix.js'));
         $this->assertFileDoesNotExist($this->path('dist/mix-manifest.json'));
 
-        $this->assertStringContainsString("import nova from 'laravel-nova-devtool'", file_get_contents($this->path('vite.config.mjs')));
+        $this->assertStringContainsString("import nova from 'laravel-nova/vite'", file_get_contents($this->path('vite.config.mjs')));
         $this->assertStringContainsString("input: 'resources/js/tool.js',", file_get_contents($this->path('vite.config.mjs')));
 
         $this->assertStringStartsWith(
@@ -76,7 +76,7 @@ class MigrateToViteTest extends CommandTestCase
 
         $this->assertCount(1, static::$executedCommands);
         $this->assertStringStartsWith(
-            'npm install --no-progress --save-dev laravel-nova-devtool@file:vendor/laravel/nova-devtool/vite ',
+            'npm install --no-progress --save-dev laravel-nova@file:vendor/laravel/nova-devtool/vite ',
             static::$executedCommands[0]
         );
         $this->assertStringContainsString("'vite@^", static::$executedCommands[0]);
@@ -96,7 +96,7 @@ class MigrateToViteTest extends CommandTestCase
 
         $this->assertCount(1, static::$executedCommands);
         $this->assertStringStartsWith(
-            'pnpm add --save-dev laravel-nova-devtool@file:vendor/laravel/nova-devtool/vite ',
+            'pnpm add --save-dev laravel-nova@file:vendor/laravel/nova-devtool/vite ',
             static::$executedCommands[0]
         );
         $this->assertStringContainsString("'@vitejs/plugin-vue@^", static::$executedCommands[0]);
@@ -111,7 +111,7 @@ class MigrateToViteTest extends CommandTestCase
 
         $this->assertCount(1, static::$executedCommands);
         $this->assertStringStartsWith(
-            'yarn add --dev laravel-nova-devtool@file:vendor/laravel/nova-devtool/vite ',
+            'yarn add --dev laravel-nova@file:vendor/laravel/nova-devtool/vite ',
             static::$executedCommands[0]
         );
         $this->assertStringContainsString("'vite@^", static::$executedCommands[0]);
@@ -139,11 +139,11 @@ class MigrateToViteTest extends CommandTestCase
     {
         file_put_contents(
             $this->path('resources/js/tool.js'),
-            "import 'laravel-nova-devtool/vuex'\n\nNova.booting((app, store) => {})\n"
+            "import 'laravel-nova/vuex'\n\nNova.booting((app, store) => {})\n"
         );
 
         $this->artisan('nova:devtool', ['action' => 'migrate-to-vite', '--no-interaction' => true])
-            ->expectsOutputToContain('laravel-nova-devtool/vuex')
+            ->expectsOutputToContain('laravel-nova/vuex')
             ->assertFailed();
 
         $this->assertFileExists($this->path('webpack.mix.js'));
@@ -197,7 +197,7 @@ class MigrateToViteTest extends CommandTestCase
 
         file_put_contents($this->path('webpack.mix.js'), <<<'JS'
 let mix = require('laravel-mix')
-mix.extend('nova', new require('laravel-nova-devtool'))
+mix.extend('nova', new require('laravel-nova/mix'))
 
 mix
   .setPublicPath('dist')
@@ -225,7 +225,7 @@ JS);
             ],
             'devDependencies' => [
                 'laravel-mix' => '^6.0.49',
-                'laravel-nova-devtool' => 'file:vendor/laravel/nova-devtool/mix',
+                'laravel-nova' => 'file:vendor/laravel/nova-devtool/mix',
                 'lodash' => '^4.17.21',
                 'vue-loader' => '^17.4.2',
             ],

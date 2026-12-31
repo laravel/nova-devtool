@@ -22,7 +22,7 @@ class InstallNovaDevtoolPackage extends Action
     ];
 
     /**
-     * Install `laravel-nova-devtool` to `package.json`, from the `vite` or `mix` package.
+     * Install `laravel-nova` to `package.json`, from the `vite` or `mix` package.
      */
     public function handle(): int
     {
@@ -31,7 +31,7 @@ class InstallNovaDevtoolPackage extends Action
         if (! is_null($installed = $this->installedAssetBundler())) {
             if (! is_null($requested) && $requested !== $installed) {
                 $this->components->warn(sprintf(
-                    '`laravel-nova-devtool` is already installed from the [%s] package, it was not replaced with the [%s] package.',
+                    '`laravel-nova` is already installed from the [%s] package, it was not replaced with the [%s] package.',
                     $installed,
                     $requested,
                 ));
@@ -52,7 +52,7 @@ class InstallNovaDevtoolPackage extends Action
     }
 
     /**
-     * Install the asset bundler's package as `laravel-nova-devtool`, using the given package manager.
+     * Install the asset bundler's package as `laravel-nova`, using the given package manager.
      *
      * @param  'vite'|'mix'  $bundler
      */
@@ -60,7 +60,7 @@ class InstallNovaDevtoolPackage extends Action
     {
         $packageManager ??= $this->packageManager();
 
-        $packages = [sprintf('laravel-nova-devtool@file:vendor/laravel/nova-devtool/%s', $bundler)];
+        $packages = [sprintf('laravel-nova@file:vendor/laravel/nova-devtool/%s', $bundler)];
 
         // The component's own `vite.config.*` or `webpack.mix.js` imports the bundler and its plugins, so they must be resolvable
         // from the component: they're installed explicitly. Yarn doesn't install peer dependencies, pnpm keeps them out of the
@@ -124,7 +124,7 @@ class InstallNovaDevtoolPackage extends Action
     }
 
     /**
-     * Get the asset bundler `laravel-nova-devtool` is installed from (the `vite` or `mix` package).
+     * Get the asset bundler `laravel-nova` is installed from (the `vite` or `mix` package).
      *
      * Nova Devtool's root package (installed by 1.x) doesn't install a bundler, and is replaced.
      *
@@ -140,8 +140,8 @@ class InstallNovaDevtoolPackage extends Action
 
         $package = json_decode($this->filesystem->get($packageJson), true);
 
-        $constraint = $package['devDependencies']['laravel-nova-devtool']
-            ?? $package['dependencies']['laravel-nova-devtool']
+        $constraint = $package['devDependencies']['laravel-nova']
+            ?? $package['dependencies']['laravel-nova']
             ?? null;
 
         if (is_string($constraint) && preg_match('#nova-devtool/(vite|mix)/?$#', $constraint, $matches) === 1) {
