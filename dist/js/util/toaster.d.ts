@@ -1,17 +1,53 @@
+declare const TYPES: readonly ["success", "error", "info", "warning"];
+type ToastType = (typeof TYPES)[number];
+interface ToastHandle {
+    goAway: (delay?: number) => void;
+}
+interface ToastAction {
+    text?: string | null;
+    onClick?: (event: MouseEvent, toast: ToastHandle) => void;
+}
+/** The options of toastedjs. */
+export interface ToastOptions {
+    type?: string;
+    /** In milliseconds. `null` keeps the toast until it's dismissed. */
+    duration?: number | null;
+    action?: ToastAction | ToastAction[];
+}
+interface SonnerAction {
+    label: string;
+    onClick: (event: any) => void;
+}
+interface SonnerOptions {
+    duration?: number;
+    action?: SonnerAction;
+    cancel?: SonnerAction;
+}
+type ToastId = string | number;
+type ShowToast = (message: string, options?: SonnerOptions) => ToastId;
+/** Sonner's `toast()`, from `vue-sonner` or `sonner`. */
+export type SonnerToast = ShowToast & Record<ToastType, ShowToast> & {
+    dismiss: (id?: ToastId) => unknown;
+};
+export interface Toaster {
+    /** The toasts that `register()` added, by their name. */
+    global: Record<string, (payload?: any) => ToastHandle>;
+    show(message: unknown, options?: ToastOptions): ToastHandle;
+    success(message: unknown, options?: ToastOptions): ToastHandle;
+    error(message: unknown, options?: ToastOptions): ToastHandle;
+    info(message: unknown, options?: ToastOptions): ToastHandle;
+    warning(message: unknown, options?: ToastOptions): ToastHandle;
+    register(name: string, message: string | ((payload: any) => string), options?: ToastOptions): void;
+    clear(): void;
+}
 /**
  * Translate toastedjs options to Sonner's.
  *
  * Supports `type`, `duration` (`null` keeps the toast until it's dismissed), and `action`, an object or array of
  * objects with `text` and `onClick(event, toast)`. The first action becomes Sonner's action button, the second its
  * cancel button.
- *
- * @param {object} options
- * @param {() => { goAway: Function }} handle
- * @returns {object}
  */
-export function sonnerOptions(options: object, handle: () => {
-    goAway: Function;
-}): object;
+export declare function sonnerOptions(options: ToastOptions, handle: () => ToastHandle): SonnerOptions;
 /**
  * Create `Nova.$toasted`, which keeps toastedjs's API on top of Sonner, so packages calling
  * `Nova.$toasted.show(message, { type, duration, action })` keep working. Use `Nova.success()`, `Nova.error()`,
@@ -19,37 +55,7 @@ export function sonnerOptions(options: object, handle: () => {
  *
  * Messages are shown as text: toastedjs rendered them as HTML.
  *
- * @param {Function} toast Sonner's `toast()`, from `vue-sonner` or `sonner`.
+ * @param toast Sonner's `toast()`, from `vue-sonner` or `sonner`.
  */
-export function createToaster(toast: Function): {
-    global: {};
-    /**
-     * Show a toast and return an object whose `goAway(delay)` dismisses it.
-     *
-     * @param {string} message
-     * @param {object} options
-     */
-    show(message: string, options?: object): {
-        goAway: (delay?: number) => number;
-    };
-    success(message: any, options?: {}): {
-        goAway: (delay?: number) => number;
-    };
-    error(message: any, options?: {}): {
-        goAway: (delay?: number) => number;
-    };
-    info(message: any, options?: {}): {
-        goAway: (delay?: number) => number;
-    };
-    warning(message: any, options?: {}): {
-        goAway: (delay?: number) => number;
-    };
-    /**
-     * Register a toast under a name, shown later with `Nova.$toasted.global[name](payload)`.
-     */
-    register(name: any, message: any, options?: {}): void;
-    /**
-     * Dismiss every toast.
-     */
-    clear(): void;
-};
+export declare function createToaster(toast: SonnerToast): Toaster;
+export {};

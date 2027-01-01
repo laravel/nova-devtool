@@ -1,1 +1,17 @@
-export function setupCodeMirror(): void;
+import 'codemirror/mode/markdown/markdown';
+import 'codemirror/mode/javascript/javascript';
+import 'codemirror/mode/php/php';
+import 'codemirror/mode/ruby/ruby';
+import 'codemirror/mode/shell/shell';
+import 'codemirror/mode/sass/sass';
+import 'codemirror/mode/yaml/yaml';
+import 'codemirror/mode/yaml-frontmatter/yaml-frontmatter';
+import 'codemirror/mode/nginx/nginx';
+import 'codemirror/mode/xml/xml';
+import 'codemirror/mode/vue/vue';
+import 'codemirror/mode/dockerfile/dockerfile';
+import 'codemirror/keymap/vim';
+import 'codemirror/mode/sql/sql';
+import 'codemirror/mode/twig/twig';
+import 'codemirror/mode/htmlmixed/htmlmixed';
+export declare function setupCodeMirror(): void;

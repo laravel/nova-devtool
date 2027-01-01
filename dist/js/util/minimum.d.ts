@@ -1,6 +1,4 @@
 /**
- * @param {Promise<any>} originalPromise
- * @delay {number} [delay=100]
- * @returns {Promise<any>}
+ * Resolve with the promise's result, but not before the delay in milliseconds has passed.
  */
-export default function _default(originalPromise: Promise<any>, delay?: number): Promise<any>;
+export default function minimum<T>(originalPromise: Promise<T>, delay?: number): Promise<T>;

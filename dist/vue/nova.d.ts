@@ -6,7 +6,10 @@
  * @typedef {import('./util/paletteCommands').PaletteContext} PaletteContext
  * @typedef {Object<string, any>} AppConfig
  */
-export default class Nova extends NovaCore {
+/**
+ * @extends {NovaCore<VueApp>}
+ */
+export default class Nova extends NovaCore<import("vue").App<any>> {
     /**
      * @param {AppConfig} config
      */
@@ -24,7 +27,6 @@ export default class Nova extends NovaCore {
     pinia: import("pinia").Pinia;
     /** @protected */
     protected mountTo: HTMLElement;
-    app: import("vue").App<Element>;
     /**
      * Register a command for the search palette's `/` menu. Returns a function
      * that unregisters it. Registering an existing key replaces that command.

@@ -33,5 +33,5 @@ declare namespace _default {
     }
 }
 export default _default;
-export type HttpResponse = import("../../js/bootstrap/http").HttpResponse;
+export type HttpResponse = import("../../js/types/http").HttpResponse;
 import { Errors } from '../../js/util/FormValidation';
