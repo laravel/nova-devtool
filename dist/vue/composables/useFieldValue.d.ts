@@ -9,7 +9,7 @@ export declare function useFieldValue(field: MaybeRefOrGetter<any>): {
     fieldHasValue: import("vue").ComputedRef<boolean>;
     usesCustomizedDisplay: import("vue").ComputedRef<boolean>;
     fieldHasValueOrCustomizedDisplay: import("vue").ComputedRef<boolean>;
-    fieldValue: import("vue").ComputedRef<string>;
+    fieldValue: import("vue").ComputedRef<string | null>;
     shouldDisplayAsHtml: import("vue").ComputedRef<boolean>;
     isEqualsToValue: (value: any) => boolean;
 };
