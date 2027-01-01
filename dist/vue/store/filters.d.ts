@@ -127,7 +127,7 @@ export declare function useFilterStore(name: string, pinia?: Pinia): import("pin
         class: string;
         currentValue: any;
         options?: any;
-    };
+    } | undefined;
     getOriginalFilter: (state: {
         filters: {
             [x: string]: any;
@@ -146,7 +146,7 @@ export declare function useFilterStore(name: string, pinia?: Pinia): import("pin
         class: string;
         currentValue: any;
         options?: any;
-    };
+    } | undefined;
     /**
      * Get the options for a single filter.
      */

@@ -12,11 +12,11 @@ export declare const useNotificationsStore: import("pinia").StoreDefinition<"nov
      * Add a notification that was broadcast to the user.
      */
     receiveNotification(notification: NovaNotification): void;
-    markNotificationAsUnread(id: string): any;
-    markNotificationAsRead(id: string): any;
-    deleteNotification(id: string): any;
-    deleteAllNotifications(): any;
-    markAllNotificationsAsRead(): any;
+    markNotificationAsUnread(id: string): Promise<import("../../js/nova").HttpResponse<any>>;
+    markNotificationAsRead(id: string): Promise<import("../../js/nova").HttpResponse<any>>;
+    deleteNotification(id: string): Promise<import("../../js/nova").HttpResponse<any>>;
+    deleteAllNotifications(): Promise<import("../../js/nova").HttpResponse<any>>;
+    markAllNotificationsAsRead(): Promise<import("../../js/nova").HttpResponse<any>>;
     /**
      * Apply a change at once, and roll it back when its request fails.
      */

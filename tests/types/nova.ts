@@ -34,6 +34,14 @@ Nova.paletteCommands([{ key: 'acme:docs', label: 'Docs', url: ({ lens }) => lens
 // @ts-expect-error
 Nova.paletteCommand({ key: 'acme:unnamed' })
 
+// There's no user for a guest, and no filter before the filters are loaded...
+const userId: string | number | undefined = Nova.useNovaStore().currentUser?.id
+
+// @ts-expect-error
+Nova.useNovaStore().currentUser.id
+// @ts-expect-error
+Nova.useFilterStore('users').getFilter('status').currentValue
+
 const Page = defineComponent({ props: ['title'] })
 
 Nova.booting(app => app.component('acme-page', Page))
@@ -50,4 +58,4 @@ Nova.inertia('Acme', 1)
 // @ts-expect-error
 Nova.slot('header.start', 1)
 
-export { called, listed, requested, stored, unregister, url, urlWithQuery }
+export { called, listed, requested, stored, unregister, url, urlWithQuery, userId }
