@@ -1,5 +1,2 @@
-/**
- * @param {NovaApp} app
- */
-export function registerFields(app: NovaApp): void;
-export type NovaApp = import("./nova").default;
+import type NovaApp from './nova';
+export declare function registerFields(app: NovaApp): void;

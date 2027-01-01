@@ -7,7 +7,7 @@
     // The global `Nova` object that these sources use, and the packages without types
     "vendor/laravel/nova/resources/js/**/*.d.ts",
     "vendor/laravel/nova/resources/vue/globals.d.ts",
-    "vendor/laravel/nova/resources/vue/nova.js",
+    "vendor/laravel/nova/resources/vue/nova.ts",
     "vendor/laravel/nova/resources/ui/components/index.ts",
     "vendor/laravel/nova/resources/ui/react/index.ts",
     "vendor/laravel/nova/resources/ui/react/ui.d.ts"

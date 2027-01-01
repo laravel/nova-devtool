@@ -1,6 +1,6 @@
 type ReadConfig = (key: string) => any;
 /** The props of Inertia's `<Link>`. */
-interface PrefetchProps {
+export interface PrefetchProps {
     prefetch?: 'hover';
     cacheFor?: string;
 }

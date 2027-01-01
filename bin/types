@@ -47,6 +47,11 @@ foreach ($files->files("{$workingPath}/types/@types/laravel-nova/ui/react") as $
 
 $files->deleteDirectory("{$workingPath}/dist/ui");
 
+// Nova's entry files import its pages and views, which packages can't import.
+foreach (['layouts', 'pages', 'views'] as $directory) {
+    $files->deleteDirectory("{$workingPath}/dist/vue/{$directory}");
+}
+
 // Nova's sources import each other with aliases, which only its own build and this package's `tsconfig.json` know.
 foreach ($files->allFiles("{$workingPath}/dist") as $file) {
     $root = str_repeat('../', substr_count($file->getRelativePathname(), DIRECTORY_SEPARATOR));

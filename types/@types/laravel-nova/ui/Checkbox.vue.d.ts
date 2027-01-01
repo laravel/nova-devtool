@@ -20,8 +20,8 @@ declare const __VLS_base: import("vue").DefineComponent<CheckboxProps, {
     "onUpdate:modelValue"?: (...args: any[]) => any;
 }>, {
     disabled: boolean;
-    indeterminate: boolean;
     modelValue: boolean;
+    indeterminate: boolean;
 }, {}, {}, {}, string, import("vue").ComponentProvideOptions, true, {}, any>;
 declare const __VLS_export: __VLS_WithSlots<typeof __VLS_base, __VLS_Slots>;
 declare const _default: typeof __VLS_export;
