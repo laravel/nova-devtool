@@ -12,7 +12,8 @@
         class="w-full form-control form-input form-control-bordered"
         :class="errorClasses"
         :placeholder="field.name"
-        v-model="value"
+        :value="value"
+        @input="handleChange"
       />
     </template>
   </DefaultField>
