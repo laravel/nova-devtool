@@ -54,7 +54,7 @@ interface IndexDocument {
         next?: string | null;
     };
 }
-interface RelatedLayout {
+export interface RelatedLayout {
     relationship?: string;
     panels?: LayoutPanel[];
     relationships?: Record<string, RelatedLayout>;

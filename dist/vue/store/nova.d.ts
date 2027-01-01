@@ -3,7 +3,7 @@ import type { Breadcrumb } from '../../js/types/breadcrumb';
 import type { MenuItem } from '../../js/types/menu';
 import type { ResourceInformation } from '../../js/types/resource';
 import type { User } from '../../js/types/user';
-interface NovaState {
+export interface NovaState {
     baseUri: string;
     currentUser: User | null;
     currentUserPasswordConfirmed: boolean | null;
@@ -482,4 +482,3 @@ export declare const useNovaStore: import("pinia").StoreDefinition<"nova", NovaS
         page: Page;
     }>;
 }>;
-export {};

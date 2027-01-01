@@ -14,7 +14,7 @@ export interface SlotEntry {
 }
 type Prepare = (component: Component) => Component;
 /**
- * The slot components Nova's optional entries (such as `plugins/saved-lens/index.js`) define, which run before Nova is
+ * The slot components Nova's optional entries (such as `plugins/saved-lens/index.ts`) define, which run before Nova is
  * created.
  */
 declare const definedSlots: [

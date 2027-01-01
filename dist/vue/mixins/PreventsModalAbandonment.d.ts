@@ -60,7 +60,7 @@ declare namespace _default {
         function handlePreventModalAbandonment(proceed: Function, revert: Function): Promise<void>;
     }
     namespace computed {
-        function canLeaveModal(): any;
+        function canLeaveModal(): boolean;
     }
 }
 export default _default;

@@ -1,8 +1,2 @@
-/**
- * @typedef {import('./nova').default} NovaApp
- */
-/**
- * @param {NovaApp} app
- */
-export function registerViews(app: NovaApp): void;
-export type NovaApp = import("./nova").default;
+import type NovaApp from './nova';
+export declare function registerViews(app: NovaApp): void;
