@@ -1,188 +1,415 @@
-export const useNovaStore: import("pinia").StoreDefinition<"nova", {
+import type { Page } from '@inertiajs/core';
+import type { Breadcrumb } from '../../js/types/breadcrumb';
+import type { MenuItem } from '../../js/types/menu';
+import type { ResourceInformation } from '../../js/types/resource';
+import type { User } from '../../js/types/user';
+interface NovaState {
     baseUri: string;
-    currentUser: any;
-    currentUserPasswordConfirmed: any;
-    mainMenu: any[];
-    userMenu: any[];
-    breadcrumbs: any[];
-    resources: any[];
+    currentUser: User | null;
+    currentUserPasswordConfirmed: boolean | null;
+    mainMenu: MenuItem[];
+    userMenu: MenuItem[];
+    breadcrumbs: Breadcrumb[];
+    resources: ResourceInformation[];
     version: string;
     mainMenuShown: boolean;
-    unsavedForms: any[];
-    openModals: any[];
-    unsavedModals: any[];
-    leavePrompt: any;
+    /** The IDs of the forms with unsaved changes. */
+    unsavedForms: string[];
+    /** The IDs of the open modals, with the topmost last. */
+    openModals: string[];
+    /** The IDs of the open modals with unsaved changes. */
+    unsavedModals: string[];
+    /** The question about unsaved changes that is waiting for an answer, and the ID of the modal it's about, if any. */
+    leavePrompt: {
+        modalId: string | null;
+        resolve: (leave: boolean) => void;
+    } | null;
     validLicense: boolean;
-    queryStringParams: {};
+    queryStringParams: Record<string, string>;
     compiledQueryStringParams: string;
-    lastRetrievedAt: any;
+    /** Traffic Cop's `_retrieved_at`, on the server's clock. */
+    lastRetrievedAt: number | null;
+    /** How far the browser's clock is from the server's, in milliseconds. */
     serverClockOffset: number;
-}, {
+}
+export declare const useNovaStore: import("pinia").StoreDefinition<"nova", NovaState, {
     /**
      * Determine if the current user recently confirmed their password.
      */
     isPasswordConfirmed: (state: {
         baseUri: string;
-        currentUser: any;
-        currentUserPasswordConfirmed: any;
-        mainMenu: any[];
-        userMenu: any[];
-        breadcrumbs: any[];
-        resources: any[];
+        currentUser: {
+            [x: string]: unknown;
+            id: number | string;
+            name?: string | null;
+            email?: string | null;
+            avatar?: string | null;
+            impersonating?: boolean;
+        };
+        currentUserPasswordConfirmed: boolean | null;
+        mainMenu: {
+            key?: string;
+            component: string;
+            name: string;
+            path: string | null;
+            external?: boolean;
+            target?: string | null;
+            method?: string;
+            data?: Record<string, any> | null;
+            headers?: Record<string, string> | null;
+            active?: boolean;
+            icon?: string;
+            badge?: {
+                value: string;
+                typeClass: string;
+            };
+            deferredBadge?: string | null;
+            badgePending?: boolean;
+            badgePollingInterval?: number | null;
+            collapsable?: boolean;
+            collapsedByDefault?: boolean;
+            items?: /*elided*/ any[];
+            prefetch?: boolean;
+        }[];
+        userMenu: {
+            key?: string;
+            component: string;
+            name: string;
+            path: string | null;
+            external?: boolean;
+            target?: string | null;
+            method?: string;
+            data?: Record<string, any> | null;
+            headers?: Record<string, string> | null;
+            active?: boolean;
+            icon?: string;
+            badge?: {
+                value: string;
+                typeClass: string;
+            };
+            deferredBadge?: string | null;
+            badgePending?: boolean;
+            badgePollingInterval?: number | null;
+            collapsable?: boolean;
+            collapsedByDefault?: boolean;
+            items?: /*elided*/ any[];
+            prefetch?: boolean;
+        }[];
+        breadcrumbs: {
+            name: string;
+            path: string | null;
+        }[];
+        resources: {
+            [x: string]: unknown;
+            uriKey: string;
+            label: string;
+            singularLabel: string;
+            createButtonLabel: string;
+            updateButtonLabel: string;
+            searchable: boolean;
+            authorizedToCreate: boolean;
+            debounce: number;
+            savedLenses: boolean;
+            prefetch?: boolean;
+            promptableFilters?: boolean;
+        }[];
         version: string;
         mainMenuShown: boolean;
-        unsavedForms: any[];
-        openModals: any[];
-        unsavedModals: any[];
-        leavePrompt: any;
+        unsavedForms: string[];
+        openModals: string[];
+        unsavedModals: string[];
+        leavePrompt: {
+            modalId: string | null;
+            resolve: (leave: boolean) => void;
+        };
         validLicense: boolean;
-        queryStringParams: {};
+        queryStringParams: Record<string, string>;
         compiledQueryStringParams: string;
-        lastRetrievedAt: any;
+        lastRetrievedAt: number | null;
         serverClockOffset: number;
-    } & import("pinia").PiniaCustomStateProperties<{
-        baseUri: string;
-        currentUser: any;
-        currentUserPasswordConfirmed: any;
-        mainMenu: any[];
-        userMenu: any[];
-        breadcrumbs: any[];
-        resources: any[];
-        version: string;
-        mainMenuShown: boolean;
-        unsavedForms: any[];
-        openModals: any[];
-        unsavedModals: any[];
-        leavePrompt: any;
-        validLicense: boolean;
-        queryStringParams: {};
-        compiledQueryStringParams: string;
-        lastRetrievedAt: any;
-        serverClockOffset: number;
-    }>) => any;
+    } & import("pinia").PiniaCustomStateProperties<NovaState>) => boolean;
     currentVersion: (state: {
         baseUri: string;
-        currentUser: any;
-        currentUserPasswordConfirmed: any;
-        mainMenu: any[];
-        userMenu: any[];
-        breadcrumbs: any[];
-        resources: any[];
+        currentUser: {
+            [x: string]: unknown;
+            id: number | string;
+            name?: string | null;
+            email?: string | null;
+            avatar?: string | null;
+            impersonating?: boolean;
+        };
+        currentUserPasswordConfirmed: boolean | null;
+        mainMenu: {
+            key?: string;
+            component: string;
+            name: string;
+            path: string | null;
+            external?: boolean;
+            target?: string | null;
+            method?: string;
+            data?: Record<string, any> | null;
+            headers?: Record<string, string> | null;
+            active?: boolean;
+            icon?: string;
+            badge?: {
+                value: string;
+                typeClass: string;
+            };
+            deferredBadge?: string | null;
+            badgePending?: boolean;
+            badgePollingInterval?: number | null;
+            collapsable?: boolean;
+            collapsedByDefault?: boolean;
+            items?: /*elided*/ any[];
+            prefetch?: boolean;
+        }[];
+        userMenu: {
+            key?: string;
+            component: string;
+            name: string;
+            path: string | null;
+            external?: boolean;
+            target?: string | null;
+            method?: string;
+            data?: Record<string, any> | null;
+            headers?: Record<string, string> | null;
+            active?: boolean;
+            icon?: string;
+            badge?: {
+                value: string;
+                typeClass: string;
+            };
+            deferredBadge?: string | null;
+            badgePending?: boolean;
+            badgePollingInterval?: number | null;
+            collapsable?: boolean;
+            collapsedByDefault?: boolean;
+            items?: /*elided*/ any[];
+            prefetch?: boolean;
+        }[];
+        breadcrumbs: {
+            name: string;
+            path: string | null;
+        }[];
+        resources: {
+            [x: string]: unknown;
+            uriKey: string;
+            label: string;
+            singularLabel: string;
+            createButtonLabel: string;
+            updateButtonLabel: string;
+            searchable: boolean;
+            authorizedToCreate: boolean;
+            debounce: number;
+            savedLenses: boolean;
+            prefetch?: boolean;
+            promptableFilters?: boolean;
+        }[];
         version: string;
         mainMenuShown: boolean;
-        unsavedForms: any[];
-        openModals: any[];
-        unsavedModals: any[];
-        leavePrompt: any;
+        unsavedForms: string[];
+        openModals: string[];
+        unsavedModals: string[];
+        leavePrompt: {
+            modalId: string | null;
+            resolve: (leave: boolean) => void;
+        };
         validLicense: boolean;
-        queryStringParams: {};
+        queryStringParams: Record<string, string>;
         compiledQueryStringParams: string;
-        lastRetrievedAt: any;
+        lastRetrievedAt: number | null;
         serverClockOffset: number;
-    } & import("pinia").PiniaCustomStateProperties<{
-        baseUri: string;
-        currentUser: any;
-        currentUserPasswordConfirmed: any;
-        mainMenu: any[];
-        userMenu: any[];
-        breadcrumbs: any[];
-        resources: any[];
-        version: string;
-        mainMenuShown: boolean;
-        unsavedForms: any[];
-        openModals: any[];
-        unsavedModals: any[];
-        leavePrompt: any;
-        validLicense: boolean;
-        queryStringParams: {};
-        compiledQueryStringParams: string;
-        lastRetrievedAt: any;
-        serverClockOffset: number;
-    }>) => string;
+    } & import("pinia").PiniaCustomStateProperties<NovaState>) => string;
     /**
      * Determine if the page can be left without asking about a form's unsaved changes.
      */
     canLeaveForm: (state: {
         baseUri: string;
-        currentUser: any;
-        currentUserPasswordConfirmed: any;
-        mainMenu: any[];
-        userMenu: any[];
-        breadcrumbs: any[];
-        resources: any[];
+        currentUser: {
+            [x: string]: unknown;
+            id: number | string;
+            name?: string | null;
+            email?: string | null;
+            avatar?: string | null;
+            impersonating?: boolean;
+        };
+        currentUserPasswordConfirmed: boolean | null;
+        mainMenu: {
+            key?: string;
+            component: string;
+            name: string;
+            path: string | null;
+            external?: boolean;
+            target?: string | null;
+            method?: string;
+            data?: Record<string, any> | null;
+            headers?: Record<string, string> | null;
+            active?: boolean;
+            icon?: string;
+            badge?: {
+                value: string;
+                typeClass: string;
+            };
+            deferredBadge?: string | null;
+            badgePending?: boolean;
+            badgePollingInterval?: number | null;
+            collapsable?: boolean;
+            collapsedByDefault?: boolean;
+            items?: /*elided*/ any[];
+            prefetch?: boolean;
+        }[];
+        userMenu: {
+            key?: string;
+            component: string;
+            name: string;
+            path: string | null;
+            external?: boolean;
+            target?: string | null;
+            method?: string;
+            data?: Record<string, any> | null;
+            headers?: Record<string, string> | null;
+            active?: boolean;
+            icon?: string;
+            badge?: {
+                value: string;
+                typeClass: string;
+            };
+            deferredBadge?: string | null;
+            badgePending?: boolean;
+            badgePollingInterval?: number | null;
+            collapsable?: boolean;
+            collapsedByDefault?: boolean;
+            items?: /*elided*/ any[];
+            prefetch?: boolean;
+        }[];
+        breadcrumbs: {
+            name: string;
+            path: string | null;
+        }[];
+        resources: {
+            [x: string]: unknown;
+            uriKey: string;
+            label: string;
+            singularLabel: string;
+            createButtonLabel: string;
+            updateButtonLabel: string;
+            searchable: boolean;
+            authorizedToCreate: boolean;
+            debounce: number;
+            savedLenses: boolean;
+            prefetch?: boolean;
+            promptableFilters?: boolean;
+        }[];
         version: string;
         mainMenuShown: boolean;
-        unsavedForms: any[];
-        openModals: any[];
-        unsavedModals: any[];
-        leavePrompt: any;
+        unsavedForms: string[];
+        openModals: string[];
+        unsavedModals: string[];
+        leavePrompt: {
+            modalId: string | null;
+            resolve: (leave: boolean) => void;
+        };
         validLicense: boolean;
-        queryStringParams: {};
+        queryStringParams: Record<string, string>;
         compiledQueryStringParams: string;
-        lastRetrievedAt: any;
+        lastRetrievedAt: number | null;
         serverClockOffset: number;
-    } & import("pinia").PiniaCustomStateProperties<{
-        baseUri: string;
-        currentUser: any;
-        currentUserPasswordConfirmed: any;
-        mainMenu: any[];
-        userMenu: any[];
-        breadcrumbs: any[];
-        resources: any[];
-        version: string;
-        mainMenuShown: boolean;
-        unsavedForms: any[];
-        openModals: any[];
-        unsavedModals: any[];
-        leavePrompt: any;
-        validLicense: boolean;
-        queryStringParams: {};
-        compiledQueryStringParams: string;
-        lastRetrievedAt: any;
-        serverClockOffset: number;
-    }>) => boolean;
+    } & import("pinia").PiniaCustomStateProperties<NovaState>) => boolean;
     /**
      * Get the ID of the topmost modal, or `default` for a modal that doesn't use Nova's `Modal` component.
      */
     topmostModal: (state: {
         baseUri: string;
-        currentUser: any;
-        currentUserPasswordConfirmed: any;
-        mainMenu: any[];
-        userMenu: any[];
-        breadcrumbs: any[];
-        resources: any[];
+        currentUser: {
+            [x: string]: unknown;
+            id: number | string;
+            name?: string | null;
+            email?: string | null;
+            avatar?: string | null;
+            impersonating?: boolean;
+        };
+        currentUserPasswordConfirmed: boolean | null;
+        mainMenu: {
+            key?: string;
+            component: string;
+            name: string;
+            path: string | null;
+            external?: boolean;
+            target?: string | null;
+            method?: string;
+            data?: Record<string, any> | null;
+            headers?: Record<string, string> | null;
+            active?: boolean;
+            icon?: string;
+            badge?: {
+                value: string;
+                typeClass: string;
+            };
+            deferredBadge?: string | null;
+            badgePending?: boolean;
+            badgePollingInterval?: number | null;
+            collapsable?: boolean;
+            collapsedByDefault?: boolean;
+            items?: /*elided*/ any[];
+            prefetch?: boolean;
+        }[];
+        userMenu: {
+            key?: string;
+            component: string;
+            name: string;
+            path: string | null;
+            external?: boolean;
+            target?: string | null;
+            method?: string;
+            data?: Record<string, any> | null;
+            headers?: Record<string, string> | null;
+            active?: boolean;
+            icon?: string;
+            badge?: {
+                value: string;
+                typeClass: string;
+            };
+            deferredBadge?: string | null;
+            badgePending?: boolean;
+            badgePollingInterval?: number | null;
+            collapsable?: boolean;
+            collapsedByDefault?: boolean;
+            items?: /*elided*/ any[];
+            prefetch?: boolean;
+        }[];
+        breadcrumbs: {
+            name: string;
+            path: string | null;
+        }[];
+        resources: {
+            [x: string]: unknown;
+            uriKey: string;
+            label: string;
+            singularLabel: string;
+            createButtonLabel: string;
+            updateButtonLabel: string;
+            searchable: boolean;
+            authorizedToCreate: boolean;
+            debounce: number;
+            savedLenses: boolean;
+            prefetch?: boolean;
+            promptableFilters?: boolean;
+        }[];
         version: string;
         mainMenuShown: boolean;
-        unsavedForms: any[];
-        openModals: any[];
-        unsavedModals: any[];
-        leavePrompt: any;
+        unsavedForms: string[];
+        openModals: string[];
+        unsavedModals: string[];
+        leavePrompt: {
+            modalId: string | null;
+            resolve: (leave: boolean) => void;
+        };
         validLicense: boolean;
-        queryStringParams: {};
+        queryStringParams: Record<string, string>;
         compiledQueryStringParams: string;
-        lastRetrievedAt: any;
+        lastRetrievedAt: number | null;
         serverClockOffset: number;
-    } & import("pinia").PiniaCustomStateProperties<{
-        baseUri: string;
-        currentUser: any;
-        currentUserPasswordConfirmed: any;
-        mainMenu: any[];
-        userMenu: any[];
-        breadcrumbs: any[];
-        resources: any[];
-        version: string;
-        mainMenuShown: boolean;
-        unsavedForms: any[];
-        openModals: any[];
-        unsavedModals: any[];
-        leavePrompt: any;
-        validLicense: boolean;
-        queryStringParams: {};
-        compiledQueryStringParams: string;
-        lastRetrievedAt: any;
-        serverClockOffset: number;
-    }>) => any;
+    } & import("pinia").PiniaCustomStateProperties<NovaState>) => string;
     /**
      * Determine if the topmost modal can be closed without asking about its unsaved changes.
      */
@@ -196,37 +423,24 @@ export const useNovaStore: import("pinia").StoreDefinition<"nova", {
      * the offset measured on the last server timestamp. The browser's clock
      * can be minutes off, which would reject the user's own saves or miss
      * real conflicts, so it is never used on its own.
-     *
-     * @param {number|undefined} retrievedAt
      */
-    updateLastRetrievedAtTimestamp(retrievedAt: number | undefined): void;
+    updateLastRetrievedAtTimestamp(retrievedAt?: number): void;
     /**
      * Leave the page without asking about a form's changes, or about any form's without an ID.
-     *
-     * @param {string|null} [formId=null]
      */
     allowLeavingForm(formId?: string | null): void;
     /**
      * Ask before leaving the page, until `allowLeavingForm()` is called with the same ID or without one.
-     *
-     * @param {string} [formId='default']
      */
     preventLeavingForm(formId?: string): void;
     /**
      * Put a modal on top of the open ones.
-     *
-     * @param {string} modalId
      */
     openModal(modalId: string): void;
     /**
      * Forget a modal and its changes.
-     *
-     * @param {string} modalId
      */
     closeModal(modalId: string): void;
-    /**
-     * @param {string} modalId
-     */
     forgetModalChanges(modalId: string): void;
     /**
      * Close the topmost modal without asking. It takes no ID, as the Vuex compatibility store passes it a payload.
@@ -238,27 +452,22 @@ export const useNovaStore: import("pinia").StoreDefinition<"nova", {
     preventLeavingModal(): void;
     /**
      * Ask the user whether to leave a form or modal with unsaved changes. A new question replaces an unanswered one.
-     *
-     * @param {string|null} [modalId=null]
-     * @returns {Promise<boolean>}
      */
     confirmLeaving(modalId?: string | null): Promise<boolean>;
     /**
      * Answer the question once its modal is closed, so the modal it's about is the topmost one again.
-     *
-     * @param {boolean} leave
      */
     answerLeavePrompt(leave: boolean): Promise<void>;
     toggleMainMenu(): void;
-    login({ email, password, remember }: {
-        email: any;
-        password: any;
-        remember: any;
+    login({ email, password, remember, }: {
+        email: string;
+        password: string;
+        remember?: boolean;
     }): Promise<void>;
-    logout(customLogoutPath: any): Promise<any>;
-    startImpersonating({ resource, resourceId }: {
-        resource: any;
-        resourceId: any;
+    logout(customLogoutPath?: string | null): Promise<string | null>;
+    startImpersonating({ resource, resourceId, }: {
+        resource: string;
+        resourceId: string | number;
     }): Promise<void>;
     stopImpersonating(): Promise<void>;
     confirmedPasswordStatus(): Promise<void>;
@@ -267,9 +476,10 @@ export const useNovaStore: import("pinia").StoreDefinition<"nova", {
     assignPropsFromInertia(): Promise<void>;
     fetchPolicies(): Promise<void>;
     syncQueryString(): Promise<void>;
-    updateQueryString(value: any): Promise<{
+    updateQueryString(value: Record<string, any>): Promise<{
         searchParams: URLSearchParams;
-        nextUrl: string;
-        page: import("@inertiajs/core").Page<import("@inertiajs/core").PageProps>;
+        nextUrl: string | null;
+        page: Page;
     }>;
 }>;
+export {};
