@@ -5,4 +5,4 @@ export type IconProps = Omit<SVGProps<SVGSVGElement>, 'name' | 'type'> & {
     name?: string;
     type?: IconType;
 };
-export declare function Icon({ name, type, className, ...props }: IconProps): import("react").JSX.Element;
+export declare function Icon({ name, type, className, ...props }: IconProps): import("react").JSX.Element | null;

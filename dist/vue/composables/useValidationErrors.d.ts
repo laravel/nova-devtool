@@ -13,7 +13,7 @@ export declare function useValidationErrors(field: MaybeRefOrGetter<any>, errors
     fieldAttribute: import("vue").ComputedRef<string>;
     validationKey: import("vue").ComputedRef<string>;
     hasError: import("vue").ComputedRef<boolean>;
-    firstError: import("vue").ComputedRef<string>;
-    nestedAttribute: import("vue").ComputedRef<string>;
-    nestedValidationKey: import("vue").ComputedRef<string>;
+    firstError: import("vue").ComputedRef<string | undefined>;
+    nestedAttribute: import("vue").ComputedRef<string | undefined>;
+    nestedValidationKey: import("vue").ComputedRef<string | undefined>;
 };

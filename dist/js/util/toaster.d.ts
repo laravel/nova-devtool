@@ -47,7 +47,7 @@ export interface Toaster {
  * objects with `text` and `onClick(event, toast)`. The first action becomes Sonner's action button, the second its
  * cancel button.
  */
-export declare function sonnerOptions(options: ToastOptions, handle: () => ToastHandle): SonnerOptions;
+export declare function sonnerOptions(options: ToastOptions | undefined, handle: () => ToastHandle): SonnerOptions;
 /**
  * Create `Nova.$toasted`, which keeps toastedjs's API on top of Sonner, so packages calling
  * `Nova.$toasted.show(message, { type, duration, action })` keep working. Use `Nova.success()`, `Nova.error()`,

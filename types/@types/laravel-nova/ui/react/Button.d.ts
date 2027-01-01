@@ -22,5 +22,5 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & ButtonStyle 
 };
 /** Get the classes of a button, for an element that has to look like one. */
 export declare const buttonClass: (style?: ButtonStyle) => string;
-export declare function Button({ as, asChild, variant, size, state, padding, loading, disabled, label, icon, leadingIcon, trailingIcon, className, children, type, ref, ...props }: ButtonProps): import("react").JSX.Element;
+export declare function Button({ as, asChild, variant, size, state, padding, loading, disabled, label, icon, leadingIcon, trailingIcon, className, children, type, ref, ...props }: ButtonProps): import("react").JSX.Element | null;
 export {};

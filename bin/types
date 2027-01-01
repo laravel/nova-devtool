@@ -27,6 +27,27 @@ $run('npm ci', "{$workingPath}/vendor/laravel/nova");
 $files->cleanDirectory("{$workingPath}/dist");
 $run('npx vue-tsc', $workingPath);
 
+// Nova's TypeScript sources are strict, and lose `null` and `undefined` from their types otherwise. Its JavaScript isn't:
+// TypeScript would only allow `null` for a mixin's `value: null`. Nova checks its own sources, so this only emits.
+$strictPath = "{$workingPath}/dist-strict";
+$files->deleteDirectory($strictPath);
+$run("npx vue-tsc --strict --noCheck --outDir {$strictPath}", $workingPath);
+
+foreach ($files->allFiles($strictPath) as $file) {
+    $path = $file->getRelativePathname();
+    $source = "{$workingPath}/vendor/laravel/nova/resources/".substr($path, 0, -strlen('.d.ts'));
+
+    $isTypeScript = str_ends_with($source, '.vue')
+        ? preg_match('/<script[^>]*\\blang="ts"/', $files->get($source)) === 1
+        : $files->exists("{$source}.ts") || $files->exists("{$source}.tsx");
+
+    if ($isTypeScript) {
+        $files->copy($file->getPathname(), "{$workingPath}/dist/{$path}");
+    }
+}
+
+$files->deleteDirectory($strictPath);
+
 // The UI components are the `laravel-nova/ui/vue` module, and nothing else in `dist` needs Nova's interface.
 $files->deleteDirectory("{$workingPath}/types/@types/laravel-nova/ui");
 $files->copyDirectory("{$workingPath}/dist/ui/components", "{$workingPath}/types/@types/laravel-nova/ui");
