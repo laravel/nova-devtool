@@ -1,8 +1,3 @@
-import { type FormEventsProps } from './useFormEvents';
-import type { Emitter } from '../../vue/types/emitter';
-export interface FormFieldProps extends FormEventsProps {
-    mode?: string;
-}
 /** What a field does in its own way, as the methods that a component with the mixin overrides. */
 export interface FormFieldOptions {
     /** Get the value of a field that doesn't have one. It's an empty string by default. */
@@ -16,20 +11,43 @@ export interface FormFieldOptions {
     fill?: (formData: FormData) => void;
     /** Handle a value that something else sets, such as another field. */
     listenToValueChanges?: (value: any) => void;
+    /** Get what the field itself sends when it syncs. It's only its value by default. */
+    currentFieldValues?: () => Record<string, any>;
+    /** Update the component after a sync. */
+    onSyncedField?: () => void;
+    /** Restore more of the field than its value, when the server sent none. */
+    revertSyncedFieldToPreviousValue?: (previous: any) => void;
+    /** Determine if a sync left the value as it was. */
+    syncedFieldValueHasNotChanged?: () => boolean;
+    /** Tell the other fields that a sync changed the value. */
+    emitOnSyncedFieldValueChange?: () => void;
 }
 /**
- * Edit the value of a form's field, as the `FormField` mixin does. Call it in `setup()`.
+ * Edit the value of a form's field, as the `FormField` and `DependentFormField` mixins do. When the field depends on
+ * others, the server sends it again each time one of them changes. It also has the field's validation errors, as the
+ * `HandlesValidationErrors` mixin does. Call it in `setup()`.
  *
- * @param props The props of the component. Don't destructure them, so their changes are followed.
- * @param emit The component's `emit`, with the `field-changed` event.
+ * It reads what the form passes to the component by itself, so the component only declares props of its own.
+ *
+ * Everything it returns is about the field as it is now, after the last sync.
  */
-export declare function useFormField(props: FormFieldProps, emit: Emitter, options?: FormFieldOptions): {
+export declare function useFormField(options?: FormFieldOptions): {
+    field: import("vue").ComputedRef<any>;
     value: import("vue").Ref<any, any>;
+    errors: import("vue").ComputedRef<import("../../js/util/FormValidation").Errors>;
+    showHelpText: import("vue").ComputedRef<boolean>;
+    syncedField: import("vue").Ref<any, any>;
     isVisible: import("vue").ComputedRef<boolean>;
     isReadonly: import("vue").ComputedRef<boolean>;
     isImmutable: import("vue").ComputedRef<boolean>;
     isActionRequest: import("vue").ComputedRef<boolean>;
     placeholder: import("vue").ComputedRef<string>;
+    dependsOn: import("vue").ComputedRef<Record<string, any>>;
+    currentFieldValues: import("vue").ComputedRef<Record<string, any>>;
+    dependentFieldValues: import("vue").ComputedRef<Record<string, any>>;
+    encodedDependentFieldValues: import("vue").ComputedRef<string>;
+    editMode: import("vue").Ref<"create" | "update" | "attach" | "update-attached", "create" | "update" | "attach" | "update-attached">;
+    syncFieldEndpoint: import("vue").ComputedRef<string>;
     setInitialValue: () => void;
     fieldDefaultValue: () => any;
     fill: (formData: FormData) => void;
@@ -38,7 +56,15 @@ export declare function useFormField(props: FormFieldProps, emit: Emitter, optio
         target: any;
     }) => void;
     listenToValueChanges: (value: any) => void;
+    syncField: () => void;
+    errorClass: string;
+    errorClasses: import("vue").ComputedRef<string[]>;
     fieldAttribute: import("vue").ComputedRef<string>;
+    validationKey: import("vue").ComputedRef<string>;
+    hasError: import("vue").ComputedRef<boolean>;
+    firstError: import("vue").ComputedRef<string | undefined>;
+    nestedAttribute: import("vue").ComputedRef<string | undefined>;
+    nestedValidationKey: import("vue").ComputedRef<string | undefined>;
     hasFormUniqueId: import("vue").ComputedRef<boolean>;
     fieldAttributeValueEventName: import("vue").ComputedRef<string>;
     fieldAttributeChangeEventName: import("vue").ComputedRef<string>;

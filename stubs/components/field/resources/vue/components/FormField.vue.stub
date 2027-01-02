@@ -1,9 +1,5 @@
 <template>
-  <DefaultField
-    :field="field"
-    :errors="errors"
-    :show-help-text="showHelpText"
-  >
+  <DefaultField :field="field" :errors="errors" :show-help-text="showHelpText">
     <template #field>
       <input
         :id="field.uniqueKey"
@@ -11,7 +7,8 @@
         type="text"
         class="w-full form-control form-input form-control-bordered"
         :class="errorClasses"
-        :placeholder="field.name"
+        :disabled="isReadonly"
+        :placeholder="placeholder"
         :value="value"
         @input="handleChange"
       />
@@ -19,28 +16,22 @@
   </DefaultField>
 </template>
 
-<script>
-import { FormField, HandlesValidationErrors } from 'laravel-nova'
+<script setup>
+import { useFormField } from 'laravel-nova'
 
-export default {
-  mixins: [FormField, HandlesValidationErrors],
-
-  props: ['resourceName', 'resourceId', 'field'],
-
-  methods: {
-    /*
-     * Set the initial, internal value for the field.
-     */
-    setInitialValue() {
-      this.value = this.field.value || ''
-    },
-
-    /**
-     * Fill the given FormData object with the field's internal value.
-     */
-    fill(formData) {
-      formData.append(this.fieldAttribute, this.value || '')
-    },
-  },
-}
+/*
+ * Nova updates the field when one that it depends on changes: everything here is
+ * about the field as it is now. Pass `{ initialValue }` or `{ fill }` to change
+ * the value that the field starts with, or that it adds to the form.
+ */
+const {
+  field,
+  value,
+  errors,
+  showHelpText,
+  isReadonly,
+  placeholder,
+  errorClasses,
+  handleChange,
+} = useFormField()
 </script>

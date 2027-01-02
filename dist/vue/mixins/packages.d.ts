@@ -32,4 +32,3 @@ export { useResourceInformation } from "../composables/useResourceInformation";
 export { useTeleportTarget } from "../composables/useTeleportTarget";
 export { useValidationErrors } from "../composables/useValidationErrors";
 export { default as CopiesToClipboard, useCopyValueToClipboard } from "./CopiesToClipboard";
-export { dependentFormFieldProps, useDependentFormField } from "../composables/useDependentFormField";
