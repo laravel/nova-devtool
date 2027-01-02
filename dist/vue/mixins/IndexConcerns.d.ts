@@ -415,22 +415,50 @@ declare namespace _default {
             encodedFilters(): string;
         };
     })[];
-    namespace props {
-        namespace field {
-            let type: ObjectConstructor;
-        }
-        namespace perPageOptions {
-            let type_1: ArrayConstructor;
-            export { type_1 as type };
-            export let required: boolean;
-        }
-        namespace lensesProp {
-            let type_2: StringConstructor;
-            export { type_2 as type };
-            let _default: any;
-            export { _default as default };
-        }
-    }
+    let props: {
+        field: {
+            type: ObjectConstructor;
+        };
+        perPageOptions: {
+            type: ArrayConstructor;
+            required: boolean;
+        };
+        /** The Inertia page prop holding the resource's lenses. Without it, they load over XHR. */
+        lensesProp: {
+            type: StringConstructor;
+            default: any;
+        };
+        resourceName: {
+            type: StringConstructor;
+            default: any;
+            required: boolean;
+        };
+        viaResource: {
+            type: StringConstructor;
+            default: any;
+            required: boolean;
+        };
+        viaResourceId: {
+            type: (NumberConstructor | StringConstructor)[];
+            default: any;
+            required: boolean;
+        };
+        viaRelationship: {
+            type: StringConstructor;
+            default: any;
+            required: boolean;
+        };
+        relationshipType: {
+            type: StringConstructor;
+            default: string;
+            required: boolean;
+        };
+        disablePagination: {
+            type: BooleanConstructor;
+            default: boolean;
+            required: boolean;
+        };
+    };
     function provide(): {
         resourceHasId: import("vue").ComputedRef<any>;
         authorizedToViewAnyResources: import("vue").ComputedRef<any>;

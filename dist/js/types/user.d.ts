@@ -7,3 +7,11 @@ export interface User {
     impersonating?: boolean;
     [key: string]: unknown;
 }
+/** A passkey of the user, to sign in with. */
+export interface Passkey {
+    id: number | string;
+    name: string;
+    authenticator: string | null;
+    created_at_diff: string;
+    last_used_at_diff: string | null;
+}

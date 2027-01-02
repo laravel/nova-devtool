@@ -1,8 +1,10 @@
+/** The page's title, which Nova shares with every page. */
+export interface PageTitle {
+    browser: string;
+    html: string | null;
+}
 interface PageWithTitle {
-    pageTitle?: {
-        browser: string;
-        html: string | null;
-    };
+    pageTitle?: PageTitle;
     [key: string]: unknown;
 }
 /**

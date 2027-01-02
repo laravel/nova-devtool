@@ -31,3 +31,10 @@ export interface AvailableResources {
 export interface SoftDeleteStatus {
     softDeletes: boolean;
 }
+/** A lens of a resource, as its index lists it. */
+export interface LensInformation {
+    uriKey: string;
+    name: string;
+    /** Only for one that the user saved. */
+    savedLensId?: string | number | null;
+}
