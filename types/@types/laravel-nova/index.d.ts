@@ -301,29 +301,18 @@ declare module 'laravel-nova' {
 
   export function mapProps(attributes: Array<string>): {[key: string]: any};
   export function useCopyValueToClipboard(): {copyValueToClipboard: (value: string) => void};
-  export function useDragAndDrop(emitter: (event: 'fileChanged', files: FileList) => void): {
-    startedDrag: import("vue").Ref<boolean>;
-    handleOnDragEnter: () => void;
-    handleOnDragLeave: () => void;
-    handleOnDrop: (event: DragEvent) => void;
-  };
-  export function useFilePreviews(file: import("vue").Ref<{
-    type: string;
-    previewUrl?: string | null;
-    originalFile?: Blob;
-  }>): {
-    imageTypes: string[];
-    isImage: import("vue").ComputedRef<boolean>;
-    type: import("vue").ComputedRef<'image' | 'other'>;
-    previewUrl: import("vue").ComputedRef<string>;
-  };
-  export function useLocalization(): {__: (key: string, replace?: {[key: string]:string}) => string};
-  export function useResourceInformation(): {
-    resourceInformation: (resourceName: string) => any;
-    viaResourceInformation: (viaResource: string) => any;
-    authorizedToCreate: (resourceName: string, relationshipType?: string | null) => boolean;
-  };
 
-  /** Where a dropdown or picker should teleport to: the content of the modal it's in, or the body. */
-  export function useTeleportTarget(): import("vue").ComputedRef<HTMLElement | 'body'>;
+  // The composables have the types that are generated from Nova. An ambient module can't import from a relative path, but
+  // it can refer to the type...
+  export const dependentFormFieldProps: typeof import('../../../dist/vue/composables/useDependentFormField').dependentFormFieldProps;
+  export const useDependentFormField: typeof import('../../../dist/vue/composables/useDependentFormField').useDependentFormField;
+  export const useDragAndDrop: typeof import('../../../dist/vue/composables/useDragAndDrop').useDragAndDrop;
+  export const useFieldValue: typeof import('../../../dist/vue/composables/useFieldValue').useFieldValue;
+  export const useFilePreviews: typeof import('../../../dist/vue/composables/useFilePreviews').useFilePreviews;
+  export const useFormEvents: typeof import('../../../dist/vue/composables/useFormEvents').useFormEvents;
+  export const useFormField: typeof import('../../../dist/vue/composables/useFormField').useFormField;
+  export const useLocalization: typeof import('../../../dist/vue/composables/useLocalization').useLocalization;
+  export const useResourceInformation: typeof import('../../../dist/vue/composables/useResourceInformation').useResourceInformation;
+  export const useTeleportTarget: typeof import('../../../dist/vue/composables/useTeleportTarget').useTeleportTarget;
+  export const useValidationErrors: typeof import('../../../dist/vue/composables/useValidationErrors').useValidationErrors;
 }
