@@ -1,4 +1,7 @@
 import {
+  useFieldAssistance,
+  useFieldAttachments,
+  useFieldPreviews,
   useFieldValue,
   useFormField,
   useValidationErrors,
@@ -25,6 +28,28 @@ const FormField = defineComponent({
     useFormField({ unknown: true })
 
     return { size, field, visible, error, isReadonly, handleChange }
+  },
+})
+
+const RichTextField = defineComponent({
+  setup() {
+    const formField = useFormField({
+      fill: formData => fillAttachmentDraftId(formData),
+    })
+    const { uploadAttachment, fillAttachmentDraftId } =
+      useFieldAttachments(formField)
+    const { assistant } = useFieldAssistance(formField)
+    const { fetchPreviewContent } = useFieldPreviews()
+
+    const upload = (file: File): Promise<void> =>
+      uploadAttachment(file, { onCompleted: (path, url) => url.length })
+    const assist = async (): Promise<string | undefined> =>
+      assistant.value?.('Rewrite', 'Hello')
+
+    // @ts-expect-error
+    uploadAttachment(new File([], 'photo.png'), {})
+
+    return { upload, assist, fetchPreviewContent }
   },
 })
 
