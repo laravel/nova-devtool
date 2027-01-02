@@ -1,5 +1,4 @@
 import {
-  formFieldProps,
   useFieldValue,
   useFormField,
   useValidationErrors,
@@ -7,17 +6,13 @@ import {
 import { defineComponent } from 'vue'
 
 const FormField = defineComponent({
-  props: {
-    ...formFieldProps,
-    showHelpText: { type: Boolean, default: false },
-  },
-  emits: ['field-changed', 'field-shown', 'field-hidden'],
-  setup(props, { emit }) {
-    const resourceId: string | number | undefined = props.resourceId
-    const mode: string = props.mode
+  // Only its own...
+  props: { size: { type: String, default: 'md' } },
+  setup(props) {
+    const size: string = props.size
 
-    const { value, isVisible, isReadonly, firstError, handleChange } =
-      useFormField(props, emit, {
+    const { field, value, isVisible, isReadonly, firstError, handleChange } =
+      useFormField({
         fill: formData => formData.append('color', String(value.value)),
         initialValue: (field, value) => field.value ?? value,
         onSyncedField: () => {},
@@ -27,9 +22,9 @@ const FormField = defineComponent({
     const error: string = firstError.value ?? ''
 
     // @ts-expect-error
-    useFormField(props, emit, { unknown: true })
+    useFormField({ unknown: true })
 
-    return { resourceId, mode, visible, error, isReadonly, handleChange }
+    return { size, field, visible, error, isReadonly, handleChange }
   },
 })
 

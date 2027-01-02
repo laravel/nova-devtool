@@ -1,71 +1,3 @@
-import type { PropType } from 'vue';
-import { Errors } from '../../js/util/FormValidation';
-import type { Emitter } from '../../vue/types/emitter';
-import { type FormEventsProps } from './useFormEvents';
-export interface FormFieldProps extends FormEventsProps {
-    mode?: string;
-    /** The validation errors of the form. */
-    errors?: Errors;
-    resourceName?: string;
-    resourceId?: string | number;
-    relatedResourceName?: string;
-    relatedResourceId?: string | number;
-    viaResource?: string;
-    viaResourceId?: string | number;
-    viaRelationship?: string;
-    shownViaNewRelationModal?: boolean;
-    /** Instead of the endpoint for the kind of form. */
-    syncEndpoint?: string;
-}
-/**
- * The props that `useFormField()` reads, for `defineProps()`. Nothing fails when a component leaves one out, but a field
- * that depends on others then syncs with the wrong endpoint on some forms, such as in a repeater.
- */
-export declare const formFieldProps: {
-    field: {
-        type: PropType<any>;
-        required: true;
-    };
-    mode: {
-        type: StringConstructor;
-        default: string;
-    };
-    errors: {
-        type: PropType<Errors>;
-        default: () => Errors;
-    };
-    formUniqueId: {
-        type: StringConstructor;
-    };
-    resourceName: {
-        type: StringConstructor;
-    };
-    resourceId: {
-        type: PropType<number | string>;
-    };
-    relatedResourceName: {
-        type: StringConstructor;
-    };
-    relatedResourceId: {
-        type: PropType<number | string>;
-    };
-    viaResource: {
-        type: StringConstructor;
-    };
-    viaResourceId: {
-        type: PropType<number | string>;
-    };
-    viaRelationship: {
-        type: StringConstructor;
-    };
-    shownViaNewRelationModal: {
-        type: BooleanConstructor;
-        default: boolean;
-    };
-    syncEndpoint: {
-        type: StringConstructor;
-    };
-};
 /** What a field does in its own way, as the methods that a component with the mixin overrides. */
 export interface FormFieldOptions {
     /** Get the value of a field that doesn't have one. It's an empty string by default. */
@@ -95,14 +27,15 @@ export interface FormFieldOptions {
  * others, the server sends it again each time one of them changes. It also has the field's validation errors, as the
  * `HandlesValidationErrors` mixin does. Call it in `setup()`.
  *
- * Everything it returns is about the field as it is now, after the last sync.
+ * It reads what the form passes to the component by itself, so the component only declares props of its own.
  *
- * @param props The props of the component. Don't destructure them, so their changes are followed.
- * @param emit The component's `emit`, with the `field-changed`, `field-shown` and `field-hidden` events.
+ * Everything it returns is about the field as it is now, after the last sync.
  */
-export declare function useFormField(props: FormFieldProps, emit: Emitter, options?: FormFieldOptions): {
+export declare function useFormField(options?: FormFieldOptions): {
+    field: import("vue").ComputedRef<any>;
     value: import("vue").Ref<any, any>;
-    currentField: import("vue").ComputedRef<any>;
+    errors: import("vue").ComputedRef<import("../../js/util/FormValidation").Errors>;
+    showHelpText: import("vue").ComputedRef<boolean>;
     syncedField: import("vue").Ref<any, any>;
     isVisible: import("vue").ComputedRef<boolean>;
     isReadonly: import("vue").ComputedRef<boolean>;

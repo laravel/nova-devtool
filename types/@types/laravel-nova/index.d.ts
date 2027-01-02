@@ -304,7 +304,6 @@ declare module 'laravel-nova' {
 
   // The composables have the types that are generated from Nova. An ambient module can't import from a relative path, but
   // it can refer to the type...
-  export const formFieldProps: typeof import('../../../dist/vue/composables/useFormField').formFieldProps;
   export const useDragAndDrop: typeof import('../../../dist/vue/composables/useDragAndDrop').useDragAndDrop;
   export const useFieldValue: typeof import('../../../dist/vue/composables/useFieldValue').useFieldValue;
   export const useFilePreviews: typeof import('../../../dist/vue/composables/useFilePreviews').useFilePreviews;

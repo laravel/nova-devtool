@@ -1,12 +1,8 @@
 <template>
-  <DefaultField
-    :field="currentField"
-    :errors="errors"
-    :show-help-text="showHelpText"
-  >
+  <DefaultField :field="field" :errors="errors" :show-help-text="showHelpText">
     <template #field>
       <input
-        :id="currentField.uniqueKey"
+        :id="field.uniqueKey"
         :dusk="field.attribute"
         type="text"
         class="w-full form-control form-input form-control-bordered"
@@ -21,20 +17,21 @@
 </template>
 
 <script setup>
-import { formFieldProps, useFormField } from 'laravel-nova'
-
-const emit = defineEmits(['field-changed', 'field-shown', 'field-hidden'])
-
-const props = defineProps({
-  ...formFieldProps,
-  showHelpText: { type: Boolean, default: false },
-})
+import { useFormField } from 'laravel-nova'
 
 /*
- * Nova updates the field when one that it depends on changes: `currentField` is
- * the field as it is now. Pass `initialValue` or `fill` as the third argument
- * to change the value that it starts with, or that it adds to the form.
+ * Nova updates the field when one that it depends on changes: everything here is
+ * about the field as it is now. Pass `{ initialValue }` or `{ fill }` to change
+ * the value that the field starts with, or that it adds to the form.
  */
-const { value, currentField, isReadonly, placeholder, errorClasses, handleChange } =
-  useFormField(props, emit)
+const {
+  field,
+  value,
+  errors,
+  showHelpText,
+  isReadonly,
+  placeholder,
+  errorClasses,
+  handleChange,
+} = useFormField()
 </script>
