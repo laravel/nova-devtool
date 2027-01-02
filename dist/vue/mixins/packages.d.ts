@@ -32,6 +32,7 @@ export { useFieldPreviews } from "../composables/useFieldPreviews";
 export { useFormField } from "../composables/useFormField";
 export { useLocalization } from "../composables/useLocalization";
 export { useResourceInformation } from "../composables/useResourceInformation";
+export { useResourceSearch } from "../composables/useResourceSearch";
 export { useTeleportTarget } from "../composables/useTeleportTarget";
 export { useValidationErrors } from "../composables/useValidationErrors";
 export { default as CopiesToClipboard, useCopyValueToClipboard } from "./CopiesToClipboard";
