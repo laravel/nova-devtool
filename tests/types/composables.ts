@@ -1,34 +1,35 @@
 import {
-  dependentFormFieldProps,
-  useDependentFormField,
+  formFieldProps,
   useFieldValue,
+  useFormField,
   useValidationErrors,
 } from 'laravel-nova'
 import { defineComponent } from 'vue'
 
 const FormField = defineComponent({
   props: {
-    ...dependentFormFieldProps,
-    errors: { type: Object, default: undefined },
+    ...formFieldProps,
+    showHelpText: { type: Boolean, default: false },
   },
   emits: ['field-changed', 'field-shown', 'field-hidden'],
   setup(props, { emit }) {
     const resourceId: string | number | undefined = props.resourceId
     const mode: string = props.mode
 
-    const { value, currentlyIsVisible, currentlyIsReadonly, handleChange } =
-      useDependentFormField(props, emit, {
+    const { value, isVisible, isReadonly, firstError, handleChange } =
+      useFormField(props, emit, {
         fill: formData => formData.append('color', String(value.value)),
         initialValue: (field, value) => field.value ?? value,
         onSyncedField: () => {},
       })
 
-    const visible: boolean = currentlyIsVisible.value
+    const visible: boolean = isVisible.value
+    const error: string = firstError.value ?? ''
 
     // @ts-expect-error
-    useDependentFormField(props, emit, { unknown: true })
+    useFormField(props, emit, { unknown: true })
 
-    return { resourceId, mode, visible, currentlyIsReadonly, handleChange }
+    return { resourceId, mode, visible, error, isReadonly, handleChange }
   },
 })
 
