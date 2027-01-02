@@ -4,6 +4,7 @@ import {
   useFieldPreviews,
   useFieldValue,
   useFormField,
+  useResourceSearch,
   useValidationErrors,
 } from 'laravel-nova'
 import { defineComponent } from 'vue'
@@ -50,6 +51,29 @@ const RichTextField = defineComponent({
     uploadAttachment(new File([], 'photo.png'), {})
 
     return { upload, assist, fetchPreviewContent }
+  },
+})
+
+const RelationField = defineComponent({
+  setup() {
+    const { emitFieldValueChange } = useFormField()
+    const { selectedResourceId, availableResources, withTrashed } =
+      useResourceSearch({
+        fetchResources: async term => {
+          const search: string = term
+
+          availableResources.value = [{ value: 1, display: search }]
+        },
+        onChange: id => emitFieldValueChange('user', id),
+      })
+
+    const id: string | number | null = selectedResourceId.value
+    const trashed: boolean = withTrashed.value
+
+    // @ts-expect-error
+    useResourceSearch({})
+
+    return { id, trashed }
   },
 })
 
