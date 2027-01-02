@@ -7,6 +7,7 @@
     // The global `Nova` object that these sources use, and the packages without types
     "vendor/laravel/nova/resources/js/**/*.d.ts",
     "vendor/laravel/nova/resources/vue/globals.d.ts",
+    "vendor/laravel/nova/resources/vue/templates.d.ts",
     "vendor/laravel/nova/resources/vue/nova.ts",
     "vendor/laravel/nova/resources/ui/components/index.ts",
     "vendor/laravel/nova/resources/ui/react/index.ts",
@@ -29,7 +30,8 @@
     "paths": {
       "~js/*": ["./vendor/laravel/nova/resources/js/*"],
       "~ui/*": ["./vendor/laravel/nova/resources/ui/*"],
-      "~vue/*": ["./vendor/laravel/nova/resources/vue/*"]
+      "~vue/*": ["./vendor/laravel/nova/resources/vue/*"],
+      "laravel-nova/ui/vue": ["./vendor/laravel/nova/resources/ui/components/index.ts"]
     },
     "lib": ["esnext", "dom", "dom.iterable"],
     // Only Nova's own sources are of interest, not the types of its dependencies

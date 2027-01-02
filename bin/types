@@ -68,8 +68,8 @@ foreach ($files->files("{$workingPath}/types/@types/laravel-nova/ui/react") as $
 
 $files->deleteDirectory("{$workingPath}/dist/ui");
 
-// Nova's entry files import its pages and views, which packages can't import.
-foreach (['layouts', 'pages', 'views'] as $directory) {
+// Nova's entry files import its components, pages and views, which packages can't import.
+foreach (['components', 'layouts', 'pages', 'views'] as $directory) {
     $files->deleteDirectory("{$workingPath}/dist/vue/{$directory}");
 }
 
