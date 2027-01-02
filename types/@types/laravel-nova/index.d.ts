@@ -308,6 +308,9 @@ declare module 'laravel-nova' {
   export const useFieldValue: typeof import('../../../dist/vue/composables/useFieldValue').useFieldValue;
   export const useFilePreviews: typeof import('../../../dist/vue/composables/useFilePreviews').useFilePreviews;
   export const useFormEvents: typeof import('../../../dist/vue/composables/useFormEvents').useFormEvents;
+  export const useFieldAssistance: typeof import('../../../dist/vue/composables/useFieldAssistance').useFieldAssistance;
+  export const useFieldAttachments: typeof import('../../../dist/vue/composables/useFieldAttachments').useFieldAttachments;
+  export const useFieldPreviews: typeof import('../../../dist/vue/composables/useFieldPreviews').useFieldPreviews;
   export const useFormField: typeof import('../../../dist/vue/composables/useFormField').useFormField;
   export const useLocalization: typeof import('../../../dist/vue/composables/useLocalization').useLocalization;
   export const useResourceInformation: typeof import('../../../dist/vue/composables/useResourceInformation').useResourceInformation;

@@ -73,3 +73,5 @@ export declare function useFormField(options?: FormFieldOptions): {
     emitFieldValue: (attribute: string, value: any) => void;
     emitFieldValueChange: (attribute: string, value: any) => void;
 };
+/** What `useFormField()` returns. */
+export type FormField = ReturnType<typeof useFormField>;
