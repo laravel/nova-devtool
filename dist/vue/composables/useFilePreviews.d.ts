@@ -1,6 +1,6 @@
 import { type Ref } from 'vue';
 /** A file that is stored already, or one that the user chose. */
-interface PreviewableFile {
+export interface PreviewableFile {
     type: string;
     previewUrl?: string | null;
     originalFile?: Blob | null;
@@ -12,4 +12,3 @@ export declare function useFilePreviews(file: Ref<PreviewableFile>): {
     type: import("vue").ComputedRef<"image" | "other">;
     previewUrl: import("vue").ComputedRef<string>;
 };
-export {};

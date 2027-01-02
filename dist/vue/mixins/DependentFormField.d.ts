@@ -1,12 +1,56 @@
 declare namespace _default {
     export { FormField as extends };
     export let emits: string[];
-    export namespace props {
-        namespace syncEndpoint {
-            let type: StringConstructor;
-            let required: boolean;
-        }
-    }
+    export let props: {
+        syncEndpoint: {
+            type: StringConstructor;
+            required: boolean;
+        };
+        shownViaNewRelationModal: {
+            type: BooleanConstructor;
+            default: boolean;
+            required: boolean;
+        };
+        resourceId: {
+            type: (NumberConstructor | StringConstructor)[];
+            default: any;
+            required: boolean;
+        };
+        resourceName: {
+            type: StringConstructor;
+            default: any;
+            required: boolean;
+        };
+        relatedResourceId: {
+            type: (NumberConstructor | StringConstructor)[];
+            default: any;
+            required: boolean;
+        };
+        relatedResourceName: {
+            type: StringConstructor;
+            default: any;
+            required: boolean;
+        };
+        field: {
+            type: import("vue").PropType<any>;
+            required: true;
+        };
+        viaResource: {
+            type: StringConstructor;
+            default: any;
+            required: boolean;
+        };
+        viaResourceId: {
+            type: (NumberConstructor | StringConstructor)[];
+            default: any;
+            required: boolean;
+        };
+        viaRelationship: {
+            type: StringConstructor;
+            default: any;
+            required: boolean;
+        };
+    };
     export function data(): {
         syncRequestId: number;
         watchedFields: {};

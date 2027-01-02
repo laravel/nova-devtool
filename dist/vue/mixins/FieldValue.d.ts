@@ -1,6 +1,9 @@
 declare namespace _default {
     let props: {
-        [key: string]: any;
+        field: {
+            type: import("vue").PropType<any>;
+            required: true;
+        };
     };
     namespace methods {
         /**
